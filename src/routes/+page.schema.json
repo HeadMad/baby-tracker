@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "+page (child)",
+  "type": "route",
+  "layer": "routes",
+  "description": "Маршрут «/» — только композиция: рендерит ChildPage из $lib/svelte/pages.",
+  "entry": "./+page.svelte",
+  "renders": "$lib/svelte/pages/ChildPage"
+}

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "+layout.svelte",
+  "type": "route-layout",
+  "layer": "routes",
+  "description": "Каркас приложения: шапка, нижние вкладки, тосты, шторки шума и напоминаний, регистрация service worker.",
+  "entry": "./+layout.svelte"
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "+layout.config",
+  "type": "route-config",
+  "layer": "routes",
+  "description": "Флаги SvelteKit для всего дерева маршрутов: пререндер включён, SSR выключен, trailingSlash = always для GitHub Pages.",
+  "entry": "./+layout.js",
+  "exports": [
+    "prerender = true",
+    "ssr = false",
+    "trailingSlash = 'always'"
+  ]
+}

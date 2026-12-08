@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "NoiseState",
+  "type": "state-module",
+  "layer": "svelte",
+  "description": "Состояние звукового модуля поверх Web Audio: ленивый движок, идемпотентное включение, выбор шума и громкости.",
+  "entry": "./noiseState.svelte.js",
+  "factory": "create() → экземпляр; index.js отдаёт синглтон",
+  "storage_key": "baby_tracker_noise_v1"
+}

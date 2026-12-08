@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "DiaryModule",
+  "type": "pure-module",
+  "layer": "javascript",
+  "description": "Сбор событий за день из всех коллекций и сводка по дню для дневника и отчёта.",
+  "entry": "./diary.js",
+  "exports": [
+    "collectDayEvents() → события дня, отсортированные по времени",
+    "daySummary() → агрегаты: сон, кормления, подгузники, симптомы"
+  ]
+}

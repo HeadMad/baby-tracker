@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "+page (settings)",
+  "type": "route",
+  "layer": "routes",
+  "description": "Маршрут «/settings/» — настройки: профиль ребёнка, тема, активные модули, бэкап.",
+  "entry": "./+page.svelte",
+  "renders": "$lib/svelte/pages/SettingsPage"
+}
