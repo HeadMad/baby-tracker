@@ -1,9 +1,55 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "name": "ToastState",
-  "type": "state-module",
-  "layer": "svelte",
-  "description": "Очередь всплывающих подтверждений.",
-  "entry": "./toastState.svelte.js",
-  "factory": "create() → экземпляр; index.js отдаёт синглтон"
+  "name": "createToastState",
+  "type": "state-utility",
+  "svelteVersion": 5,
+  "description": "Очередь коротких всплывающих подтверждений. Единственная точка показа уведомлений: любые действия приложения говорят через неё, а не рисуют свой тост. Сообщение гаснет само через 2600 мс.",
+  "imports": [
+    {
+      "name": "uid",
+      "from": "$lib/js/Id/index.js"
+    }
+  ],
+  "parameters": [],
+  "returns": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "description": "Реактивный массив активных тостов: [{ id: string, message: string, tone: \"info\"|\"ok\"|\"warn\" }]."
+      },
+      "push": {
+        "type": "function",
+        "description": "Показать тост. Возвращает id — его можно передать в dismiss, чтобы убрать сообщение досрочно.",
+        "arguments": [
+          {
+            "name": "message",
+            "type": "string",
+            "description": "Текст сообщения"
+          },
+          {
+            "name": "tone",
+            "type": "string",
+            "optional": true,
+            "default": "info",
+            "description": "Тон оформления: info, ok, warn"
+          }
+        ]
+      },
+      "dismiss": {
+        "type": "function",
+        "description": "Убрать тост по id. Вызывается по таймеру через 2600 мс или вручную.",
+        "arguments": [
+          {
+            "name": "id",
+            "type": "string",
+            "description": "Идентификатор тоста"
+          }
+        ]
+      }
+    }
+  },
+  "sideEffects": [
+    "setTimeout(2600) на каждый push для автоскрытия"
+  ],
+  "singleton": "./index.js → default"
 }

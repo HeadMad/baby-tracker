@@ -1,30 +1,62 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "UiSheet",
-  "type": "ui-atom",
-  "layer": "ui",
-  "description": "Атомарный элемент дизайн-системы. Знает только о CSS-токенах и своих пропсах.",
-  "entry": "./UiSheet.svelte",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Нижняя шторка-оверлей: шум, напоминания, добавление лекарства. Управляется двусторонне через open, закрывается по клику на фон и по onclose.",
+  "imports": [
+    {
+      "name": "UiIcon",
+      "from": "../UiIcon/index.js"
+    }
+  ],
   "props": [
     {
       "name": "open",
-      "bindable": true
+      "type": "boolean",
+      "required": false,
+      "defaultValue": false,
+      "isBindable": true,
+      "description": "Открыта ли шторка. $bindable: закрытие по фону пишет false обратно в родителя."
     },
     {
-      "name": "title"
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "Заголовок в шапке шторки."
     },
     {
-      "name": "description"
+      "name": "description",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "Подзаголовок-пояснение под title."
     },
     {
-      "name": "onclose"
+      "name": "onclose",
+      "type": "function",
+      "required": false,
+      "defaultValue": null,
+      "isEvent": true,
+      "arguments": [],
+      "description": "Вызывается после закрытия — для побочных эффектов вроде остановки звука."
     },
     {
-      "name": "children"
+      "name": "children",
+      "type": "Snippet",
+      "required": true,
+      "isSnippet": true,
+      "arguments": [],
+      "description": "Тело шторки."
     },
     {
-      "name": "footer"
+      "name": "footer",
+      "type": "Snippet",
+      "required": true,
+      "isSnippet": true,
+      "arguments": [],
+      "description": "Закреплённый низ шторки: кнопки подтверждения."
     }
   ],
-  "barrel": "./index.js → default"
+  "rendered": "<div class=\"sheet-backdrop\"> → <section class=\"sheet\"> header (title, description, x) + children + footer"
 }

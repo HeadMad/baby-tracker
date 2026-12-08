@@ -1,11 +1,268 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "DateModule",
-  "type": "pure-module",
-  "layer": "javascript",
-  "description": "Чистые хелперы дат: форматирование в YYYY-MM-DD, разбор, сдвиг, границы дня, списки дней.",
-  "entry": "./date.js",
-  "exports": {
-    "note": "Точный список экспортов см. в исходнике модуля"
-  }
+  "type": "utility",
+  "framework": "vanilla-js",
+  "description": "Чистые функции работы с датами. Все без побочных эффектов: одна и та же дата на входе — один и тот же результат. Работают в локальной зоне, потому что приложение ведёт календарные дни, а не моменты времени. Ни одного импорта — модуль запускается в Node и безопасен при пререндере.",
+  "imports": [],
+  "functions": [
+    {
+      "name": "dateToStr",
+      "description": "Дата в локальное «YYYY-MM-DD». Месяц и день дополняются нулём. Локальная зона, а не UTC — иначе вечерние записи уезжали бы на следующий день.",
+      "parameters": [
+        {
+          "name": "d",
+          "type": "Date",
+          "description": "Дата для форматирования"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "description": "Строка вида 2026-12-08"
+      }
+    },
+    {
+      "name": "parseDate",
+      "description": "Разобрать «YYYY-MM-DD» в Date на локальную полночь. Часовой пояс не учитывается: это календарный день, а не момент времени.",
+      "parameters": [
+        {
+          "name": "s",
+          "type": "string",
+          "description": "Строка YYYY-MM-DD"
+        }
+      ],
+      "returns": {
+        "type": "Date",
+        "description": "Дата на 00:00:00 локального времени"
+      }
+    },
+    {
+      "name": "addDays",
+      "description": "Сдвинуть дату на n календарных дней, сохранив время суток. Переход через границу месяца и года — на совести Date.",
+      "parameters": [
+        {
+          "name": "d",
+          "type": "Date",
+          "description": "Исходная дата"
+        },
+        {
+          "name": "n",
+          "type": "number",
+          "description": "Сдвиг в днях; отрицательный — назад"
+        }
+      ],
+      "returns": {
+        "type": "Date",
+        "description": "Новая дата"
+      }
+    },
+    {
+      "name": "startOfDay",
+      "description": "Начало дня: 00:00:00.000 локального времени.",
+      "parameters": [
+        {
+          "name": "d",
+          "type": "Date",
+          "description": "Любая дата"
+        }
+      ],
+      "returns": {
+        "type": "Date",
+        "description": "Полночь того же дня"
+      }
+    },
+    {
+      "name": "endOfDay",
+      "description": "Конец дня: 23:59:59.999 локального времени. Верхняя граница интервала выборки.",
+      "parameters": [
+        {
+          "name": "d",
+          "type": "Date",
+          "description": "Любая дата"
+        }
+      ],
+      "returns": {
+        "type": "Date",
+        "description": "Последняя миллисекунда дня"
+      }
+    },
+    {
+      "name": "todayStr",
+      "description": "Сегодняшний день как «YYYY-MM-DD». Используется как ключ в коллекциях и words.",
+      "parameters": [],
+      "returns": {
+        "type": "string",
+        "description": "YYYY-MM-DD текущего дня"
+      }
+    },
+    {
+      "name": "eventDay",
+      "description": "ISO-метка события → календарный день «YYYY-MM-DD». Так событие попадает в дневник нужного дня.",
+      "parameters": [
+        {
+          "name": "iso",
+          "type": "string",
+          "description": "ISO-метка события"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "description": "YYYY-MM-DD дня события"
+      }
+    },
+    {
+      "name": "isDateStr",
+      "description": "Проверить, что значение — строка формата «YYYY-MM-DD». Регулярка, без разбора в Date.",
+      "parameters": [
+        {
+          "name": "v",
+          "type": "any",
+          "description": "Проверяемое значение"
+        }
+      ],
+      "returns": {
+        "type": "boolean",
+        "description": "true, если строка соответствует формату"
+      }
+    },
+    {
+      "name": "validDate",
+      "description": "Проверить, что из значения получается валидная дата (не NaN). null и undefined — невалидны.",
+      "parameters": [
+        {
+          "name": "v",
+          "type": "any",
+          "description": "Проверяемое значение"
+        }
+      ],
+      "returns": {
+        "type": "boolean",
+        "description": "true, если дата парсится"
+      }
+    },
+    {
+      "name": "clockStr",
+      "description": "Время как «HH:MM» по локальной зоне.",
+      "parameters": [
+        {
+          "name": "d",
+          "type": "Date",
+          "description": "Дата со временем"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "description": "HH:MM"
+      }
+    },
+    {
+      "name": "fmtT",
+      "description": "ISO-метка → «HH:MM» для показа в лентах событий.",
+      "parameters": [
+        {
+          "name": "iso",
+          "type": "string",
+          "description": "ISO-метка"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "description": "HH:MM"
+      }
+    },
+    {
+      "name": "dateRu",
+      "description": "ISO или «YYYY-MM-DD» → «дд.мм.гггг». При ошибке разбора возвращает вход как есть, не бросает.",
+      "parameters": [
+        {
+          "name": "s",
+          "type": "string",
+          "description": "Дата в ISO или YYYY-MM-DD"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "description": "Дата в русском формате"
+      }
+    },
+    {
+      "name": "dayLab",
+      "description": "«YYYY-MM-DD» → сокращённое название дня недели: пн, вт, … Подпись на переключателе дней в дневнике.",
+      "parameters": [
+        {
+          "name": "s",
+          "type": "string",
+          "description": "День YYYY-MM-DD"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "description": "Две буквы дня недели"
+      }
+    },
+    {
+      "name": "fmtDateHuman",
+      "description": "«YYYY-MM-DD» → «8 декабря, понедельник». Заголовок дня в дневнике.",
+      "parameters": [
+        {
+          "name": "s",
+          "type": "string",
+          "description": "День YYYY-MM-DD"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "description": "Человекочитаемая дата"
+      }
+    },
+    {
+      "name": "daysBetween",
+      "description": "Разница в целых днях между двумя «YYYY-MM-DD». Округляется, поэтому переход на летнее время не даёт 23 часа за день.",
+      "parameters": [
+        {
+          "name": "a",
+          "type": "string",
+          "description": "Начальный день"
+        },
+        {
+          "name": "b",
+          "type": "string",
+          "description": "Конечный день"
+        }
+      ],
+      "returns": {
+        "type": "number",
+        "description": "Число дней; отрицательное, если b раньше a"
+      }
+    },
+    {
+      "name": "lastDays",
+      "description": "Список из n последних дней, включая сегодня, от старого к новому. Наполнение переключателя дней в дневнике.",
+      "parameters": [
+        {
+          "name": "n",
+          "type": "number",
+          "description": "Сколько дней вернуть"
+        }
+      ],
+      "returns": {
+        "type": "array",
+        "description": "Массив строк YYYY-MM-DD длиной n"
+      }
+    },
+    {
+      "name": "toMs",
+      "description": "ISO-метка → миллисекунды. Для сравнения и сортировки событий.",
+      "parameters": [
+        {
+          "name": "iso",
+          "type": "string",
+          "description": "ISO-метка"
+        }
+      ],
+      "returns": {
+        "type": "number",
+        "description": "Миллисекунды с эпохи"
+      }
+    }
+  ]
 }

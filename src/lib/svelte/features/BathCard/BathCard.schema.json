@@ -1,9 +1,54 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "BathCard",
-  "type": "feature",
-  "layer": "features",
-  "description": "Самодостаточный сценарий: собирает ui-атомы и обращается к состоянию. Знает свою предметную область, не знает о страницах.",
-  "entry": "./BathCard.svelte",
-  "barrel": "./index.js → default"
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Карточка купания. Старт/стоп с таймером и счётчик купаний за сегодня. Модуль отключаемый — при выключенном bath карточка не рендерится экраном.",
+  "imports": [
+    {
+      "name": "UiCard",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiButton",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiTimer",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "toastState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "eventDay",
+      "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "fmtT",
+      "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "todayStr",
+      "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "fmtDur",
+      "from": "$lib/js/Format/index.js"
+    }
+  ],
+  "props": [],
+  "reads": [
+    "trackerState.activeBath",
+    "trackerState.db.baths"
+  ],
+  "writes": [
+    "trackerState.bathStart()",
+    "trackerState.bathStop()"
+  ],
+  "rendered": "UiCard(\"Купание\") → активный таймер либо кнопка старта + «Сегодня: N» в слоте aside"
 }

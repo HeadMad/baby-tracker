@@ -1,8 +1,61 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "name": "+layout.svelte",
-  "type": "route-layout",
-  "layer": "routes",
-  "description": "Каркас приложения: шапка, нижние вкладки, тосты, шторки шума и напоминаний, регистрация service worker.",
-  "entry": "./+layout.svelte"
+  "name": "+layout",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Каркас приложения для всех маршрутов: собирает шапку-портфель состояния, прокручиваемую область main, нижние вкладки, тосты и обе шторки. Здесь же регистрируется service worker со scope base — единственное место в проекте, где это делается.",
+  "imports": [
+    {
+      "name": "AppTabBar",
+      "from": "$lib/svelte/features/index.js"
+    },
+    {
+      "name": "NoiseSheet",
+      "from": "$lib/svelte/widgets/index.js"
+    },
+    {
+      "name": "RemindersSheet",
+      "from": "$lib/svelte/widgets/index.js"
+    },
+    {
+      "name": "ToastHost",
+      "from": "$lib/svelte/widgets/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "noiseState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "base",
+      "from": "$app/paths"
+    },
+    {
+      "name": "children?",
+      "from": "svelte"
+    }
+  ],
+  "props": [
+    {
+      "name": "children",
+      "type": "Snippet",
+      "required": true,
+      "isSnippet": true,
+      "arguments": [],
+      "description": "Разметка текущего маршрута. SvelteKit передаёт её автоматически, вручную не передаётся."
+    }
+  ],
+  "reads": [
+    "trackerState.settings",
+    "trackerState.pendingReminders",
+    "noiseState.playing"
+  ],
+  "writes": [
+    "trackerState.markReminderNotified(id)",
+    "noiseState.toggle()",
+    "navigator.serviceWorker.register()"
+  ],
+  "rendered": "<div class=\"app\"> → main {@render children()} + AppTabBar + ToastHost + NoiseSheet + RemindersSheet"
 }

@@ -1,30 +1,66 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "UiStepper",
-  "type": "ui-atom",
-  "layer": "ui",
-  "description": "Атомарный элемент дизайн-системы. Знает только о CSS-токенах и своих пропсах.",
-  "entry": "./UiStepper.svelte",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Числовой степпер с кнопками − и +. Используется для объёма смеси и цели по воде.",
+  "imports": [
+    {
+      "name": "UiIcon",
+      "from": "../UiIcon/index.js"
+    }
+  ],
   "props": [
     {
       "name": "value",
-      "bindable": true
+      "type": "number",
+      "required": false,
+      "defaultValue": 0,
+      "isBindable": true,
+      "description": "Текущее значение. $bindable: кнопки пишут новое значение обратно в родителя."
     },
     {
-      "name": "min"
+      "name": "min",
+      "type": "number",
+      "required": false,
+      "defaultValue": 0,
+      "description": "Нижняя граница. Значение зажимается."
     },
     {
-      "name": "max"
+      "name": "max",
+      "type": "number",
+      "required": false,
+      "defaultValue": 2000,
+      "description": "Верхняя граница. Значение зажимается."
     },
     {
-      "name": "step"
+      "name": "step",
+      "type": "number",
+      "required": false,
+      "defaultValue": 10,
+      "description": "Шаг изменения за одно нажатие."
     },
     {
-      "name": "unit"
+      "name": "unit",
+      "type": "string",
+      "required": false,
+      "defaultValue": "мл",
+      "description": "Единица рядом с числом."
     },
     {
-      "name": "onChange"
+      "name": "onChange",
+      "type": "function",
+      "required": false,
+      "defaultValue": null,
+      "isEvent": true,
+      "arguments": [
+        {
+          "name": "value",
+          "type": "number",
+          "description": "Новое значение после зажатия в границы"
+        }
+      ],
+      "description": "Уведомление об изменении. Дополняет $bindable, когда нужен побочный эффект."
     }
   ],
-  "barrel": "./index.js → default"
+  "rendered": "<div class=\"stepper\"> → button(−) + output({value} {unit}) + button(+)"
 }

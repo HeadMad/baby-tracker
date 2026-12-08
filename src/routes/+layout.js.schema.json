@@ -1,13 +1,27 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "name": "+layout.config",
-  "type": "route-config",
-  "layer": "routes",
-  "description": "Флаги SvelteKit для всего дерева маршрутов: пререндер включён, SSR выключен, trailingSlash = always для GitHub Pages.",
-  "entry": "./+layout.js",
-  "exports": [
-    "prerender = true",
-    "ssr = false",
-    "trailingSlash = 'always'"
+  "name": "rootLayoutConfig",
+  "type": "utility",
+  "framework": "sveltekit",
+  "description": "Конфигурация всего дерева маршрутов. Приложение статическое: серверного рендера нет, все данные в localStorage, поэтому ssr выключён, а страницы пререндерятся в HTML-оболочки. trailingSlash обязателен для GitHub Pages — без него /mom/ отдаст 404 вместо /mom/index.html.",
+  "imports": [],
+  "constants": [
+    {
+      "name": "prerender",
+      "type": "boolean",
+      "value": true,
+      "description": "Все маршруты пререндерятся в статический HTML на этапе сборки."
+    },
+    {
+      "name": "ssr",
+      "type": "boolean",
+      "value": false,
+      "description": "Серверный рендер выключен: данные живут только в браузере, при пререндере их нет."
+    },
+    {
+      "name": "trailingSlash",
+      "type": "string",
+      "value": "always",
+      "description": "Все URL с завершающим слэшем. Требование adapter-static на GitHub Pages: файл mom/index.html должен открываться по /mom/."
+    }
   ]
 }

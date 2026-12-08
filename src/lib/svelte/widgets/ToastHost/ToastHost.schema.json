@@ -1,9 +1,24 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "ToastHost",
-  "type": "widget",
-  "layer": "widgets",
-  "description": "Составной блок над несколькими features: общий оверлей, тосты, шторка напоминаний.",
-  "entry": "./ToastHost.svelte",
-  "barrel": "./index.js → default"
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Единственная точка показа всплывающих подтверждений. Подписан на toastState.items, сам гасит сообщения по таймеру из состояния. Стек поверх всего интерфейса, aria-live=polite.",
+  "imports": [
+    {
+      "name": "toastState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/index.js"
+    }
+  ],
+  "props": [],
+  "reads": [
+    "toastState.items"
+  ],
+  "writes": [
+    "toastState.dismiss(id)"
+  ],
+  "rendered": "<div class=\"toasts\" role=\"status\" aria-live=\"polite\"> → {#each toastState.items} тост с иконкой по тону"
 }

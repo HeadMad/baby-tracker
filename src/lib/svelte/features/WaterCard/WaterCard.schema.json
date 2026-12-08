@@ -1,9 +1,37 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "WaterCard",
-  "type": "feature",
-  "layer": "features",
-  "description": "Самодостаточный сценарий: собирает ui-атомы и обращается к состоянию. Знает свою предметную область, не знает о страницах.",
-  "entry": "./WaterCard.svelte",
-  "barrel": "./index.js → default"
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Карточка воды мамы. Кнопки быстрого добавления объёма и прогресс к дневной цели из настроек.",
+  "imports": [
+    {
+      "name": "UiCard",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiButton",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiStepper",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "toastState",
+      "from": "$lib/svelte/state/index.js"
+    }
+  ],
+  "props": [],
+  "reads": [
+    "trackerState.waterToday",
+    "trackerState.settings.waterGoal"
+  ],
+  "writes": [
+    "trackerState.waterAdd(delta)"
+  ],
+  "rendered": "UiCard(\"Вода\") → прогресс N/цель + кнопки +200/+300 мл"
 }

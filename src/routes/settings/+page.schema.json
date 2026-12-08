@@ -1,9 +1,14 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "name": "+page (settings)",
-  "type": "route",
-  "layer": "routes",
-  "description": "Маршрут «/settings/» — настройки: профиль ребёнка, тема, активные модули, бэкап.",
-  "entry": "./+page.svelte",
-  "renders": "$lib/svelte/pages/SettingsPage"
+  "name": "+page (/settings/)",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Маршрут «/settings/». Только композиция: рендерит SettingsPage.",
+  "imports": [
+    {
+      "name": "SettingsPage",
+      "from": "$lib/svelte/pages/index.js"
+    }
+  ],
+  "props": [],
+  "rendered": "<SettingsPage />"
 }

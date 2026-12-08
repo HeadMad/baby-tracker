@@ -1,9 +1,50 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "FeedCard",
-  "type": "feature",
-  "layer": "features",
-  "description": "Самодостаточный сценарий: собирает ui-атомы и обращается к состоянию. Знает свою предметную область, не знает о страницах.",
-  "entry": "./FeedCard.svelte",
-  "barrel": "./index.js → default"
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Карточка кормления. Ведёт грудь по сторонам (слева/справа с независимыми таймерами) и смесь с объёмом. Каждая сторона — отдельная незакрытая запись, поэтому можно кормить с перерывом.",
+  "imports": [
+    {
+      "name": "UiCard",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiButton",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiTimer",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiStepper",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "toastState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "fmtT",
+      "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "fmtDur",
+      "from": "$lib/js/Format/index.js"
+    }
+  ],
+  "props": [],
+  "reads": [
+    "trackerState.breastActive(side)",
+    "trackerState.db.feedings"
+  ],
+  "writes": [
+    "trackerState.breastToggle(side)",
+    "trackerState.addBottle(volume, content)"
+  ],
+  "rendered": "UiCard(\"Кормление\") → два блока «Левая/Правая» с таймерами + степпер объёма смеси"
 }

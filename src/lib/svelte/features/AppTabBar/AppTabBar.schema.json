@@ -1,14 +1,35 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "AppTabBar",
-  "type": "feature",
-  "layer": "features",
-  "description": "Самодостаточный сценарий: собирает ui-атомы и обращается к состоянию. Знает свою предметную область, не знает о страницах.",
-  "entry": "./AppTabBar.svelte",
-  "props": [
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Нижняя навигация из четырёх вкладок. Активный раздел определяется по текущему пути через $app/state, поэтому вкладка подсвечивается сама. Ссылки строятся от base — работает и на кастомном домене, и на github.io/repo/.",
+  "imports": [
     {
-      "name": "badges"
+      "name": "page",
+      "from": "$app/state"
+    },
+    {
+      "name": "base",
+      "from": "$app/paths"
+    },
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/index.js"
     }
   ],
-  "barrel": "./index.js → default"
+  "props": [
+    {
+      "name": "badges",
+      "type": "object",
+      "required": false,
+      "defaultValue": {},
+      "description": "Счётчики на вкладках: { child?: number, mom?: number, diary?: number, settings?: number }."
+    }
+  ],
+  "reads": [
+    "page.url.pathname",
+    "base"
+  ],
+  "writes": [],
+  "rendered": "<nav class=\"tabbar\"> → 4 ссылки a[href={base}/...] с UiIcon и подписью"
 }

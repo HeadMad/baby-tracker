@@ -12,4 +12,6 @@
 | [docs/](./docs/README.md) | 0 |
 | [infra/](./infra/README.md) | 0 |
 
+Всего в статусе: **0**
+
 _[← роутер задач](../README.md)_

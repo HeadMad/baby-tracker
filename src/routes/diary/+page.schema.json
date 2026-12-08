@@ -1,9 +1,14 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "name": "+page (diary)",
-  "type": "route",
-  "layer": "routes",
-  "description": "Маршрут «/diary/» — дневник: сводка по дню и хронология событий.",
-  "entry": "./+page.svelte",
-  "renders": "$lib/svelte/pages/DiaryPage"
+  "name": "+page (/diary/)",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Маршрут «/diary/». Только композиция: рендерит DiaryPage.",
+  "imports": [
+    {
+      "name": "DiaryPage",
+      "from": "$lib/svelte/pages/index.js"
+    }
+  ],
+  "props": [],
+  "rendered": "<DiaryPage />"
 }

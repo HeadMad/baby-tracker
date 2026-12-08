@@ -1,11 +1,121 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "FormatModule",
-  "type": "pure-module",
-  "layer": "javascript",
-  "description": "Форматирование чисел и длительностей: склонения, таймер Ч:ММ, длительность «1 ч 20 мин», возраст ребёнка.",
-  "entry": "./format.js",
-  "exports": {
-    "note": "Точный список экспортов см. в исходнике модуля"
-  }
+  "type": "utility",
+  "framework": "vanilla-js",
+  "description": "Форматирование чисел и длительностей для интерфейса на ru-RU. Отдельный модуль, чтобы правила склонений и вид длительностей не расползались по компонентам. Ни одного импорта.",
+  "imports": [],
+  "functions": [
+    {
+      "name": "plural",
+      "description": "Выбрать форму слова по числу: plural(3, \"час\", \"часа\", \"часов\") → \"часа\". Русские правила: 11–14 всегда many.",
+      "parameters": [
+        {
+          "name": "n",
+          "type": "number",
+          "description": "Число"
+        },
+        {
+          "name": "one",
+          "type": "string",
+          "description": "Форма для 1"
+        },
+        {
+          "name": "few",
+          "type": "string",
+          "description": "Форма для 2–4"
+        },
+        {
+          "name": "many",
+          "type": "string",
+          "description": "Форма для 0, 5–20"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "description": "Подходящая форма слова"
+      }
+    },
+    {
+      "name": "fmtClock",
+      "description": "Длительность в мс → «Ч:ММ» или «М:СС» для таймеров. Часы появляются, только когда они есть.",
+      "parameters": [
+        {
+          "name": "ms",
+          "type": "number",
+          "description": "Длительность в миллисекундах"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "description": "Строка таймера"
+      }
+    },
+    {
+      "name": "fmtDur",
+      "description": "Длительность в мс → «1 ч 20 мин» либо «45 мин». Для подписей в карточках.",
+      "parameters": [
+        {
+          "name": "ms",
+          "type": "number",
+          "description": "Длительность в миллисекундах"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "description": "Человекочитаемая длительность"
+      }
+    },
+    {
+      "name": "fmtDurTotal",
+      "description": "Сумма мс → «12 ч 05 мин». Отличается от fmtDur только названием: семантика «итог за день».",
+      "parameters": [
+        {
+          "name": "ms",
+          "type": "number",
+          "description": "Суммарная длительность в мс"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "description": "Человекочитаемая сумма"
+      }
+    },
+    {
+      "name": "ageLabel",
+      "description": "Возраст по дате рождения: «сегодня», «5 дней», «3 недели», «2 месяца 1 нед». Пустая или невалидная дата → «—».",
+      "parameters": [
+        {
+          "name": "birthDate",
+          "type": "string",
+          "description": "Дата рождения YYYY-MM-DD"
+        },
+        {
+          "name": "today",
+          "type": "Date",
+          "description": "Опорная дата",
+          "optional": true,
+          "default": "new Date()"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "description": "Возраст подписью"
+      }
+    },
+    {
+      "name": "num",
+      "description": "Число с разделителями разрядов: 1250 → «1 250».",
+      "parameters": [
+        {
+          "name": "v",
+          "type": "number",
+          "description": "Число"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "description": "Отформатированное число"
+      }
+    }
+  ]
 }

@@ -1,10 +1,88 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "name": "NoiseState",
-  "type": "state-module",
-  "layer": "svelte",
-  "description": "Состояние звукового модуля поверх Web Audio: ленивый движок, идемпотентное включение, выбор шума и громкости.",
-  "entry": "./noiseState.svelte.js",
-  "factory": "create() → экземпляр; index.js отдаёт синглтон",
-  "storage_key": "baby_tracker_noise_v1"
+  "name": "createNoiseState",
+  "type": "state-utility",
+  "svelteVersion": 5,
+  "description": "Состояние звукового модуля поверх Web Audio. Движок создаётся лениво и только в браузере: до первого нажатия «Включить» браузер не даёт запустить AudioContext, а при пререндере window вообще нет. Все операции идемпотентны — повторное включение не плодит источники. Настройки вида и громкости сохраняются в localStorage под ключом baby_tracker_noise_v1.",
+  "imports": [
+    {
+      "name": "createNoiseEngine",
+      "from": "$lib/js/Noise/index.js"
+    },
+    {
+      "name": "readJson",
+      "from": "$lib/js/Storage/index.js"
+    },
+    {
+      "name": "writeJson",
+      "from": "$lib/js/Storage/index.js"
+    }
+  ],
+  "parameters": [],
+  "returns": {
+    "type": "object",
+    "properties": {
+      "kind": {
+        "type": "string",
+        "description": "Текущий вид шума: white, pink, brown. Реактивный геттер."
+      },
+      "volume": {
+        "type": "number",
+        "description": "Громкость от 0 до 1. Реактивный геттер."
+      },
+      "playing": {
+        "type": "boolean",
+        "description": "Идёт ли воспроизведение сейчас. Реактивный геттер."
+      },
+      "supported": {
+        "type": "boolean",
+        "description": "Поддерживает ли окружение Web Audio. false — модуль показывается как недоступный."
+      },
+      "play": {
+        "type": "function",
+        "description": "Включить шум. Идемпотентно; при первом вызове создаёт AudioContext."
+      },
+      "stop": {
+        "type": "function",
+        "description": "Выключить шум, сохранив выбранные вид и громкость."
+      },
+      "toggle": {
+        "type": "function",
+        "description": "Переключить воспроизведение. Основная точка входа для кнопки в шапке."
+      },
+      "setKind": {
+        "type": "function",
+        "description": "Сменить вид шума и сохранить выбор. Если шум играет — перестраивает источник на лету.",
+        "arguments": [
+          {
+            "name": "next",
+            "type": "string",
+            "description": "white | pink | brown"
+          }
+        ]
+      },
+      "setVolume": {
+        "type": "function",
+        "description": "Установить громкость и сохранить.",
+        "arguments": [
+          {
+            "name": "v",
+            "type": "number",
+            "description": "0…1, зажимается в границы"
+          }
+        ]
+      }
+    }
+  },
+  "storage": {
+    "key": "baby_tracker_noise_v1",
+    "shape": {
+      "kind": "string",
+      "volume": "number"
+    }
+  },
+  "sideEffects": [
+    "ленивое создание AudioContext",
+    "запись в localStorage при изменении"
+  ],
+  "singleton": "./index.js → default"
 }

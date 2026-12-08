@@ -1,11 +1,72 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "NoiseModule",
-  "type": "pure-module",
-  "layer": "javascript",
-  "description": "Генератор белого, розового и коричневого шума на Web Audio API + сигнал-напоминание.",
-  "entry": "./noise.js",
-  "exports": {
-    "note": "Точный список экспортов см. в исходнике модуля"
-  }
+  "type": "utility",
+  "framework": "vanilla-js",
+  "description": "Генерация звука через Web Audio: белый, розовый и коричневый шум плюс короткий сигнал-напоминание. Никаких аудиофайлов — шум синтезируется, поэтому приложение остаётся целиком статическим и не тянет мегабайты сэмплов. AudioContext создаётся только при первом play(): браузер не разрешает иначе.",
+  "imports": [],
+  "functions": [
+    {
+      "name": "createNoiseEngine",
+      "description": "Создать движок шума. AudioContext создаётся лениво при первом play, а не в конструкторе — иначе браузер заблокирует звук до касания. Все методы идемпотентны.",
+      "parameters": [],
+      "returns": {
+        "type": "object",
+        "description": "Объект управления воспроизведением, см. returns.properties"
+      },
+      "returnsProperties": {
+        "play": {
+          "type": "function",
+          "description": "Запустить воспроизведение текущего вида шума. Повторный вызов не плодит источники."
+        },
+        "stop": {
+          "type": "function",
+          "description": "Остановить источник, освободив узлы. Настройки сохраняются."
+        },
+        "setKind": {
+          "type": "function",
+          "description": "Сменить вид шума. Если играет — пересоздаёт источник на лету.",
+          "arguments": [
+            {
+              "name": "next",
+              "type": "string",
+              "description": "white | pink | brown"
+            }
+          ]
+        },
+        "setVolume": {
+          "type": "function",
+          "description": "Установить громкость через GainNode.",
+          "arguments": [
+            {
+              "name": "v",
+              "type": "number",
+              "description": "0…1"
+            }
+          ]
+        },
+        "dispose": {
+          "type": "function",
+          "description": "Мягко завершить всё: остановить звук и закрыть AudioContext. Вызывается при выключении модуля или уходе со страницы."
+        },
+        "isPlaying": {
+          "type": "boolean",
+          "description": "Идёт ли воспроизведение. Геттер."
+        },
+        "currentKind": {
+          "type": "string",
+          "description": "Текущий вид шума. Геттер."
+        }
+      }
+    },
+    {
+      "name": "chime",
+      "description": "Короткий звуковой сигнал-напоминание: две ноты с мягкой атакой. Для колокольчика напоминаний.",
+      "parameters": [],
+      "returns": {
+        "type": "void",
+        "description": "Ничего не возвращает"
+      }
+    }
+  ],
+  "notes": "Вне браузера (нет window.AudioContext) все методы движка становятся no-op — модуль безопасен при пререндере."
 }

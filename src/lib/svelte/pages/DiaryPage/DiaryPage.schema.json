@@ -1,9 +1,68 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "DiaryPage",
-  "type": "page",
-  "layer": "pages",
-  "description": "Экран приложения: раскладывает widgets и features в структуру конкретной вкладки.",
-  "entry": "./DiaryPage.svelte",
-  "barrel": "./index.js → default"
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Экран дневника «/diary/». Сводка за выбранный день, хронологическая лента событий из всех коллекций и кнопка отчёта для педиатра. Вся тяжёлая логика — в чистых модулях Diary и Report, экран только отображает.",
+  "imports": [
+    {
+      "name": "UiCard",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiButton",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "toastState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "collectDayEvents",
+      "from": "$lib/js/Diary/index.js"
+    },
+    {
+      "name": "daySummary",
+      "from": "$lib/js/Diary/index.js"
+    },
+    {
+      "name": "buildDoctorReport",
+      "from": "$lib/js/Report/index.js"
+    },
+    {
+      "name": "lastDays",
+      "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "todayStr",
+      "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "fmtDateHuman",
+      "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "dayLab",
+      "from": "$lib/js/Date/index.js"
+    }
+  ],
+  "props": [],
+  "reads": [
+    "trackerState.db",
+    "collectDayEvents()",
+    "daySummary()",
+    "buildDoctorReport()"
+  ],
+  "writes": [
+    "toastState.push()",
+    "navigator.clipboard.writeText()"
+  ],
+  "rendered": "<main class=\"app-main\"> → переключатель дней + .stats + лента событий + кнопка «Отчёт для педиатра»"
 }

@@ -1,35 +1,86 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "BabyHeader",
-  "type": "feature",
-  "layer": "features",
-  "description": "Самодостаточный сценарий: собирает ui-атомы и обращается к состоянию. Знает свою предметную область, не знает о страницах.",
-  "entry": "./BabyHeader.svelte",
-  "props": [
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Шапка экрана ребёнка: имя, возраст по дате рождения и две кнопки в углу — белый шум и напоминания. Возраст считается через ageLabel и пересчитывается при смене даты рождения.",
+  "imports": [
     {
-      "name": "name"
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/index.js"
     },
     {
-      "name": "birthDate"
-    },
-    {
-      "name": "noiseOn"
-    },
-    {
-      "name": "showNoise"
-    },
-    {
-      "name": "showBell"
-    },
-    {
-      "name": "bellCount"
-    },
-    {
-      "name": "onNoise"
-    },
-    {
-      "name": "onBell"
+      "name": "ageLabel",
+      "from": "$lib/js/Format/index.js"
     }
   ],
-  "barrel": "./index.js → default"
+  "props": [
+    {
+      "name": "name",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Малыш",
+      "description": "Имя ребёнка из настроек."
+    },
+    {
+      "name": "birthDate",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "Дата рождения в формате YYYY-MM-DD. null — возраст не показывается."
+    },
+    {
+      "name": "noiseOn",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": false,
+      "description": "Включён ли белый шум — подсвечивает кнопку шума."
+    },
+    {
+      "name": "showNoise",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": true,
+      "description": "Показывать кнопку шума. Управляется модулем noise в настройках."
+    },
+    {
+      "name": "showBell",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": true,
+      "description": "Показывать кнопку напоминаний. Управляется модулем bell."
+    },
+    {
+      "name": "bellCount",
+      "type": "number",
+      "required": false,
+      "defaultValue": 0,
+      "description": "Счётчик на колокольчике — число непоказанных напоминаний."
+    },
+    {
+      "name": "onNoise",
+      "type": "function",
+      "required": false,
+      "defaultValue": null,
+      "isEvent": true,
+      "arguments": [],
+      "description": "Нажатие на кнопку шума. Родитель открывает шторку."
+    },
+    {
+      "name": "onBell",
+      "type": "function",
+      "required": false,
+      "defaultValue": null,
+      "isEvent": true,
+      "arguments": [],
+      "description": "Нажатие на колокольчик. Родитель открывает шторку напоминаний."
+    }
+  ],
+  "reads": [
+    "ageLabel(birthDate)"
+  ],
+  "writes": [
+    "onNoise",
+    "onBell"
+  ],
+  "rendered": "<header class=\"baby-header\"> → avatar + name + age + UiIcon(noise, bell со счётчиком)"
 }

@@ -9,3 +9,4 @@ _[← все типы](../README.md)_ · _[← роутер задач](../../RE
 | Задача | Название | Создана |
 |---|---|---|
 | [R-001](./R-001-shemy-kontraktov-dlya-vseh-konteynerov.md) | Схемы контрактов для всех контейнеров | 2026-12-08 |
+| [R-002](./R-002-polnye-shemy-kontraktov-po-specifikacii.md) | Полные схемы контрактов по спецификации atomic-architecture | 2026-12-08 |

@@ -1,9 +1,14 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "name": "+page (child)",
-  "type": "route",
-  "layer": "routes",
-  "description": "Маршрут «/» — только композиция: рендерит ChildPage из $lib/svelte/pages.",
-  "entry": "./+page.svelte",
-  "renders": "$lib/svelte/pages/ChildPage"
+  "name": "+page (/)",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Маршрут «/». Только композиция: рендерит ChildPage. Вся логика экрана лежит в pages-слое, маршрут остаётся однострочным и не ломает пререндер.",
+  "imports": [
+    {
+      "name": "ChildPage",
+      "from": "$lib/svelte/pages/index.js"
+    }
+  ],
+  "props": [],
+  "rendered": "<ChildPage />"
 }

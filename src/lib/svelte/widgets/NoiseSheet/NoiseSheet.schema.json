@@ -1,15 +1,51 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "NoiseSheet",
-  "type": "widget",
-  "layer": "widgets",
-  "description": "Составной блок над несколькими features: общий оверлей, тосты, шторка напоминаний.",
-  "entry": "./NoiseSheet.svelte",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Шторка белого шума: выбор вида (белый/розовый/коричневый), громкость и таймер автоотключения. Состояние звука живёт в noiseState, компонент только отображает и командует.",
+  "imports": [
+    {
+      "name": "UiSheet",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiChip",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiButton",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "noiseState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "NOISE_KINDS",
+      "from": "$lib/js/Db/index.js"
+    }
+  ],
   "props": [
     {
       "name": "open",
-      "bindable": true
+      "type": "boolean",
+      "required": false,
+      "defaultValue": false,
+      "isBindable": true,
+      "description": "Открыта ли шторка. $bindable — закрытие пишется обратно в родителя."
     }
   ],
-  "barrel": "./index.js → default"
+  "reads": [
+    "noiseState.kind",
+    "noiseState.volume",
+    "noiseState.playing",
+    "noiseState.supported"
+  ],
+  "writes": [
+    "noiseState.setKind(kind)",
+    "noiseState.setVolume(v)",
+    "noiseState.toggle()",
+    "noiseState.stop()"
+  ],
+  "rendered": "UiSheet → чипы NOISE_KINDS + UiStepper громкости + кнопка вкл/выкл"
 }

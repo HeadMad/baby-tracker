@@ -1,24 +1,54 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "UiSwitch",
-  "type": "ui-atom",
-  "layer": "ui",
-  "description": "Атомарный элемент дизайн-системы. Знает только о CSS-токенах и своих пропсах.",
-  "entry": "./UiSwitch.svelte",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Переключатель с подписью и подсказкой. Список активных модулей в настройках.",
+  "imports": [],
   "props": [
     {
       "name": "checked",
-      "bindable": true
+      "type": "boolean",
+      "required": false,
+      "defaultValue": false,
+      "isBindable": true,
+      "description": "Состояние включённости. $bindable: клик пишет новое состояние обратно в родителя."
     },
     {
-      "name": "label"
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "Основная подпись строки."
     },
     {
-      "name": "hint"
+      "name": "hint",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "Пояснение мельче под подписью."
     },
     {
-      "name": "disabled"
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": false,
+      "description": "Блокирует переключение."
+    },
+    {
+      "name": "onChange",
+      "type": "function",
+      "required": false,
+      "defaultValue": null,
+      "isEvent": true,
+      "arguments": [
+        {
+          "name": "checked",
+          "type": "boolean",
+          "description": "Новое состояние"
+        }
+      ],
+      "description": "Уведомление об изменении для побочных эффектов."
     }
   ],
-  "barrel": "./index.js → default"
+  "rendered": "<label class=\"switch-row\"> → span(label, hint) + <button role=\"switch\" aria-checked>"
 }

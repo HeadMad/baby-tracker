@@ -1,11 +1,187 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "DbModule",
-  "type": "pure-module",
-  "layer": "javascript",
-  "description": "Контракт хранилища: справочники событий, дефолтная база, санитайзер записи, миграция бэкапа.",
-  "entry": "./db.js",
-  "exports": {
-    "note": "Точный список экспортов см. в исходнике модуля"
-  }
+  "type": "utility",
+  "framework": "vanilla-js",
+  "description": "Контракт хранилища: справочники, дефолтная база, санитайзер записей, валидатор-мигратор и чистые селекторы поверх базы. Каждая запись имеет id и updatedAt (ISO) — задел под будущую синхронизацию. Модуль не знает о Svelte: это чистые данные и функции.",
+  "imports": [
+    {
+      "name": "uid",
+      "from": "../Id/id.js"
+    },
+    {
+      "name": "addDays",
+      "from": "../Date/date.js"
+    },
+    {
+      "name": "dateToStr",
+      "from": "../Date/date.js"
+    },
+    {
+      "name": "validDate",
+      "from": "../Date/date.js"
+    }
+  ],
+  "functions": [
+    {
+      "name": "defaultDb",
+      "description": "Пустая база со значениями по умолчанию: settings, пустой объект water и по массиву на каждую коллекцию.",
+      "parameters": [],
+      "returns": {
+        "type": "object",
+        "description": "Новая база с version = DB_VERSION"
+      }
+    },
+    {
+      "name": "cleanEvent",
+      "description": "Санитайзер одной записи: проставляет id и updatedAt, приводит поля к ожидаемым типам по виду события. Возвращает null, если запись невалидна — так migrate отбрасывает мусор.",
+      "parameters": [
+        {
+          "name": "x",
+          "type": "object",
+          "description": "Проверяемая запись"
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "description": "Вид события: sleep, feedings, diapers, …"
+        },
+        {
+          "name": "now",
+          "type": "string",
+          "description": "ISO-метка для updatedAt",
+          "optional": true,
+          "default": "new Date().toISOString()"
+        }
+      ],
+      "returns": {
+        "type": "object|null",
+        "description": "Очищенная запись либо null"
+      }
+    },
+    {
+      "name": "migrate",
+      "description": "Приводит любую входную структуру (localStorage или бэкап) к валидной базе: чистит коллекции, досоздаёт отсутствующие, мигрирует версию. Вызывается при каждом старте, поэтому старая база не ломает приложение.",
+      "parameters": [
+        {
+          "name": "raw",
+          "type": "any",
+          "description": "Сырые данные из хранилища или бэкапа"
+        }
+      ],
+      "returns": {
+        "type": "object",
+        "description": "Валидная база"
+      }
+    }
+  ],
+  "constants": [
+    {
+      "name": "DB_KEY",
+      "type": "string",
+      "value": "baby_tracker_db_v1",
+      "description": "Ключ базы в localStorage. Менять только вместе с миграцией."
+    },
+    {
+      "name": "DB_VERSION",
+      "type": "number",
+      "value": 1,
+      "description": "Текущая версия схемы данных. Увеличивается при несовместимом изменении структуры."
+    },
+    {
+      "name": "COLL",
+      "type": "object",
+      "keys": [
+        "sleep",
+        "feeding",
+        "diaper",
+        "meal",
+        "symptom",
+        "medChild",
+        "medMom",
+        "medLog",
+        "bath",
+        "note",
+        "reminder"
+      ],
+      "description": "Ключ вида события → имя коллекции в базе. sleep→sleep, feeding→feedings, diaper→diapers, meal→meals, symptom→symptoms, medChild→medsChild, medMom→medsMom, medLog→medLogs, bath→baths, note→notes, reminder→reminders."
+    },
+    {
+      "name": "DIAPER",
+      "type": "object",
+      "keys": [
+        "pee",
+        "poo",
+        "mixed"
+      ],
+      "description": "Типы подгузника: pee «Мокрый» (info), poo «Грязный» (lav), mixed «Смешанный» (mint)."
+    },
+    {
+      "name": "CONSISTENCY",
+      "type": "object",
+      "keys": [
+        "normal",
+        "green",
+        "liquid"
+      ],
+      "description": "Консистенция: normal «Норма» (mint), green «Зелёный» (accent), liquid «Жидкий» (info)."
+    },
+    {
+      "name": "MEAL",
+      "type": "object",
+      "keys": [
+        "breakfast",
+        "lunch",
+        "dinner",
+        "snack"
+      ],
+      "description": "Приёмы пищи мамы: Завтрак, Обед, Ужин, Перекус."
+    },
+    {
+      "name": "REACTION",
+      "type": "object",
+      "keys": [
+        "none",
+        "rash",
+        "colic",
+        "stool",
+        "calm"
+      ],
+      "description": "Реакция ребёнка на продукт: без реакции, сыпь (danger), колики (info), изменился стул (lav), спокойно (accent)."
+    },
+    {
+      "name": "SYMPTOM",
+      "type": "object",
+      "keys": [
+        "colic",
+        "cry",
+        "rash",
+        "spit"
+      ],
+      "description": "Симптомы: колики/газы (info), плач/капризы (lav), сыпь/кожа (danger), срыгивание (mint)."
+    },
+    {
+      "name": "NOISE_KINDS",
+      "type": "object",
+      "keys": [
+        "white",
+        "pink",
+        "brown"
+      ],
+      "description": "Виды шума: белый, розовый (дождь), коричневый (глубокий гул)."
+    },
+    {
+      "name": "MODULES",
+      "type": "object",
+      "keys": [
+        "noise",
+        "bell",
+        "bath",
+        "medschild",
+        "medsmom",
+        "water",
+        "notes"
+      ],
+      "description": "Отключаемые модули: ключ → { label, group: \"child\" | \"mom\" }."
+    }
+  ]
 }

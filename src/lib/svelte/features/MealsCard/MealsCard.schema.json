@@ -1,9 +1,52 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "MealsCard",
-  "type": "feature",
-  "layer": "features",
-  "description": "Самодостаточный сценарий: собирает ui-атомы и обращается к состоянию. Знает свою предметную область, не знает о страницах.",
-  "entry": "./MealsCard.svelte",
-  "barrel": "./index.js → default"
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Карточка питания мамы. Приём пищи с типом, перечнем продуктов и отметкой «новый продукт» — чтобы отслеживать реакцию ребёнка на введение в рацион. Реакция ставится после и меняется отдельно.",
+  "imports": [
+    {
+      "name": "UiCard",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiChip",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiButton",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "toastState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "MEAL",
+      "from": "$lib/js/Db/index.js"
+    },
+    {
+      "name": "REACTION",
+      "from": "$lib/js/Db/index.js"
+    },
+    {
+      "name": "fmtT",
+      "from": "$lib/js/Date/index.js"
+    }
+  ],
+  "props": [],
+  "reads": [
+    "trackerState.db.meals",
+    "MEAL",
+    "REACTION"
+  ],
+  "writes": [
+    "trackerState.addMeal({mealType, products, isNew})",
+    "trackerState.setMealReaction(id, reaction)",
+    "trackerState.removeMeal(id)"
+  ],
+  "rendered": "UiCard(\"Питание мамы\") → чипы MEAL + поле продуктов + лента приёмов с реакцией"
 }

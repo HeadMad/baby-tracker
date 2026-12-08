@@ -1,9 +1,42 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "NotesCard",
-  "type": "feature",
-  "layer": "features",
-  "description": "Самодостаточный сценарий: собирает ui-атомы и обращается к состоянию. Знает свою предметную область, не знает о страницах.",
-  "entry": "./NotesCard.svelte",
-  "barrel": "./index.js → default"
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Карточка заметок мамы. Свободный текст с редактированием и удалением. Заметки не привязаны к событию — это отдельная лента.",
+  "imports": [
+    {
+      "name": "UiCard",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiButton",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "toastState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "fmtT",
+      "from": "$lib/js/Date/index.js"
+    }
+  ],
+  "props": [],
+  "reads": [
+    "trackerState.db.notes"
+  ],
+  "writes": [
+    "trackerState.addNote(text)",
+    "trackerState.updateNote(id, text)",
+    "trackerState.removeNote(id)"
+  ],
+  "rendered": "UiCard(\"Заметки\") → textarea + список заметок с edit/trash"
 }

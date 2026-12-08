@@ -1,20 +1,40 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "UiTimer",
-  "type": "ui-atom",
-  "layer": "ui",
-  "description": "Атомарный элемент дизайн-системы. Знает только о CSS-токенах и своих пропсах.",
-  "entry": "./UiTimer.svelte",
-  "props": [
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Живой таймер от абсолютной метки старта. Считает прошедшее время от start и общего clockState.now, поэтому переживает сон устройства и не накапливает дрейф.",
+  "imports": [
     {
-      "name": "start"
+      "name": "fmtClock",
+      "from": "$lib/js/Format/index.js"
     },
     {
-      "name": "size"
-    },
-    {
-      "name": "muted"
+      "name": "clockState",
+      "from": "$lib/svelte/state/ClockState/index.js"
     }
   ],
-  "barrel": "./index.js → default"
+  "props": [
+    {
+      "name": "start",
+      "type": "string",
+      "required": false,
+      "defaultValue": null,
+      "description": "ISO-метка начала. null — таймер не идёт и показывает 0:00."
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "required": false,
+      "defaultValue": 34,
+      "description": "Размер шрифта в пикселях."
+    },
+    {
+      "name": "muted",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": false,
+      "description": "Приглушённый цвет — для второстепенных таймеров."
+    }
+  ],
+  "rendered": "<span class=\"timer\"> → fmtClock(clockState.now − Date.parse(start))"
 }

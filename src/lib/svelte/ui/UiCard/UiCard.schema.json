@@ -1,32 +1,61 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "UiCard",
-  "type": "ui-atom",
-  "layer": "ui",
-  "description": "Атомарный элемент дизайн-системы. Знает только о CSS-токенах и своих пропсах.",
-  "entry": "./UiCard.svelte",
-  "props": [
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Карточка-контейнер с шапкой: заголовок, иконка и дополнительный слот справа. Основной контент — children, слот aside для счётчика или кнопки в шапке.",
+  "imports": [
     {
-      "name": "title"
-    },
-    {
-      "name": "icon"
-    },
-    {
-      "name": "action"
-    },
-    {
-      "name": "flush"
-    },
-    {
-      "name": "className"
-    },
-    {
-      "name": "children"
-    },
-    {
-      "name": "aside"
+      "name": "UiIcon",
+      "from": "../UiIcon/index.js"
     }
   ],
-  "barrel": "./index.js → default"
+  "props": [
+    {
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "Заголовок карточки в шапке."
+    },
+    {
+      "name": "icon",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "Имя иконки слева от заголовка."
+    },
+    {
+      "name": "action",
+      "type": "Snippet",
+      "required": false,
+      "defaultValue": null,
+      "isSnippet": true,
+      "arguments": [],
+      "description": "Слот справа в шапке: кнопка действия. Не задан — шапка без действия."
+    },
+    {
+      "name": "flush",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": false,
+      "description": "Убрать внутренние отступы у тела карточки — для плотных списков и таблиц."
+    },
+    {
+      "name": "children",
+      "type": "Snippet",
+      "required": true,
+      "isSnippet": true,
+      "arguments": [],
+      "description": "Содержимое карточки."
+    },
+    {
+      "name": "aside",
+      "type": "Snippet",
+      "required": true,
+      "isSnippet": true,
+      "arguments": [],
+      "description": "Слот справа от заголовка внутри шапки: подпись, счётчик, компактная кнопка."
+    }
+  ],
+  "rendered": "<section class=\"card\"> → header (UiIcon + title + aside) + body (children)"
 }

@@ -1,21 +1,36 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "UiSegmented",
-  "type": "ui-atom",
-  "layer": "ui",
-  "description": "Атомарный элемент дизайн-системы. Знает только о CSS-токенах и своих пропсах.",
-  "entry": "./UiSegmented.svelte",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Сегментированный переключатель из 2–4 вариантов. Двусторонняя привязка выбранного значения.",
+  "imports": [
+    {
+      "name": "UiIcon",
+      "from": "../UiIcon/index.js"
+    }
+  ],
   "props": [
     {
-      "name": "options"
+      "name": "options",
+      "type": "array",
+      "required": false,
+      "defaultValue": [],
+      "description": "Варианты: [{ value: string, label: string, icon?: string }]. Иконка необязательна."
     },
     {
       "name": "value",
-      "bindable": true
+      "type": "string",
+      "required": true,
+      "isBindable": true,
+      "description": "Выбранное значение. Требует $bindable — без привязки переключение не сохранится."
     },
     {
-      "name": "ariaLabel"
+      "name": "ariaLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Переключатель",
+      "description": "Подпись группы для скринридеров."
     }
   ],
-  "barrel": "./index.js → default"
+  "rendered": "<div class=\"segmented\" role=\"group\"> → кнопки {#each options} с aria-pressed"
 }

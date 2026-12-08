@@ -1,35 +1,79 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "UiButton",
-  "type": "ui-atom",
-  "layer": "ui",
-  "description": "Атомарный элемент дизайн-системы. Знает только о CSS-токенах и своих пропсах.",
-  "entry": "./UiButton.svelte",
-  "props": [
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Кнопка интерфейса. Единственный способ инициировать действие: поддерживает иконку, вариант оформления, полноширинный и компактный режимы. Контент — сниппет или текстовый label.",
+  "imports": [
     {
-      "name": "variant"
-    },
-    {
-      "name": "icon"
-    },
-    {
-      "name": "block"
-    },
-    {
-      "name": "small"
-    },
-    {
-      "name": "disabled"
-    },
-    {
-      "name": "label"
-    },
-    {
-      "name": "onclick"
-    },
-    {
-      "name": "children"
+      "name": "UiIcon",
+      "from": "../UiIcon/index.js"
     }
   ],
-  "barrel": "./index.js → default"
+  "props": [
+    {
+      "name": "variant",
+      "type": "string",
+      "required": false,
+      "defaultValue": "ghost",
+      "description": "Вариант оформления: класс .btn-{variant}. Значения: primary, ghost, soft, danger."
+    },
+    {
+      "name": "icon",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "Имя иконки из реестра ICONS. Пустая строка — без иконки."
+    },
+    {
+      "name": "block",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": false,
+      "description": "Растянуть кнопку на всю ширину контейнера (.btn-block)."
+    },
+    {
+      "name": "small",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": false,
+      "description": "Компактный режим: высота по --tap, иконка 16px вместо 18px (.btn-sm)."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": false,
+      "description": "Блокирует нажатие, пробрасывается в атрибут disabled."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "Текст кнопки и одновременно aria-label. Показывается, только если не передан children."
+    },
+    {
+      "name": "onclick",
+      "type": "function",
+      "required": false,
+      "isEvent": true,
+      "arguments": [
+        {
+          "name": "event",
+          "type": "MouseEvent",
+          "description": "Событие клика"
+        }
+      ],
+      "description": "Обработчик нажатия. По умолчанию пустая функция, поэтому onclick можно не передавать. Значение по умолчанию — пустая функция, поэтому пропс необязателен."
+    },
+    {
+      "name": "children",
+      "type": "Snippet",
+      "required": true,
+      "isSnippet": true,
+      "arguments": [],
+      "description": "Произвольная разметка внутри кнопки. Если задан — заменяет label в теле, aria-label остаётся."
+    }
+  ],
+  "rendered": "<button class=\"btn btn-{variant}\"> → UiIcon (если icon) + children либо label"
 }

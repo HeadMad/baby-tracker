@@ -1,15 +1,64 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "RemindersSheet",
-  "type": "widget",
-  "layer": "widgets",
-  "description": "Составной блок над несколькими features: общий оверлей, тосты, шторка напоминаний.",
-  "entry": "./RemindersSheet.svelte",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Шторка напоминаний: список, отсортированный по времени показа, с отметкой «выполнено». Непоказанные напоминания поднимают счётчик на колокольчике в шапке.",
+  "imports": [
+    {
+      "name": "UiSheet",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiButton",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "toastState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "fmtT",
+      "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "fmtDateHuman",
+      "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "eventDay",
+      "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "todayStr",
+      "from": "$lib/js/Date/index.js"
+    }
+  ],
   "props": [
     {
       "name": "open",
-      "bindable": true
+      "type": "boolean",
+      "required": false,
+      "defaultValue": false,
+      "isBindable": true,
+      "description": "Открыта ли шторка. $bindable — закрытие пишется обратно в родителя."
     }
   ],
-  "barrel": "./index.js → default"
+  "reads": [
+    "trackerState.db.reminders",
+    "trackerState.pendingReminders"
+  ],
+  "writes": [
+    "trackerState.setReminderDone(id, done)",
+    "trackerState.removeReminder(id)",
+    "trackerState.markReminderNotified(id)"
+  ],
+  "rendered": "UiSheet → список напоминаний с временем и кнопкой «Готово»"
 }

@@ -1,9 +1,47 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "DiaperCard",
-  "type": "feature",
-  "layer": "features",
-  "description": "Самодостаточный сценарий: собирает ui-атомы и обращается к состоянию. Знает свою предметную область, не знает о страницах.",
-  "entry": "./DiaperCard.svelte",
-  "barrel": "./index.js → default"
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Карточка подгузника. Два шага: тип (мокрый/грязный/смешанный) и для грязного — консистенция. Запись создаётся одним нажатием, показывается счётчик за сегодня.",
+  "imports": [
+    {
+      "name": "UiCard",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiChip",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "toastState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "DIAPER",
+      "from": "$lib/js/Db/index.js"
+    },
+    {
+      "name": "CONSISTENCY",
+      "from": "$lib/js/Db/index.js"
+    },
+    {
+      "name": "fmtT",
+      "from": "$lib/js/Date/index.js"
+    }
+  ],
+  "props": [],
+  "reads": [
+    "trackerState.db.diapers",
+    "DIAPER",
+    "CONSISTENCY"
+  ],
+  "writes": [
+    "trackerState.addDiaper(type, consistency)",
+    "toastState.push()"
+  ],
+  "rendered": "UiCard(\"Подгузник\") → чипы DIAPER + чипы CONSISTENCY при необходимости"
 }

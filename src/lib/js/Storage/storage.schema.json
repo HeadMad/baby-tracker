@@ -1,11 +1,94 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "StorageModule",
-  "type": "pure-module",
-  "layer": "javascript",
-  "description": "Безопасная обёртка над localStorage с no-op режимом вне браузера.",
-  "entry": "./storage.js",
-  "exports": {
-    "note": "Точный список экспортов см. в исходнике модуля"
-  }
+  "type": "utility",
+  "framework": "vanilla-js",
+  "description": "Безопасная обёртка над localStorage. Вне браузера (SSR, пререндер, Node) все операции становятся no-op, поэтому модули можно импортировать откуда угодно и пререндер не падает. Ошибки квоты и приватного режима проглатываются — приложение продолжает работать без сохранения.",
+  "imports": [],
+  "functions": [
+    {
+      "name": "readJson",
+      "description": "Прочитать и разобрать JSON по ключу.",
+      "parameters": [
+        {
+          "name": "key",
+          "type": "string",
+          "description": "Ключ localStorage"
+        }
+      ],
+      "returns": {
+        "type": "any",
+        "description": "Разобранное значение или null при отсутствии/ошибке разбора"
+      }
+    },
+    {
+      "name": "writeJson",
+      "description": "Сериализовать и записать значение по ключу.",
+      "parameters": [
+        {
+          "name": "key",
+          "type": "string",
+          "description": "Ключ localStorage"
+        },
+        {
+          "name": "value",
+          "type": "any",
+          "description": "Значение; сериализуется через JSON.stringify"
+        }
+      ],
+      "returns": {
+        "type": "boolean",
+        "description": "true при успешной записи, false при ошибке или вне браузера"
+      }
+    },
+    {
+      "name": "readText",
+      "description": "Прочитать строку как есть, без разбора.",
+      "parameters": [
+        {
+          "name": "key",
+          "type": "string",
+          "description": "Ключ localStorage"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "description": "Строка или null"
+      }
+    },
+    {
+      "name": "writeText",
+      "description": "Записать строку без сериализации.",
+      "parameters": [
+        {
+          "name": "key",
+          "type": "string",
+          "description": "Ключ localStorage"
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "description": "Строка для записи"
+        }
+      ],
+      "returns": {
+        "type": "boolean",
+        "description": "true при успехе"
+      }
+    },
+    {
+      "name": "removeKey",
+      "description": "Удалить ключ.",
+      "parameters": [
+        {
+          "name": "key",
+          "type": "string",
+          "description": "Ключ localStorage"
+        }
+      ],
+      "returns": {
+        "type": "void",
+        "description": "Ничего не возвращает"
+      }
+    }
+  ]
 }

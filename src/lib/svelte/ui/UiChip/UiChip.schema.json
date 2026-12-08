@@ -1,29 +1,64 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "UiChip",
-  "type": "ui-atom",
-  "layer": "ui",
-  "description": "Атомарный элемент дизайн-системы. Знает только о CSS-токенах и своих пропсах.",
-  "entry": "./UiChip.svelte",
-  "props": [
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Кнопка-«таблетка» для выбора из набора: типы подгузника, вид шума, быстрые действия. Несёт тон и состояние выбора.",
+  "imports": [
     {
-      "name": "icon"
-    },
-    {
-      "name": "label"
-    },
-    {
-      "name": "tone"
-    },
-    {
-      "name": "active"
-    },
-    {
-      "name": "full"
-    },
-    {
-      "name": "onclick"
+      "name": "UiIcon",
+      "from": "../UiIcon/index.js"
     }
   ],
-  "barrel": "./index.js → default"
+  "props": [
+    {
+      "name": "icon",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "Имя иконки из реестра ICONS."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "Текст внутри чипа."
+    },
+    {
+      "name": "tone",
+      "type": "string",
+      "required": false,
+      "defaultValue": "default",
+      "description": "Смысловой тон из themes.css: default, info, mint, lav, accent, danger, dim."
+    },
+    {
+      "name": "active",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": false,
+      "description": "Состояние выбора: подсвечивает чип как выбранный."
+    },
+    {
+      "name": "full",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": false,
+      "description": "Растянуть на всю ширину контейнера."
+    },
+    {
+      "name": "onclick",
+      "type": "function",
+      "required": false,
+      "isEvent": true,
+      "arguments": [
+        {
+          "name": "event",
+          "type": "MouseEvent",
+          "description": "Событие клика"
+        }
+      ],
+      "description": "Обработчик выбора. Значение по умолчанию — пустая функция, поэтому пропс необязателен."
+    }
+  ],
+  "rendered": "<button class=\"chip tone-{tone} is-active\"> → UiIcon + label"
 }

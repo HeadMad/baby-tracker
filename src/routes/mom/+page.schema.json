@@ -1,9 +1,14 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "name": "+page (mom)",
-  "type": "route",
-  "layer": "routes",
-  "description": "Маршрут «/mom/» — экран мамы: питание, вода, лекарства, заметки.",
-  "entry": "./+page.svelte",
-  "renders": "$lib/svelte/pages/MomPage"
+  "name": "+page (/mom/)",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Маршрут «/mom/». Только композиция: рендерит MomPage.",
+  "imports": [
+    {
+      "name": "MomPage",
+      "from": "$lib/svelte/pages/index.js"
+    }
+  ],
+  "props": [],
+  "rendered": "<MomPage />"
 }

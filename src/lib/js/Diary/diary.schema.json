@@ -1,12 +1,86 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "DiaryModule",
-  "type": "pure-module",
-  "layer": "javascript",
-  "description": "Сбор событий за день из всех коллекций и сводка по дню для дневника и отчёта.",
-  "entry": "./diary.js",
-  "exports": [
-    "collectDayEvents() → события дня, отсортированные по времени",
-    "daySummary() → агрегаты: сон, кормления, подгузники, симптомы"
+  "type": "utility",
+  "framework": "vanilla-js",
+  "description": "Сборка ленты событий за день. Чистая функция: (db, \"YYYY-MM-DD\") → отсортированный массив элементов ленты. Здесь же реализована связка «симптом ← еда и лекарства мамы за 2–12 часов до него», которая и делает дневник полезным: видно не только что случилось, но и что этому предшествовало. Ни одного импорта из Svelte.",
+  "imports": [
+    {
+      "name": "eventDay",
+      "from": "../Date/date.js"
+    },
+    {
+      "name": "fmtT",
+      "from": "../Date/date.js"
+    },
+    {
+      "name": "toMs",
+      "from": "../Date/date.js"
+    },
+    {
+      "name": "DIAPER",
+      "from": "../Db/db.js"
+    },
+    {
+      "name": "CONSISTENCY",
+      "from": "../Db/db.js"
+    },
+    {
+      "name": "MEAL",
+      "from": "../Db/db.js"
+    },
+    {
+      "name": "SYMPTOM",
+      "from": "../Db/db.js"
+    },
+    {
+      "name": "REACTION",
+      "from": "../Db/db.js"
+    },
+    {
+      "name": "fmtDur",
+      "from": "../Format/format.js"
+    }
+  ],
+  "functions": [
+    {
+      "name": "collectDayEvents",
+      "description": "Собрать все события дня из всех коллекций в единую ленту, отсортированную по времени. Каждый элемент нормализован: вид, время, иконка, тон и подпись, поэтому дневнику не нужно знать структуру коллекций.",
+      "parameters": [
+        {
+          "name": "db",
+          "type": "object",
+          "description": "База целиком"
+        },
+        {
+          "name": "day",
+          "type": "string",
+          "description": "День YYYY-MM-DD"
+        }
+      ],
+      "returns": {
+        "type": "array",
+        "description": "[{ id, kind, time, iso, icon, tone, label, detail }] по возрастанию времени"
+      }
+    },
+    {
+      "name": "daySummary",
+      "description": "Сводка за день для блока статистики: суммарный сон, число и объём кормлений, подгузники, симптомы. Незакрытые интервалы считаются до текущего момента.",
+      "parameters": [
+        {
+          "name": "db",
+          "type": "object",
+          "description": "База целиком"
+        },
+        {
+          "name": "day",
+          "type": "string",
+          "description": "День YYYY-MM-DD"
+        }
+      ],
+      "returns": {
+        "type": "object",
+        "description": "{ sleepMs, feeds, bottles, bottleMl, diapers, symptoms, meals, water }"
+      }
+    }
   ]
 }

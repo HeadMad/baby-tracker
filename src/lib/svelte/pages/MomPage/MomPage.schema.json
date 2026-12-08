@@ -1,9 +1,35 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "MomPage",
-  "type": "page",
-  "layer": "pages",
-  "description": "Экран приложения: раскладывает widgets и features в структуру конкретной вкладки.",
-  "entry": "./MomPage.svelte",
-  "barrel": "./index.js → default"
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Экран мамы «/mom/». Питание, вода, лекарства мамы и заметки. Карточки скрываются по тем же модулям, что и на экране ребёнка.",
+  "imports": [
+    {
+      "name": "MealsCard",
+      "from": "$lib/svelte/features/index.js"
+    },
+    {
+      "name": "WaterCard",
+      "from": "$lib/svelte/features/index.js"
+    },
+    {
+      "name": "MedsCard",
+      "from": "$lib/svelte/features/index.js"
+    },
+    {
+      "name": "NotesCard",
+      "from": "$lib/svelte/features/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    }
+  ],
+  "props": [],
+  "reads": [
+    "trackerState.settings",
+    "trackerState.modules"
+  ],
+  "writes": [],
+  "rendered": "<main class=\"app-main\"> → h1 «Мама» + MealsCard + WaterCard + MedsCard(owner=\"mom\") + NotesCard"
 }

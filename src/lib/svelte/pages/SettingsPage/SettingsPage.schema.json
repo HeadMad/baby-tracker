@@ -1,9 +1,41 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "SettingsPage",
-  "type": "page",
-  "layer": "pages",
-  "description": "Экран приложения: раскладывает widgets и features в структуру конкретной вкладки.",
-  "entry": "./SettingsPage.svelte",
-  "barrel": "./index.js → default"
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Экран настроек «/settings/». Профиль ребёнка (имя, дата рождения), переключение темы, список активных модулей, экспорт и импорт бэкапа, полный сброс. Тема применяется через data-theme на html.",
+  "imports": [
+    {
+      "name": "UiCard",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiButton",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiSwitch",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "toastState",
+      "from": "$lib/svelte/state/index.js"
+    }
+  ],
+  "props": [],
+  "reads": [
+    "trackerState.settings",
+    "trackerState.modules"
+  ],
+  "writes": [
+    "trackerState.patchSettings()",
+    "trackerState.toggleModule(key)",
+    "trackerState.exportBackup()",
+    "trackerState.importBackup(text)",
+    "trackerState.resetAll()"
+  ],
+  "rendered": "<main class=\"app-main\"> → UiCard «Ребёнок» + «Активные модули» (UiSwitch) + «Данные» (export/import/reset)"
 }

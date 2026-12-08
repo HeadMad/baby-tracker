@@ -8,8 +8,10 @@
 |---|---|
 | [feature/](./feature/README.md) | 2 |
 | [bug/](./bug/README.md) | 0 |
-| [refactor/](./refactor/README.md) | 1 |
+| [refactor/](./refactor/README.md) | 2 |
 | [docs/](./docs/README.md) | 2 |
 | [infra/](./infra/README.md) | 2 |
+
+Всего в статусе: **8**
 
 _[← роутер задач](../README.md)_

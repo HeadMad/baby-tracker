@@ -1,11 +1,68 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "ReportModule",
-  "type": "pure-module",
-  "layer": "javascript",
-  "description": "Сборка текстового отчёта для педиатра за N дней.",
-  "entry": "./report.js",
-  "exports": {
-    "note": "Точный список экспортов см. в исходнике модуля"
-  }
+  "type": "utility",
+  "framework": "vanilla-js",
+  "description": "Текстовый отчёт для педиатра за N дней: готовый к вставке текст, а не JSON. Формат рассчитан на то, чтобы его прочитали на приёме вслух или переслали в мессенджере, поэтому это обычные строки с человеческими подписями.",
+  "imports": [
+    {
+      "name": "addDays",
+      "from": "../Date/date.js"
+    },
+    {
+      "name": "startOfDay",
+      "from": "../Date/date.js"
+    },
+    {
+      "name": "dateToStr",
+      "from": "../Date/date.js"
+    },
+    {
+      "name": "fmtT",
+      "from": "../Date/date.js"
+    },
+    {
+      "name": "dateRu",
+      "from": "../Date/date.js"
+    },
+    {
+      "name": "fmtDurTotal",
+      "from": "../Format/format.js"
+    },
+    {
+      "name": "plural",
+      "from": "../Format/format.js"
+    },
+    {
+      "name": "DIAPER",
+      "from": "../Db/db.js"
+    },
+    {
+      "name": "SYMPTOM",
+      "from": "../Db/db.js"
+    }
+  ],
+  "functions": [
+    {
+      "name": "buildDoctorReport",
+      "description": "Собрать отчёт за последние days дней: сон по дням, кормления, подгузники, симптомы, лекарства и питание мамы.",
+      "parameters": [
+        {
+          "name": "db",
+          "type": "object",
+          "description": "База целиком"
+        },
+        {
+          "name": "days",
+          "type": "number",
+          "description": "Глубина отчёта в днях",
+          "optional": true,
+          "default": 3
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "description": "Готовый к вставке многострочный текст"
+      }
+    }
+  ]
 }

@@ -1,11 +1,59 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "IconsModule",
-  "type": "pure-module",
-  "layer": "javascript",
-  "description": "Реестр SVG-иконок (Lucide-стиль) для компонента UiIcon.",
-  "entry": "./icons.js",
-  "exports": {
-    "note": "Точный список экспортов см. в исходнике модуля"
-  }
+  "type": "utility",
+  "framework": "vanilla-js",
+  "description": "Реестр SVG-иконок в стиле Lucide: 24×24, stroke=currentColor, толщина 2. Чистые данные — имя → внутренняя разметка <svg>, без обёртки. Никаких зависимостей от фреймворка, поэтому реестр можно использовать где угодно.",
+  "imports": [],
+  "constants": [
+    {
+      "name": "ICONS",
+      "type": "object",
+      "keys": [
+        "baby",
+        "moon",
+        "sun",
+        "bell",
+        "bottle",
+        "breast",
+        "diaper",
+        "pill",
+        "bath",
+        "noise",
+        "warn",
+        "droplet",
+        "food",
+        "note",
+        "book",
+        "settings",
+        "mom",
+        "plus",
+        "check",
+        "x",
+        "play",
+        "pause",
+        "stop",
+        "chart",
+        "trash",
+        "edit",
+        "download",
+        "upload",
+        "copy",
+        "clock",
+        "chevron",
+        "more",
+        "minus",
+        "calendar",
+        "water",
+        "shield",
+        "share"
+      ],
+      "description": "Имя иконки → строка с внутренней разметкой <svg> (path/circle/line) без самого тега svg. Добавление иконки — новая пара ключ-значение здесь и всё: UiIcon подхватит автоматически."
+    },
+    {
+      "name": "ICON_NAMES",
+      "type": "array",
+      "description": "Object.keys(ICONS) — список доступных имён для валидации и автодополнения."
+    }
+  ],
+  "constantsCount": 37
 }
