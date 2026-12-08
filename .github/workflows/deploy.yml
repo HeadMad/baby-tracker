@@ -3,6 +3,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 # Права нужны только для публикации артефакта на Pages
@@ -17,7 +19,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Проверка типов гоняется и на PR, и на push. Ошибки типов — красный CI,
+  # предупреждения (a11y и подобное) — не валят сборку: svelte-check выходит с 0,
+  # пока есть только warning-и.
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check types
+        run: npm run check
+
   build:
+    needs: checks
+    # На pull request только проверяем, деплоим — лишь из main
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -58,6 +82,7 @@ jobs:
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
