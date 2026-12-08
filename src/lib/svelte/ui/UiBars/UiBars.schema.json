@@ -1,0 +1,37 @@
+{
+  "name": "UiBars",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Столбчатая диаграмма по дням для вкладки «Отчёты». Принимает готовый ряд точек, сам считает максимум и рисует высоту столбика как долю от него. Числа стоят над столбиками, подписи дней — под ними.",
+  "imports": [],
+  "props": [
+    {
+      "name": "points",
+      "type": "array",
+      "required": true,
+      "description": "Точки ряда: { date: 'YYYY-MM-DD', label: 'пн', value: 3 }."
+    },
+    {
+      "name": "unit",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "Единица измерения — попадает только во всплывающую подсказку: «мин», «раз», «стк»."
+    },
+    {
+      "name": "tone",
+      "type": "string",
+      "required": false,
+      "defaultValue": "accent",
+      "description": "Цвет столбиков: accent, lav, mint, info, danger, dim."
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Диаграмма",
+      "description": "Текст для скринридера: название модуля и итог за период."
+    }
+  ],
+  "rendered": "<div role=\"img\"> → по колонке на точку: значение, столбик, подпись дня"
+}

@@ -2,7 +2,7 @@
 	import { fmtClock } from '$lib/js/Format/index.js';
 	import clockState from '$lib/svelte/state/ClockState/index.js';
 
-	/** Таймер, считающий от абсолютной метки старта — не сбивается при сворачивании браузера. */
+	/* Время считаем от метки старта, а не копим счётчик: цифра всегда равна «сейчас − начало» */
 	let { start = null, size = 34, muted = false } = $props();
 
 	const elapsed = $derived(start ? Math.max(0, clockState.now - new Date(start).getTime()) : 0);

@@ -70,6 +70,16 @@ export const SYMPTOM = {
 	spit: { label: 'Срыгивание', color: 'mint' }
 };
 
+/**
+ * Мета симптома по записи: известный тип из справочника или свой текст.
+ * Записи с type: 'custom' хранят название в поле label — его и показываем.
+ */
+export function symptomMeta(s) {
+	const custom = typeof s?.label === 'string' ? s.label.trim() : '';
+	if (s?.type === 'custom' && custom) return { label: custom, color: 'danger' };
+	return SYMPTOM[s?.type] || { label: custom || 'Симптом', color: 'danger' };
+}
+
 export const NOISE_KINDS = {
 	white: { label: 'Белый шум' },
 	pink: { label: 'Розовый шум (дождь)' },
@@ -242,7 +252,15 @@ export function cleanEvent(x, kind, now = new Date().toISOString()) {
 		}
 		case 'symptoms': {
 			if (!validDate(x.time)) return null;
-			e.type = SYMPTOM[x.type] ? x.type : 'colic';
+			if (x.type === 'custom') {
+				// свой симптом: без названия запись бессмысленна
+				const label = typeof x.label === 'string' ? x.label.trim().slice(0, 40) : '';
+				if (!label) return null;
+				e.type = 'custom';
+				e.label = label;
+			} else {
+				e.type = SYMPTOM[x.type] ? x.type : 'colic';
+			}
 			e.time = new Date(x.time).toISOString();
 			return withChild(e);
 		}

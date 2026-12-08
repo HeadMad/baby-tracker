@@ -2,7 +2,7 @@
   "name": "SymptomsCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Карточка симптомов ребёнка: колики, плач, сыпь, срыгивание. Запись одним нажатием по чипу, лента за сегодня.",
+  "description": "Быстрые отметки симптомов из справочника плюс поле для своего симптома. Свой сохраняется с type: 'custom' и названием в label (до 40 символов) — его понимают лента и отчёт врачу через symptomMeta. Пустое название не записывается: кнопка «＋» ждёт текста.",
   "imports": [
     {
       "name": "UiCard",
@@ -27,6 +27,10 @@
     {
       "name": "fmtT",
       "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/index.js"
     }
   ],
   "props": [],
@@ -35,7 +39,8 @@
     "SYMPTOM"
   ],
   "writes": [
-    "trackerState.addSymptom(type)"
+    "trackerState.addSymptom()",
+    "toastState.push()"
   ],
   "rendered": "UiCard(\"Симптомы\") → чипы SYMPTOM + лента отметок за сегодня"
 }

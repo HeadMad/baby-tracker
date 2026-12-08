@@ -7,7 +7,7 @@
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
 	import { fmtT } from '$lib/js/Date/index.js';
 
-	let { title = 'Кормление', onSettings = null } = $props();
+	let { title = 'Кормление' } = $props();
 
 	let mode = $state('breast');
 	let volume = $state(90);
@@ -46,7 +46,7 @@
 	}
 </script>
 
-<UiCard title={title} icon="breast" {onSettings}>
+<UiCard title={title} icon="breast">
 	<UiSegmented
 		bind:value={mode}
 		ariaLabel="Способ кормления"
@@ -72,10 +72,7 @@
 				</button>
 			{/each}
 		</div>
-		<p class="hint">
-			Таймеры считаются от метки начала — не собьются при сворачивании браузера. Нажмите на грудь
-			ещё раз, чтобы закончить кормление.
-		</p>
+		<p class="hint">Нажмите на грудь ещё раз, чтобы закончить кормление.</p>
 	{:else}
 		<UiStepper bind:value={volume} min={0} max={400} step={10} unit="мл" />
 		<div class="presets">

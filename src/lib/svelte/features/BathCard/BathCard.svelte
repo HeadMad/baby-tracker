@@ -6,7 +6,7 @@
 	import { eventDay, fmtT, todayStr } from '$lib/js/Date/index.js';
 	import { fmtDur } from '$lib/js/Format/index.js';
 
-	let { title = 'Купание', onSettings = null } = $props();
+	let { title = 'Купание' } = $props();
 
 	const active = $derived(trackerState.activeBath);
 	const todayList = $derived(trackerState.db.baths.filter((b) => eventDay(b.start) === todayStr()));
@@ -23,7 +23,7 @@
 	}
 </script>
 
-<UiCard title={title} icon="bath" {onSettings}>
+<UiCard title={title} icon="bath">
 	{#snippet aside()}
 		<span class="muted">Сегодня: {todayList.length}</span>
 	{/snippet}
@@ -46,9 +46,9 @@
 		{active ? 'Закончить купание' : 'Начать купание'}
 	</UiButton>
 
-	<p class="hint">
-		Таймер пошёл — нажмите «Закончить купание», чтобы сохранить запись с точной длительностью.
-	</p>
+	{#if active}
+		<p class="hint">Нажмите «Закончить купание», чтобы записать длительность.</p>
+	{/if}
 </UiCard>
 
 <style>

@@ -6,4 +6,5 @@ export * from './Storage/index.js';
 export * from './Db/index.js';
 export * from './Noise/index.js';
 export * from './Report/index.js';
+export * from './Stats/index.js';
 export * from './Icons/index.js';

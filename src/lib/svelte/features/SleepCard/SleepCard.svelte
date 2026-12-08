@@ -5,7 +5,7 @@
 	import { trackerState, toastState, clockState } from '$lib/svelte/state/index.js';
 	import { fmtT } from '$lib/js/Date/index.js';
 
-	let { title = 'Сон', onSettings = null } = $props();
+	let { title = 'Сон' } = $props();
 
 	const active = $derived(trackerState.activeSleep);
 
@@ -27,7 +27,7 @@
 	}
 </script>
 
-<UiCard title={title} icon="moon" {onSettings}>
+<UiCard title={title} icon="moon">
 	<div class="sleep-row">
 		<div class="sleep-state">
 			<span class="state-label" class:asleep={!!active}>
@@ -47,11 +47,9 @@
 			{active ? 'Проснулся' : 'Уложить'}
 		</UiButton>
 	</div>
-	<p class="hint">
-		{active
-			? 'Таймер считается от метки начала — нажмите «Проснулся», чтобы сохранить длительность.'
-			: 'Таймер сна считается от метки начала и не сбивается при сворачивании браузера.'}
-	</p>
+	{#if active}
+		<p class="hint">Нажмите «Проснулся», чтобы сохранить длительность.</p>
+	{/if}
 </UiCard>
 
 <style>

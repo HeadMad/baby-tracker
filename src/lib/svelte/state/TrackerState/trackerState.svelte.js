@@ -375,10 +375,19 @@ export default function createTrackerState() {
 		persist();
 	}
 
-	function addSymptom(type) {
+	/**
+	 * Отметить симптом. Для type: 'custom' название приходит вторым аргументом —
+	 * пустое название не сохраняем, иначе в ленте появится безымянная запись.
+	 */
+	function addSymptom(type, label = '') {
 		const iso = nowIso();
-		db.symptoms.push(touch({ id: uid(), childId: db.activeChildId, type, time: iso, updatedAt: iso }));
+		const custom = String(label || '').trim().slice(0, 40);
+		if (type === 'custom' && !custom) return false;
+		const rec = { id: uid(), childId: db.activeChildId, type, time: iso, updatedAt: iso };
+		if (type === 'custom') rec.label = custom;
+		db.symptoms.push(touch(rec));
 		persist();
+		return true;
 	}
 
 	/* ══════════════════════════════════════════════════════════

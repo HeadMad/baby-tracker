@@ -5,7 +5,7 @@
 
 import { addDays, dateToStr, fmtT, parseDate, startOfDay } from '../Date/date.js';
 import { fmtDur } from '../Format/format.js';
-import { DIAPER, CONSISTENCY, MEAL, REACTION, SYMPTOM } from '../Db/db.js';
+import { DIAPER, CONSISTENCY, MEAL, REACTION, symptomMeta } from '../Db/db.js';
 
 const within = (iso, from, to) => {
 	const t = new Date(iso).getTime();
@@ -25,12 +25,17 @@ export function buildDoctorReport(db, days = 3) {
 	const from = startOfDay(addDays(today, -(days - 1)));
 	const to = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59, 999);
 	const lines = [];
-	const name = db.settings?.babyName || 'Малыш';
+	// профиль ребёнка — единственный источник имени и даты рождения;
+	// settings.babyName остаётся для баз, восстановленных из старых бэкапов
+	const child =
+		(db.children || []).find((c) => c.id === db.activeChildId) || (db.children || [])[0] || null;
+	const name = child?.name || db.settings?.babyName || 'Малыш';
+	const birthDate = child?.birthDate || db.settings?.birthDate || null;
 
 	lines.push(`ОТЧЁТ ДЛЯ ПЕДИАТРА`);
 	lines.push(`Ребёнок: ${name}`);
-	if (db.settings?.birthDate) {
-		lines.push(`Дата рождения: ${parseDate(db.settings.birthDate).toLocaleDateString('ru-RU')}`);
+	if (birthDate) {
+		lines.push(`Дата рождения: ${parseDate(birthDate).toLocaleDateString('ru-RU')}`);
 	}
 	lines.push(
 		`Период: ${from.toLocaleDateString('ru-RU')} — ${to.toLocaleDateString('ru-RU')} (${days} дн.)`
@@ -84,7 +89,7 @@ export function buildDoctorReport(db, days = 3) {
 		if (cons.length) lines.push(`    · стул: ${[...new Set(cons)].join(', ')}`);
 		if (baths.length) lines.push(`  Купание: ${baths.length}×`);
 		if (symptoms.length) {
-			lines.push(`  Симптомы: ${symptoms.map((s) => `${SYMPTOM[s.type]?.label} в ${fmtT(s.time)}`).join('; ')}`);
+			lines.push(`  Симптомы: ${symptoms.map((s) => `${symptomMeta(s).label} в ${fmtT(s.time)}`).join('; ')}`);
 		}
 		if (medLogs.length) {
 			const names = medLogs.map((l) => {

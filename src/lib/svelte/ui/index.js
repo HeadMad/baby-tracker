@@ -1,5 +1,6 @@
 /* Точка входа слоя ui: атомарные компоненты дизайн-системы */
 export { default as UiAvatar } from './UiAvatar/index.js';
+export { default as UiBars } from './UiBars/index.js';
 export { default as UiButton } from './UiButton/index.js';
 export { default as UiCard } from './UiCard/index.js';
 export { default as UiChip } from './UiChip/index.js';

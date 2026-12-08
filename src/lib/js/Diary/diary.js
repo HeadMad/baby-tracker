@@ -6,7 +6,7 @@
 
 import { parseDate, fmtT } from '../Date/index.js';
 import { fmtDur } from '../Format/index.js';
-import { DIAPER, CONSISTENCY, MEAL, REACTION, SYMPTOM } from '../Db/index.js';
+import { DIAPER, CONSISTENCY, MEAL, REACTION, symptomMeta } from '../Db/index.js';
 
 const LINK_FROM_MS = 2 * 3600 * 1000;
 const LINK_TO_MS = 12 * 3600 * 1000;
@@ -139,9 +139,9 @@ export function collectDayEvents(db, day, childId = db.activeChildId) {
 			time: fmtT(s.time),
 			sort: t,
 			icon: 'warn',
-			title: SYMPTOM[s.type]?.label || 'Симптом',
+			title: symptomMeta(s).label,
 			detail: linked.length ? linked.join('; ') : 'за 2–12 ч до симптома еды и лекарств не отмечено',
-			tone: SYMPTOM[s.type]?.color || 'danger',
+			tone: symptomMeta(s).color,
 			links: linked
 		});
 	}

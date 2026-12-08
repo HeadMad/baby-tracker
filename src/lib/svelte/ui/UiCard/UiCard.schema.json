@@ -2,7 +2,7 @@
   "name": "UiCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Карточка модуля. Если у модуля есть настройки, в шапке справа появляется кнопка «три точки»: onclick открывает модалку с той же формой настроек, что и аккордеон на экране настроек.",
+  "description": "Карточка модуля. В правом углу шапки — только стрелка сворачивания тела (hidden, а не {#if}: свёрнутая карточка сохраняет состояние формы). Пункта меню в шапке нет: настройки модулей живут на экране настроек, в одном месте.",
   "imports": [
     {
       "name": "UiIcon",
@@ -25,15 +25,6 @@
       "description": "Имя иконки слева от заголовка."
     },
     {
-      "name": "action",
-      "type": "Snippet",
-      "required": false,
-      "defaultValue": null,
-      "isSnippet": true,
-      "arguments": [],
-      "description": "Слот справа в шапке: кнопка действия. Не задан — шапка без действия."
-    },
-    {
       "name": "flush",
       "type": "boolean",
       "required": false,
@@ -46,22 +37,16 @@
       "required": true,
       "isSnippet": true,
       "arguments": [],
-      "description": "Содержимое карточки."
+      "description": "Содержимое карточки. Сворачивается стрелкой в шапке."
     },
     {
       "name": "aside",
       "type": "Snippet",
-      "required": true,
+      "required": false,
       "isSnippet": true,
       "arguments": [],
-      "description": "Слот справа от заголовка внутри шапки: подпись, счётчик, компактная кнопка."
-    },
-    {
-      "name": "onSettings",
-      "type": "function|null",
-      "required": false,
-      "description": "Обработчик «трёх точек». Передаётся только модулям, у которых есть settings-схема; остальным — null, и кнопка не рисуется."
+      "description": "Слот слева от стрелки внутри шапки: подпись, счётчик, компактная кнопка."
     }
   ],
-  "rendered": "<section class=\"card\"> → header (UiIcon + title + aside) + body (children)"
+  "rendered": "<section class=\"card\"> → header (UiIcon + title + aside + стрелка сворачивания) + body (children, hidden при свёрнутом виде)"
 }

@@ -45,13 +45,6 @@
       "type": "string|undefined",
       "required": false,
       "description": "Заголовок из раскладки; undefined — берём свой."
-    },
-    {
-      "name": "onSettings",
-      "type": "function|null",
-      "required": false,
-      "description": "Открыть настройки модуля в модалке.",
-      "isEvent": true
     }
   ]
 }

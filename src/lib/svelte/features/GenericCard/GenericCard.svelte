@@ -13,7 +13,7 @@
 	import { trackerState } from '$lib/svelte/state/index.js';
 	import { fmtT } from '$lib/js/Date/index.js';
 
-	let { instance, onSettings = null } = $props();
+	let { instance } = $props();
 
 	const settings = $derived(instance.settings || {});
 	const title = $derived(settings.title || 'Модуль');
@@ -33,9 +33,9 @@
 </script>
 
 {#if mode === 'meds'}
-	<MedsCard owner="child" {title} {onSettings} />
+	<MedsCard owner="child" {title} />
 {:else}
-	<UiCard {title} {icon} {onSettings}>
+	<UiCard {title} {icon}>
 		<div class="add-row">
 			<input
 				class="input"

@@ -5,7 +5,7 @@
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
 	import { fmtDateHuman, eventDay, todayStr } from '$lib/js/Date/index.js';
 
-	let { title = 'Заметки', onSettings = null } = $props();
+	let { title = 'Заметки' } = $props();
 
 	let text = $state('');
 	let editingId = $state(null);
@@ -47,7 +47,7 @@
 	};
 </script>
 
-<UiCard title={title} icon="note" {onSettings}>
+<UiCard title={title} icon="note">
 	<textarea
 		class="input note-input"
 		bind:value={text}

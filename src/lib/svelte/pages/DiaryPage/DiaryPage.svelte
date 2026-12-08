@@ -1,15 +1,35 @@
 <script>
+	/**
+	 * DiaryPage — экран дневника «/diary/».
+	 *
+	 * Две вкладки: «Лента» — сводка за выбранный день и хронология событий;
+	 * «Отчёты» — диаграммы по всем установленным модулям и текст отчёта для
+	 * педиатра. Вкладки — это два взгляда на одни и те же данные, поэтому
+	 * переключатель стоит над ними, а не разносит их по разным экранам.
+	 *
+	 * Подсчёт диаграмм живёт в js/Stats, текст отчёта — в js/Report: экран
+	 * только отображает, чтобы цифры не разошлись с лентой.
+	 */
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
-	import UiButton from '$lib/svelte/ui/UiButton/index.js';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
+	import UiSegmented from '$lib/svelte/ui/UiSegmented/index.js';
+	import UiBars from '$lib/svelte/ui/UiBars/index.js';
 	import { trackerState, toastState, clockState } from '$lib/svelte/state/index.js';
 	import { collectDayEvents, daySummary } from '$lib/js/Diary/diary.js';
 	import { buildDoctorReport } from '$lib/js/Report/report.js';
-	import { fmtDateHuman, lastDays, todayStr, dateRu } from '$lib/js/Date/index.js';
+	import { reportCharts } from '$lib/js/Stats/index.js';
+	import { fmtDateHuman, lastDays, todayStr } from '$lib/js/Date/index.js';
 	import { fmtDur } from '$lib/js/Format/index.js';
 
 	let day = $state(todayStr());
 	const days = lastDays(7);
+
+	/** 'feed' — лента и сводка дня, 'reports' — диаграммы и отчёт */
+	let tab = $state('feed');
+	const tabs = [
+		{ value: 'feed', label: 'Лента', icon: 'book' },
+		{ value: 'reports', label: 'Отчёты', icon: 'chart' }
+	];
 
 	// clockState.now нужен как зависимость: сводка «на сегодня» должна обновляться
 	const events = $derived.by(() => {
@@ -26,6 +46,27 @@
 	const showSummary = $derived(statModules.some((m) => m.type === 'summary'));
 	const showTimeline = $derived(statModules.some((m) => m.type === 'timeline'));
 
+	/** Диаграммы — по всем включённым модулям страницы, а не по одному блоку «Статистика» */
+	const chartModules = $derived([...trackerState.pageModules('child'), ...trackerState.pageModules('parent')]);
+	const charts = $derived.by(() => {
+		void clockState.now;
+		return reportCharts(trackerState.db, chartModules, 7);
+	});
+
+	/** Текст отчёта пересобирается вместе с базой: его видит врач, а не только буфер обмена */
+	const reportText = $derived.by(() => {
+		void clockState.now;
+		return buildDoctorReport(trackerState.db, 3);
+	});
+
+	/** Галочка вместо иконки копирования на пару секунд — подтверждение, что текст в буфере */
+	let copied = $state(false);
+	let copyTimer = null;
+
+	$effect(() => () => {
+		if (copyTimer) clearTimeout(copyTimer);
+	});
+
 	const stats = $derived([
 		{ label: 'Сон', value: fmtDur(summary.sleepMs), icon: 'moon', tone: 'lav' },
 		{ label: 'Кормлений', value: String(summary.feeds), icon: 'breast', tone: 'accent' },
@@ -34,10 +75,12 @@
 	]);
 
 	async function copyReport() {
-		const text = buildDoctorReport(trackerState.db, 3);
 		try {
-			await navigator.clipboard.writeText(text);
+			await navigator.clipboard.writeText(reportText);
 			toastState.push('Отчёт скопирован — вставьте в сообщение врачу', 'ok');
+			copied = true;
+			if (copyTimer) clearTimeout(copyTimer);
+			copyTimer = setTimeout(() => (copied = false), 2000);
 		} catch {
 			toastState.push('Не удалось скопировать. Проверьте разрешения браузера', 'warn');
 		}
@@ -48,6 +91,11 @@
 	<h2 class="page-title">Дневник</h2>
 	<p class="lead muted" style="margin: -6px 4px 14px;">{child?.name || 'Малыш'}</p>
 
+	<div class="tabs">
+		<UiSegmented bind:value={tab} options={tabs} ariaLabel="Вкладка дневника" />
+	</div>
+
+	{#if tab === 'feed'}
 	<div class="days" role="tablist" aria-label="Выбор дня">
 		{#each days as d (d)}
 			<button
@@ -100,17 +148,96 @@
 		{/if}
 	</UiCard>
 	{/if}
+	{:else}
+		{#if charts.length}
+			<div class="charts">
+				{#each charts as c (c.key)}
+					<UiCard title={c.title} icon={c.icon}>
+						{#snippet aside()}
+							<span class="muted">{c.totalLabel}</span>
+						{/snippet}
+						<UiBars points={c.points} unit={c.unit} tone={c.tone} ariaLabel="{c.title} за 7 дней" />
+					</UiCard>
+				{/each}
+			</div>
+		{:else}
+			<UiCard title="Отчёты" icon="chart">
+				<p class="hint top">
+					Диаграммы строятся по установленным модулям. Включите нужные в настройках — здесь появятся столбики
+					по дням.
+				</p>
+			</UiCard>
+		{/if}
 
-	<UiCard title="Отчёт для педиатра" icon="chart">
-		<p class="hint top">
-			Собирает данные за последние 3 дня: сон, кормления, подгузники, стул, симптомы, лекарства и реакции
-			на новые продукты родителя. Отчёт копируется в буфер обмена — вставьте его в заметки или сообщение врачу.
-		</p>
-		<UiButton variant="mint" icon="copy" block onclick={copyReport}>Скопировать отчёт для педиатра</UiButton>
-	</UiCard>
+		<UiCard title="Отчёт для педиатра" icon="chart">
+			{#snippet aside()}
+				<button
+					class="copy"
+					class:done={copied}
+					onclick={copyReport}
+					aria-label={copied ? 'Отчёт скопирован' : 'Скопировать отчёт для педиатра'}
+					title={copied ? 'Скопировано' : 'Скопировать отчёт для педиатра'}
+					type="button"
+				>
+					<UiIcon name={copied ? 'check' : 'copy'} size={17} />
+				</button>
+			{/snippet}
+
+			<p class="hint top">
+				Данные за последние 3 дня: сон, кормления, подгузники, стул, симптомы, лекарства и реакции на новые
+				продукты родителя.
+			</p>
+			<pre class="report">{reportText}</pre>
+		</UiCard>
+	{/if}
 </div>
 
 <style>
+	.tabs {
+		margin-bottom: var(--sp-6);
+	}
+	.charts {
+		display: flex;
+		flex-direction: column;
+	}
+	/* Текст отчёта — моноширинный блок с прокруткой: переносы значимы, ширина экрана не должна их ломать */
+	.report {
+		margin: 0;
+		padding: var(--sp-6);
+		max-height: 340px;
+		overflow: auto;
+		background: var(--bg);
+		border: 1px solid var(--border);
+		border-radius: var(--r-md);
+		color: var(--text);
+		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		font-size: var(--fs-xs);
+		line-height: 1.55;
+		white-space: pre;
+		tab-size: 2;
+	}
+	.copy {
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		background: transparent;
+		border: none;
+		color: var(--dim);
+		cursor: pointer;
+		transition:
+			color var(--dur-fast) ease,
+			background var(--dur-fast) ease;
+	}
+	.copy:active {
+		background: var(--card2);
+	}
+	/* Подтверждение: на две секунды иконка становится галочкой в зелёном */
+	.copy.done {
+		color: var(--accent);
+		background: var(--accent-soft);
+	}
 	.days {
 		display: flex;
 		gap: var(--sp-3);

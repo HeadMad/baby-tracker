@@ -2,7 +2,7 @@
   "name": "DiaryPage",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Экран дневника «/diary/». Сводка за выбранный день, хронологическая лента событий из всех коллекций и кнопка отчёта для педиатра. Вся тяжёлая логика — в чистых модулях Diary и Report, экран только отображает.",
+  "description": "Экран дневника «/diary/». Две вкладки: «Лента» — сводка за выбранный день и хронологическая лента событий из всех коллекций; «Отчёты» — столбики по дням для каждого установленного модуля и текст отчёта для педиатра с иконкой копирования. Вся тяжёлая логика — в чистых модулях Diary, Report и Stats, экран только отображает.",
   "imports": [
     {
       "name": "UiCard",
@@ -49,20 +49,30 @@
       "from": "$lib/js/Date/index.js"
     },
     {
-      "name": "dayLab",
-      "from": "$lib/js/Date/index.js"
+      "name": "UiSegmented",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiBars",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "reportCharts",
+      "from": "$lib/js/Stats/index.js"
     }
   ],
   "props": [],
   "reads": [
     "trackerState.db",
+    "trackerState.pageModules()",
     "collectDayEvents()",
     "daySummary()",
-    "buildDoctorReport()"
+    "buildDoctorReport()",
+    "reportCharts()"
   ],
   "writes": [
     "toastState.push()",
     "navigator.clipboard.writeText()"
   ],
-  "rendered": "<main class=\"app-main\"> → переключатель дней + .stats + лента событий + кнопка «Отчёт для педиатра»"
+  "rendered": "<main> → UiSegmented «Лента / Отчёты»; во вкладке «Лента» — переключатель дней, .stats, лента; во вкладке «Отчёты» — UiBars на каждый модуль и <pre> с отчётом + кнопка copy/check"
 }

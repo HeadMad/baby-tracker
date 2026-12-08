@@ -5,6 +5,9 @@
 	 * Единственное место, где живёт таблица «тип → компонент». Страницы не знают
 	 * про конкретные карточки: они идут по раскладке из настроек и просят
 	 * отрисовать модуль. Добавили тип — дописали строку здесь.
+	 *
+	 * Настроек у карточки нет: они открываются на экране настроек, а в шапке
+	 * карточки — только стрелка, сворачивающая блок.
 	 */
 	import SleepCard from '../SleepCard/index.js';
 	import FeedCard from '../FeedCard/index.js';
@@ -17,40 +20,34 @@
 	import NotesCard from '../NotesCard/index.js';
 	import RemindersCard from '../RemindersCard/index.js';
 	import GenericCard from '../GenericCard/index.js';
-	import { hasSettings } from '$lib/js/Modules/index.js';
-	import { uiState } from '$lib/svelte/state/index.js';
 
 	let { instance } = $props();
 
 	const settings = $derived(instance.settings || {});
 	/* undefined, а не '': пусть карточка возьмёт свой заголовок по умолчанию */
 	const title = $derived(settings.title || undefined);
-	const configurable = $derived(hasSettings(instance));
-
-	const openSettings = () => uiState.openModuleSettings(instance.id);
-	const onSettings = $derived(configurable ? openSettings : null);
 </script>
 
 {#if instance.type === 'sleep'}
-	<SleepCard {title} {onSettings} />
+	<SleepCard {title} />
 {:else if instance.type === 'feed'}
-	<FeedCard {title} {onSettings} />
+	<FeedCard {title} />
 {:else if instance.type === 'diaper'}
-	<DiaperCard {title} {onSettings} />
+	<DiaperCard {title} />
 {:else if instance.type === 'bath'}
-	<BathCard {title} {onSettings} />
+	<BathCard {title} />
 {:else if instance.type === 'meds'}
-	<MedsCard owner={settings.owner || 'child'} {title} {onSettings} />
+	<MedsCard owner={settings.owner || 'child'} {title} />
 {:else if instance.type === 'symptoms'}
-	<SymptomsCard {title} {onSettings} />
+	<SymptomsCard {title} />
 {:else if instance.type === 'meals'}
-	<MealsCard {title} {onSettings} />
+	<MealsCard {title} />
 {:else if instance.type === 'water'}
-	<WaterCard {title} {onSettings} />
+	<WaterCard {title} />
 {:else if instance.type === 'notes'}
-	<NotesCard {title} {onSettings} />
+	<NotesCard {title} />
 {:else if instance.type === 'reminders'}
-	<RemindersCard {instance} {title} {onSettings} />
+	<RemindersCard {instance} {title} />
 {:else}
-	<GenericCard {instance} {onSettings} />
+	<GenericCard {instance} {title} />
 {/if}

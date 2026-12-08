@@ -16,7 +16,7 @@
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
 	import { fmtT, fmtDateHuman, eventDay, todayStr } from '$lib/js/Date/index.js';
 
-	let { instance = null, title = null, onSettings = null } = $props();
+	let { instance = null, title = null } = $props();
 
 	let text = $state('');
 	let at = $state('');
@@ -52,7 +52,7 @@
 	}
 </script>
 
-<UiCard title={heading} icon="bell" {onSettings}>
+<UiCard title={heading} icon="bell">
 	{#snippet aside()}
 		<span class="muted">Всего: {list.length}</span>
 	{/snippet}
