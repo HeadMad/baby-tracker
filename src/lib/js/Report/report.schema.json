@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "ReportModule",
+  "type": "pure-module",
+  "layer": "javascript",
+  "description": "Сборка текстового отчёта для педиатра за N дней.",
+  "entry": "./report.js",
+  "exports": {
+    "note": "Точный список экспортов см. в исходнике модуля"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "StorageModule",
+  "type": "pure-module",
+  "layer": "javascript",
+  "description": "Безопасная обёртка над localStorage с no-op режимом вне браузера.",
+  "entry": "./storage.js",
+  "exports": {
+    "note": "Точный список экспортов см. в исходнике модуля"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "DateModule",
+  "type": "pure-module",
+  "layer": "javascript",
+  "description": "Чистые хелперы дат: форматирование в YYYY-MM-DD, разбор, сдвиг, границы дня, списки дней.",
+  "entry": "./date.js",
+  "exports": {
+    "note": "Точный список экспортов см. в исходнике модуля"
+  }
+}

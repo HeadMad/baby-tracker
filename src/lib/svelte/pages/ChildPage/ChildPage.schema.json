@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "ChildPage",
+  "type": "page",
+  "layer": "pages",
+  "description": "Экран приложения: раскладывает widgets и features в структуру конкретной вкладки.",
+  "entry": "./ChildPage.svelte",
+  "barrel": "./index.js → default"
+}

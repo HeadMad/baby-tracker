@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "UiStepper",
+  "type": "ui-atom",
+  "layer": "ui",
+  "description": "Атомарный элемент дизайн-системы. Знает только о CSS-токенах и своих пропсах.",
+  "entry": "./UiStepper.svelte",
+  "props": [
+    {
+      "name": "value",
+      "bindable": true
+    },
+    {
+      "name": "min"
+    },
+    {
+      "name": "max"
+    },
+    {
+      "name": "step"
+    },
+    {
+      "name": "unit"
+    },
+    {
+      "name": "onChange"
+    }
+  ],
+  "barrel": "./index.js → default"
+}

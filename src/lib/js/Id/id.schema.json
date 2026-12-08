@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "IdModule",
+  "type": "pure-module",
+  "layer": "javascript",
+  "description": "Генератор уникальных идентификаторов записей.",
+  "entry": "./id.js",
+  "exports": {
+    "note": "Точный список экспортов см. в исходнике модуля"
+  }
+}

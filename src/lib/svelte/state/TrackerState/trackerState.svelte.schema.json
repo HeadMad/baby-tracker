@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "TrackerState",
+  "type": "state-module",
+  "layer": "svelte",
+  "description": "База трекера (localStorage), мутации всех событий и производные значения.",
+  "entry": "./trackerState.svelte.js",
+  "factory": "create() → экземпляр; index.js отдаёт синглтон"
+}

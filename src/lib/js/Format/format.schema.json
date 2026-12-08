@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "FormatModule",
+  "type": "pure-module",
+  "layer": "javascript",
+  "description": "Форматирование чисел и длительностей: склонения, таймер Ч:ММ, длительность «1 ч 20 мин», возраст ребёнка.",
+  "entry": "./format.js",
+  "exports": {
+    "note": "Точный список экспортов см. в исходнике модуля"
+  }
+}

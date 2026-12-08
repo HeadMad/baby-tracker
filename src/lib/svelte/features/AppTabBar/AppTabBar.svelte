@@ -1,0 +1,96 @@
+<script>
+	import { page } from '$app/state';
+	import { base } from '$app/paths';
+	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
+
+	let { badges = {} } = $props();
+
+	const tabs = [
+		{ href: `${base}/`, value: 'child', label: 'Ребёнок', icon: 'baby' },
+		{ href: `${base}/mom/`, value: 'mom', label: 'Мама', icon: 'mom' },
+		{ href: `${base}/diary/`, value: 'diary', label: 'Дневник', icon: 'book' },
+		{ href: `${base}/settings/`, value: 'settings', label: 'Настройки', icon: 'settings' }
+	];
+
+	/** Активный раздел определяем по пути: '/', '/mom/', '/diary/', '/settings/' */
+	function isActive(href) {
+		const path = page.url.pathname.replace(/\/+$/, '') || '/';
+		const target = href.replace(/\/+$/, '') || '/';
+		return path === target;
+	}
+</script>
+
+<nav class="tabbar" aria-label="Разделы">
+	<div class="tabbar-inner">
+		{#each tabs as tab (tab.value)}
+			{@const active = isActive(tab.href)}
+			<a
+				class="tab"
+				class:active
+				href={tab.href}
+				aria-current={active ? 'page' : undefined}
+				data-sveltekit-preload-data="hover"
+			>
+				<UiIcon name={tab.icon} size={23} />
+				<span>{tab.label}</span>
+				{#if badges[tab.value] > 0}<em class="dot">{badges[tab.value]}</em>{/if}
+			</a>
+		{/each}
+	</div>
+</nav>
+
+<style>
+	.tabbar {
+		position: fixed;
+		bottom: 0;
+		left: 0;
+		right: 0;
+		z-index: var(--z-tabbar);
+		background: var(--tabbar);
+		backdrop-filter: blur(14px);
+		-webkit-backdrop-filter: blur(14px);
+		border-top: 1px solid var(--border);
+		padding: var(--sp-3) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom));
+	}
+	.tabbar-inner {
+		display: flex;
+		max-width: var(--app-max);
+		margin: 0 auto;
+	}
+	.tab {
+		position: relative;
+		flex: 1;
+		min-height: 52px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 3px;
+		color: var(--dim);
+		font-size: var(--fs-xs);
+		font-weight: 600;
+		border-radius: var(--r-sm);
+		text-decoration: none;
+		-webkit-tap-highlight-color: transparent;
+	}
+	.tab.active {
+		color: var(--accent);
+	}
+	.dot {
+		position: absolute;
+		top: 4px;
+		right: 50%;
+		transform: translateX(20px);
+		min-width: 16px;
+		height: 16px;
+		padding: 0 4px;
+		border-radius: var(--r-pill);
+		background: var(--danger);
+		color: #fff;
+		font-size: 10px;
+		font-weight: 700;
+		font-style: normal;
+		display: grid;
+		place-items: center;
+	}
+</style>

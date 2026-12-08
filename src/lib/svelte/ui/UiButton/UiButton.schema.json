@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "UiButton",
+  "type": "ui-atom",
+  "layer": "ui",
+  "description": "Атомарный элемент дизайн-системы. Знает только о CSS-токенах и своих пропсах.",
+  "entry": "./UiButton.svelte",
+  "props": [
+    {
+      "name": "variant"
+    },
+    {
+      "name": "icon"
+    },
+    {
+      "name": "block"
+    },
+    {
+      "name": "small"
+    },
+    {
+      "name": "disabled"
+    },
+    {
+      "name": "label"
+    },
+    {
+      "name": "onclick"
+    },
+    {
+      "name": "children"
+    }
+  ],
+  "barrel": "./index.js → default"
+}

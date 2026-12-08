@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "ToastHost",
+  "type": "widget",
+  "layer": "widgets",
+  "description": "Составной блок над несколькими features: общий оверлей, тосты, шторка напоминаний.",
+  "entry": "./ToastHost.svelte",
+  "barrel": "./index.js → default"
+}

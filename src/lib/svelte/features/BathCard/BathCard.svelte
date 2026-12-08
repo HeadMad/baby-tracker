@@ -1,0 +1,62 @@
+<script>
+	import UiCard from '$lib/svelte/ui/UiCard/index.js';
+	import UiButton from '$lib/svelte/ui/UiButton/index.js';
+	import UiTimer from '$lib/svelte/ui/UiTimer/index.js';
+	import { trackerState, toastState } from '$lib/svelte/state/index.js';
+	import { eventDay, fmtT, todayStr } from '$lib/js/Date/index.js';
+	import { fmtDur } from '$lib/js/Format/index.js';
+
+	const active = $derived(trackerState.activeBath);
+	const todayList = $derived(trackerState.db.baths.filter((b) => eventDay(b.start) === todayStr()));
+	const lastBath = $derived(todayList[todayList.length - 1] || null);
+
+	function toggle() {
+		if (active) {
+			trackerState.bathStop();
+			toastState.push('Купание сохранено', 'ok');
+		} else {
+			trackerState.bathStart();
+			toastState.push('Купание началось', 'ok');
+		}
+	}
+</script>
+
+<UiCard title="Купание" icon="bath">
+	{#snippet aside()}
+		<span class="muted">Сегодня: {todayList.length}</span>
+	{/snippet}
+
+	{#if active}
+		<div class="bath-active">
+			<UiTimer start={active.start} size={30} />
+			<span class="muted">начали в {fmtT(active.start)}</span>
+		</div>
+	{:else if lastBath}
+		<p class="muted last">
+			Последнее: {fmtT(lastBath.start)}{#if lastBath.end}
+				· {fmtDur(new Date(lastBath.end) - new Date(lastBath.start))}{/if}
+		</p>
+	{:else}
+		<p class="muted last">Купание ещё не отмечено сегодня.</p>
+	{/if}
+
+	<UiButton variant={active ? 'primary' : 'ghost'} icon={active ? 'stop' : 'play'} block small onclick={toggle}>
+		{active ? 'Закончить купание' : 'Начать купание'}
+	</UiButton>
+
+	<p class="hint">
+		Таймер пошёл — нажмите «Закончить купание», чтобы сохранить запись с точной длительностью.
+	</p>
+</UiCard>
+
+<style>
+	.bath-active {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		margin-bottom: var(--sp-6);
+	}
+	.last {
+		margin-bottom: var(--sp-6);
+	}
+</style>

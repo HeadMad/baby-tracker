@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "BabyHeader",
+  "type": "feature",
+  "layer": "features",
+  "description": "Самодостаточный сценарий: собирает ui-атомы и обращается к состоянию. Знает свою предметную область, не знает о страницах.",
+  "entry": "./BabyHeader.svelte",
+  "props": [
+    {
+      "name": "name"
+    },
+    {
+      "name": "birthDate"
+    },
+    {
+      "name": "noiseOn"
+    },
+    {
+      "name": "showNoise"
+    },
+    {
+      "name": "showBell"
+    },
+    {
+      "name": "bellCount"
+    },
+    {
+      "name": "onNoise"
+    },
+    {
+      "name": "onBell"
+    }
+  ],
+  "barrel": "./index.js → default"
+}

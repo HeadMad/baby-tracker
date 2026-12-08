@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "ToastState",
+  "type": "state-module",
+  "layer": "svelte",
+  "description": "Очередь всплывающих подтверждений.",
+  "entry": "./toastState.svelte.js",
+  "factory": "create() → экземпляр; index.js отдаёт синглтон"
+}

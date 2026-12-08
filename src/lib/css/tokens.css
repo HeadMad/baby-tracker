@@ -1,0 +1,57 @@
+/* ============================================================
+   DESIGN TOKENS — примитивы (не зависят от темы)
+   Значения палитры живут в themes.css
+   ============================================================ */
+
+:root {
+	/* Типографика */
+	--font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+		sans-serif;
+	--fs-xs: 11px;
+	--fs-sm: 12.5px;
+	--fs-md: 14.5px;
+	--fs-base: 16px;
+	--fs-lg: 18px;
+	--fs-xl: 22px;
+	--lh-tight: 1.2;
+	--lh-base: 1.45;
+	--lh-loose: 1.6;
+
+	/* Отступы (шаг 2px) */
+	--sp-1: 2px;
+	--sp-2: 4px;
+	--sp-3: 6px;
+	--sp-4: 8px;
+	--sp-5: 10px;
+	--sp-6: 12px;
+	--sp-7: 14px;
+	--sp-8: 16px;
+	--sp-10: 20px;
+	--sp-12: 24px;
+
+	/* Радиусы */
+	--r-sm: 10px;
+	--r-md: 13px;
+	--r-lg: 14px;
+	--r-xl: 20px;
+	--r-pill: 999px;
+
+	/* Тач-цели */
+	--tap: 48px;
+	--tap-sm: 44px;
+
+	/* Слои */
+	--z-tabbar: 40;
+	--z-pop: 60;
+	--z-modal: 80;
+	--z-toast: 100;
+
+	/* Анимации */
+	--dur-fast: 0.06s;
+	--dur-base: 0.2s;
+	--dur-slow: 0.25s;
+	--ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+	/* Сетка контента */
+	--app-max: 620px;
+}

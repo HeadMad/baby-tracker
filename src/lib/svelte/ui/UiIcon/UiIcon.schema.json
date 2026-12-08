@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "UiIcon",
+  "type": "ui-atom",
+  "layer": "ui",
+  "description": "Атомарный элемент дизайн-системы. Знает только о CSS-токенах и своих пропсах.",
+  "entry": "./UiIcon.svelte",
+  "props": [
+    {
+      "name": "name"
+    },
+    {
+      "name": "size"
+    },
+    {
+      "name": "stroke"
+    },
+    {
+      "name": "className"
+    }
+  ],
+  "barrel": "./index.js → default"
+}

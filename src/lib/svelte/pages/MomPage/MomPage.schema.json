@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "MomPage",
+  "type": "page",
+  "layer": "pages",
+  "description": "Экран приложения: раскладывает widgets и features в структуру конкретной вкладки.",
+  "entry": "./MomPage.svelte",
+  "barrel": "./index.js → default"
+}

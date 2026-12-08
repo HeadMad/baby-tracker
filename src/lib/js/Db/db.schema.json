@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "DbModule",
+  "type": "pure-module",
+  "layer": "javascript",
+  "description": "Контракт хранилища: справочники событий, дефолтная база, санитайзер записи, миграция бэкапа.",
+  "entry": "./db.js",
+  "exports": {
+    "note": "Точный список экспортов см. в исходнике модуля"
+  }
+}

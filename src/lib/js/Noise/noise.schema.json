@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "NoiseModule",
+  "type": "pure-module",
+  "layer": "javascript",
+  "description": "Генератор белого, розового и коричневого шума на Web Audio API + сигнал-напоминание.",
+  "entry": "./noise.js",
+  "exports": {
+    "note": "Точный список экспортов см. в исходнике модуля"
+  }
+}

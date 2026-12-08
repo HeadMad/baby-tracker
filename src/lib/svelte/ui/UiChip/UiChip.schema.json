@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "UiChip",
+  "type": "ui-atom",
+  "layer": "ui",
+  "description": "Атомарный элемент дизайн-системы. Знает только о CSS-токенах и своих пропсах.",
+  "entry": "./UiChip.svelte",
+  "props": [
+    {
+      "name": "icon"
+    },
+    {
+      "name": "label"
+    },
+    {
+      "name": "tone"
+    },
+    {
+      "name": "active"
+    },
+    {
+      "name": "full"
+    },
+    {
+      "name": "onclick"
+    }
+  ],
+  "barrel": "./index.js → default"
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "UiSheet",
+  "type": "ui-atom",
+  "layer": "ui",
+  "description": "Атомарный элемент дизайн-системы. Знает только о CSS-токенах и своих пропсах.",
+  "entry": "./UiSheet.svelte",
+  "props": [
+    {
+      "name": "open",
+      "bindable": true
+    },
+    {
+      "name": "title"
+    },
+    {
+      "name": "description"
+    },
+    {
+      "name": "onclose"
+    },
+    {
+      "name": "children"
+    },
+    {
+      "name": "footer"
+    }
+  ],
+  "barrel": "./index.js → default"
+}

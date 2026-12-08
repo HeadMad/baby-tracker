@@ -1,0 +1,5 @@
+/* Единая точка входа стилей приложения (порядок важен: токены → темы → сброс → глобальные) */
+@import './tokens.css';
+@import './themes.css';
+@import './resets.css';
+@import './global.css';

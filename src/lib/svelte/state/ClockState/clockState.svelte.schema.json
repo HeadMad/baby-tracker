@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "ClockState",
+  "type": "state-module",
+  "layer": "svelte",
+  "description": "Единое тикающее «сейчас» для всех таймеров приложения.",
+  "entry": "./clockState.svelte.js",
+  "factory": "create() → экземпляр; index.js отдаёт синглтон"
+}

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "DiaperCard",
+  "type": "feature",
+  "layer": "features",
+  "description": "Самодостаточный сценарий: собирает ui-атомы и обращается к состоянию. Знает свою предметную область, не знает о страницах.",
+  "entry": "./DiaperCard.svelte",
+  "barrel": "./index.js → default"
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "UiCard",
+  "type": "ui-atom",
+  "layer": "ui",
+  "description": "Атомарный элемент дизайн-системы. Знает только о CSS-токенах и своих пропсах.",
+  "entry": "./UiCard.svelte",
+  "props": [
+    {
+      "name": "title"
+    },
+    {
+      "name": "icon"
+    },
+    {
+      "name": "action"
+    },
+    {
+      "name": "flush"
+    },
+    {
+      "name": "className"
+    },
+    {
+      "name": "children"
+    },
+    {
+      "name": "aside"
+    }
+  ],
+  "barrel": "./index.js → default"
+}

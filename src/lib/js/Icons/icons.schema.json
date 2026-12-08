@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "IconsModule",
+  "type": "pure-module",
+  "layer": "javascript",
+  "description": "Реестр SVG-иконок (Lucide-стиль) для компонента UiIcon.",
+  "entry": "./icons.js",
+  "exports": {
+    "note": "Точный список экспортов см. в исходнике модуля"
+  }
+}
