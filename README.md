@@ -44,6 +44,7 @@ SvelteKit 2 · Svelte 5 (runes) · Vite 6 · `adapter-static` · PWA (manifest +
 ```bash
 npm install
 npm run dev
+npm run check   # типы и a11y, как в CI
 ```
 
 ## Сборка

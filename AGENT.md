@@ -203,6 +203,7 @@ const elapsed = $derived(start ? Math.max(0, clockState.now - new Date(start).ge
 ```bash
 npm install                # зависимости (npm ci в CI)
 npm run dev                # dev-сервер
+npm run check              # svelte-check: типы и a11y (то же, что в CI)
 npm run build              # сборка в build/
 BASE_PATH=/baby-tracker npm run build   # сборка под github.io/<repo>/
 npm run preview            # локальный предпросмотр сборки
@@ -210,6 +211,9 @@ npm run preview            # локальный предпросмотр сбо�
 
 Деплой — автоматический: пуш в `main` запускает `.github/workflows/deploy.yml`,
 который собирает проект и публикует `build/` на GitHub Pages.
+
+Перед сборкой идёт джоба `checks` с `npm run check`. Она гоняется и на pull request
+(там сборка и деплой пропускаются). Ошибки типов валят прогон, предупреждения — нет.
 
 ## 12. Секреты
 

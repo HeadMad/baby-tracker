@@ -202,11 +202,26 @@
 	.caret:active {
 		background: var(--card2);
 	}
+	/* Раскрытые настройки — отдельная подложка: форма не сливается со строкой списка
+	   и читается как вложенная карточка. Фон --bg, а не --card2: у .input в global.css
+	   заливка --card2, на такой подложке поля остались бы с одной рамкой. */
 	.acc {
-		padding: var(--sp-2) 0 var(--sp-5) 0;
+		margin: var(--sp-1) 0 var(--sp-5);
+		padding: var(--sp-6);
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-4);
+		gap: var(--sp-5);
+		background: var(--bg);
+		border: 1px solid var(--border);
+		border-radius: var(--r-md);
+		animation: acc-in var(--dur-base) var(--ease);
+	}
+	/* Появление: короткий подъём, чтобы спойлер выезжал из строки, а не мигал */
+	@keyframes acc-in {
+		from {
+			opacity: 0;
+			transform: translateY(-4px);
+		}
 	}
 	.remove {
 		align-self: flex-start;
