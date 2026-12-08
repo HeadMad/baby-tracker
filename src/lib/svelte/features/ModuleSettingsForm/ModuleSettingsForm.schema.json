@@ -2,7 +2,7 @@
   "name": "ModuleSettingsForm",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Форма настроек модуля, построенная из settings-схемы его типа: текст, число, список, переключатель. Одна на два места — аккордеон в настройках и модалка с карточки. Новый модуль с настройками не требует правок в интерфейсе.",
+  "description": "Форма настроек модуля из settings-схемы его типа: текст, число, список, переключатель и сетка иконок. Одна на два места — спойлер в списке и модалка с карточки. Сетка иконок заменила выбор эмодзи: универсальный модуль берёт SVG-иконку из реестра, название у неё человеческое.",
   "imports": [
     {
       "name": "UiField",
@@ -15,6 +15,10 @@
     {
       "name": "UiSwitch",
       "from": "$lib/svelte/ui/UiSwitch/index.js"
+    },
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/UiIcon/index.js"
     },
     {
       "name": "trackerState",
@@ -31,6 +35,28 @@
       "type": "object",
       "required": true,
       "description": "Экземпляр модуля: по type берётся схема полей, по settings — текущие значения."
+    }
+  ],
+  "fieldTypes": [
+    {
+      "type": "text",
+      "renders": "UiField"
+    },
+    {
+      "type": "number",
+      "renders": "UiField type=number"
+    },
+    {
+      "type": "select",
+      "renders": "UiSelect"
+    },
+    {
+      "type": "toggle",
+      "renders": "UiSwitch"
+    },
+    {
+      "type": "icons",
+      "renders": "сетка кнопок с UiIcon"
     }
   ]
 }

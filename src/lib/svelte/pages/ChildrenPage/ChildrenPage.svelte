@@ -4,34 +4,18 @@
 	 *
 	 * Состав и порядок карточек задаются раскладкой из настроек: страница ничего
 	 * не знает про конкретные модули, она идёт по списку и просит ModuleRenderer.
-	 * Перетащили строку в настройках — поменялся порядок здесь.
+	 *
+	 * Шапка общая с экраном родителей (AppHeader): отличается только профиль слева.
+	 * Шум и уведомления живут в ней же, поэтому отдельных шторок на странице нет.
 	 */
-	import ChildHeader from '$lib/svelte/features/ChildHeader/index.js';
+	import AppHeader from '$lib/svelte/features/AppHeader/index.js';
 	import ModuleRenderer from '$lib/svelte/features/ModuleRenderer/index.js';
-	import NoiseSheet from '$lib/svelte/widgets/NoiseSheet/index.js';
-	import RemindersSheet from '$lib/svelte/widgets/RemindersSheet/index.js';
-	import { trackerState, noiseState } from '$lib/svelte/state/index.js';
-
-	let noiseOpen = $state(false);
-	let bellOpen = $state(false);
+	import { trackerState } from '$lib/svelte/state/index.js';
 
 	const modules = $derived(trackerState.pageModules('child'));
-	const pending = $derived(trackerState.pendingReminders.length);
-
-	function toggleNoise() {
-		noiseOpen = true;
-		if (!noiseState.playing) noiseState.play();
-	}
 </script>
 
-<ChildHeader
-	noiseOn={noiseState.playing}
-	showNoise={trackerState.modules.noise}
-	showBell={trackerState.modules.bell}
-	bellCount={pending}
-	onNoise={toggleNoise}
-	onBell={() => (bellOpen = true)}
-/>
+<AppHeader scope="child" />
 
 <div class="page-enter">
 	{#each modules as instance (instance.id)}
@@ -44,9 +28,6 @@
 		</div>
 	{/if}
 </div>
-
-<NoiseSheet bind:open={noiseOpen} />
-<RemindersSheet bind:open={bellOpen} />
 
 <style>
 	.empty {

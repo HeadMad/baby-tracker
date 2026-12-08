@@ -2,7 +2,7 @@
   "name": "createTrackerState",
   "type": "state-utility",
   "svelteVersion": 5,
-  "description": "Единственный источник правды приложения: владеет базой (localStorage, ключ baby_tracker_db_v1), мутациями событий и производными значениями. Каждая мутация заканчивается одним persist() — запись в localStorage ровно один раз, без вотчеров и скрытых сайд-эффектов. v2: несколько детей, список родителей вместо единственной «мамы», раскладка модулей с порядком и настройками, заготовка авторизации под Supabase. Старая база поднимается через migrate().",
+  "description": "Единственный источник правды: владеет базой (localStorage, ключ baby_tracker_db_v1), мутациями событий и производными значениями. Каждая мутация заканчивается одним persist(). v3: профили с аватарками-картинками и свободным статусом взрослого, раскладка модулей с блоком header, тема с системным вариантом, напоминания как отдельный модуль. Старая база поднимается через migrate().",
   "imports": [
     {
       "name": "COLL",
@@ -67,7 +67,7 @@
       },
       "addChild": {
         "type": "function",
-        "description": "Добавить ребёнка: ({name, birthDate, avatar}) → id."
+        "description": "Добавить ребёнка: ({name, birthDate, avatar}) → id. Аватарка — ссылка на картинку, пустая строка допустима."
       },
       "updateChild": {
         "type": "function",
@@ -83,7 +83,7 @@
       },
       "parents": {
         "type": "object[]",
-        "description": "Все взрослые: {id, name, role, avatar, updatedAt}. Роль — мама, папа, бабушка, дедушка, няня, родственник."
+        "description": "Все взрослые: {id, name, status, avatar, updatedAt}. Статус — подпись («Мама», «Бабушка»), прав не даёт."
       },
       "activeParent": {
         "type": "object|null",
@@ -91,11 +91,11 @@
       },
       "addParent": {
         "type": "function",
-        "description": "Добавить взрослого: ({name, role, avatar}) → id."
+        "description": "Добавить взрослого: ({name, status, avatar}) → id. Статус — свободный текст, можно пустой."
       },
       "updateParent": {
         "type": "function",
-        "description": "Изменить имя, роль или аватарку: (id, patch)."
+        "description": "Изменить имя, статус или аватарку: (id, patch)."
       },
       "removeParent": {
         "type": "function",
@@ -123,11 +123,7 @@
       },
       "layout": {
         "type": "object",
-        "description": "Раскладка модулей по блокам: {child: [], parent: [], stats: []}. Порядок массива — порядок карточек."
-      },
-      "modules": {
-        "type": "object",
-        "description": "Совместимость с v1: {noise, bell} — включены ли кнопки шапки."
+        "description": "Раскладка по блокам: {header, child, parent, stats}. Порядок массива — порядок карточек и пунктов меню."
       },
       "pageModules": {
         "type": "function",
@@ -151,7 +147,7 @@
       },
       "addModule": {
         "type": "function",
-        "description": "Добавить модуль в блок (по умолчанию универсальный reminder): (block, type?) → id."
+        "description": "Добавить модуль в блок: (block, type?) → id. По умолчанию универсальный reminder."
       },
       "removeModule": {
         "type": "function",
@@ -316,6 +312,10 @@
       "collections": {
         "type": "object",
         "description": "Справочник COLL — имена коллекций событий."
+      },
+      "headerModules": {
+        "type": "function",
+        "description": "Модули блока header — пункты меню «три точки» в шапке, только включённые. Колокольчика здесь нет: уведомления есть всегда."
       }
     }
   },

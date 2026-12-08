@@ -2,28 +2,33 @@
   "name": "ModulesModule",
   "type": "utility",
   "framework": "vanilla-js",
-  "description": "Реестр подключаемых модулей приложения. Модуль — единица сборки: строка в настройках со свитчером, порядком и настройками, и одна карточка на странице. Из этого реестра строятся списки блоков, порядок карточек, формы настроек (аккордеон и модалка) и таблица соответствия типов компонентам. Производные модули: тип reminder — универсальный конструктор, из которого настройками собираются таблетки ребёнка, таблетки родителя, процедуры и приём врача. Модуль не знает о Svelte.",
+  "description": "Реестр подключаемых модулей. Модуль — единица сборки: строка в настройках со свитчером, порядком и настройками, и один пункт интерфейса — карточка на странице либо пункт меню «три точки» в шапке. Блоки: header (общие модули шапки), child, parent, stats. Колокольчик уведомлений модулем не является — он часть шапки и не выключается. Типы полей настроек: text, number, select, toggle, icons (сетка SVG, без эмодзи). Производные модули: reminder — универсальный конструктор (title, icon, mode). Модуль не знает о Svelte.",
   "constants": [
     {
       "name": "BLOCKS",
       "type": "object",
-      "description": "Блоки экрана настроек: child, parent, stats — с label, icon и hint."
+      "description": "Блоки: header — общие модули шапки, child, parent, stats — с label, icon и hint."
     },
     {
       "name": "BLOCK_ORDER",
       "type": "string[]",
-      "description": "Порядок блоков на экране настроек."
+      "description": "Порядок блоков в настройках: ['header','child','parent','stats']."
     },
     {
       "name": "MODULE_TYPES",
       "type": "object",
-      "description": "Типы модулей по id. Поля типа: id, block (\"child\" | \"parent\" | \"stats\" | \"*\" для производных), label, title, icon, description, slot (\"page\" — карточка, \"header\" — кнопка шапки), generic и settings — схема полей настроек."
+      "description": "Типы модулей по id: id, block, label, title, icon, description, view (что открывает модуль шапки), generic (конструктор) и settings — схема полей."
+    },
+    {
+      "name": "ICON_OPTIONS",
+      "type": "object[]",
+      "description": "Иконки для универсального модуля: {value, label} из реестра SVG."
     }
   ],
   "functions": [
     {
       "name": "typeOf",
-      "description": "Тип модуля по id или null, если такого типа нет.",
+      "description": "Тип модуля по id или null.",
       "parameters": [
         {
           "name": "type",
@@ -37,7 +42,7 @@
     },
     {
       "name": "typesFor",
-      "description": "Все типы, доступные блоку, включая универсальный (block: \"*\").",
+      "description": "Все типы блока, включая универсальный (block: '*').",
       "parameters": [
         {
           "name": "block",
@@ -51,7 +56,7 @@
     },
     {
       "name": "defaultSettings",
-      "description": "Значения настроек по умолчанию, собранные из схемы типа.",
+      "description": "Значения настроек по умолчанию из схемы типа.",
       "parameters": [
         {
           "name": "type",
@@ -60,12 +65,12 @@
       ],
       "returns": {
         "type": "object",
-        "description": "Объект {ключ: default} по всем полям схемы"
+        "description": "{ключ: default}"
       }
     },
     {
       "name": "labelOf",
-      "description": "Подпись модуля: settings.title перекрывает title типа, затем label. Так один тип reminder показывает разные названия.",
+      "description": "Подпись: settings.title перекрывает title типа, затем label.",
       "parameters": [
         {
           "name": "instance",
@@ -74,12 +79,12 @@
       ],
       "returns": {
         "type": "string",
-        "description": "Человеческое название модуля"
+        "description": "Название модуля"
       }
     },
     {
       "name": "iconOf",
-      "description": "Иконка модуля: settings.icon → instance.icon → иконка типа.",
+      "description": "Иконка: settings.icon → instance.icon → иконка типа.",
       "parameters": [
         {
           "name": "instance",
@@ -88,12 +93,12 @@
       ],
       "returns": {
         "type": "string",
-        "description": "Имя иконки из UiIcon"
+        "description": "Имя иконки из js/Icons"
       }
     },
     {
       "name": "hasSettings",
-      "description": "Есть ли у модуля что настраивать. От этого зависит наличие «трёх точек» на карточке и шестерёнки в строке.",
+      "description": "Есть ли что настраивать — от этого зависит стрелка в строке и «три точки» на карточке.",
       "parameters": [
         {
           "name": "instance",
@@ -102,12 +107,12 @@
       ],
       "returns": {
         "type": "boolean",
-        "description": "true, если в схеме типа есть поля"
+        "description": "true, если в схеме есть поля"
       }
     },
     {
       "name": "isGeneric",
-      "description": "Универсальный ли модуль (тип с флагом generic).",
+      "description": "Универсальный ли модуль (конструктор).",
       "parameters": [
         {
           "name": "instance",
@@ -116,7 +121,21 @@
       ],
       "returns": {
         "type": "boolean",
-        "description": "true для конструктора"
+        "description": "true для reminder"
+      }
+    },
+    {
+      "name": "viewOf",
+      "description": "Что открывает модуль шапки: 'noise' — шторка шума, иначе null (покажем настройки).",
+      "parameters": [
+        {
+          "name": "instance",
+          "type": "object"
+        }
+      ],
+      "returns": {
+        "type": "string|null",
+        "description": "Имя представления"
       }
     },
     {
@@ -134,7 +153,7 @@
       ],
       "returns": {
         "type": "string",
-        "description": "Название без учёта пользовательских настроек"
+        "description": "Название без учёта настроек"
       }
     }
   ]

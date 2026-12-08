@@ -2,18 +2,18 @@
 	/**
 	 * ParentsPage — экран «Родители».
 	 *
-	 * Раньше это был экран «Мама». Теперь это экран любого взрослого: папы,
-	 * бабушки, няни. Кто именно — определяет активный профиль в шапке.
-	 * Состав карточек, как и у детей, приходит из раскладки модулей.
+	 * Экран любого взрослого: папы, бабушки, няни — кто именно, определяет активный
+	 * профиль в шапке. Шапка та же, что у детей: те же уведомления и то же меню общих
+	 * модулей. Состав карточек приходит из раскладки блока parent.
 	 */
-	import ParentHeader from '$lib/svelte/features/ParentHeader/index.js';
+	import AppHeader from '$lib/svelte/features/AppHeader/index.js';
 	import ModuleRenderer from '$lib/svelte/features/ModuleRenderer/index.js';
 	import { trackerState } from '$lib/svelte/state/index.js';
 
 	const modules = $derived(trackerState.pageModules('parent'));
 </script>
 
-<ParentHeader />
+<AppHeader scope="parent" />
 
 <div class="page-enter">
 	{#each modules as instance (instance.id)}

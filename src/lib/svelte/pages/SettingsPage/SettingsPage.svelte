@@ -2,9 +2,13 @@
 	/**
 	 * SettingsPage — конструктор приложения.
 	 *
-	 * Три блока модулей: дети, родители, статистика. В каждом — строки со
-	 * свитчерами, порядком и настройками в аккордеоне. Внизу — только то, что
-	 * не относится к модулям: тема, бэкап, сброс, синхронизация.
+	 * Четыре блока модулей: общие (шапка), дети, родители, статистика. В каждом —
+	 * строки со свитчерами, перетаскиванием и настройками в спойлере. Внизу — только
+	 * то, что не относится к модулям: профили, синхронизация, бэкап, сброс.
+	 *
+	 * Тема переехала из карточки «Данные» в шапку страницы: одна иконка, клик по ней
+	 * переключает тёмная → светлая → системная. Это настройка на один тап, держать её
+	 * в списке кнопок было незачем.
 	 *
 	 * Настроек ребёнка здесь больше нет: имя, дата рождения и аватарка живут
 	 * в поповере на шапке экрана детей.
@@ -15,6 +19,7 @@
 	import ModuleList from '$lib/svelte/features/ModuleList/index.js';
 	import { trackerState, toastState, noiseState, uiState } from '$lib/svelte/state/index.js';
 	import { BLOCK_ORDER } from '$lib/js/Modules/index.js';
+	import { THEMES, applyTheme, nextTheme, themeIcon } from '$lib/js/Theme/index.js';
 
 	let fileInput;
 
@@ -23,10 +28,11 @@
 	const kids = $derived(trackerState.children);
 	const adults = $derived(trackerState.parents);
 
-	function toggleTheme() {
-		const next = settings.theme === 'dark' ? 'light' : 'dark';
+	/** Клик по иконке: тёмная → светлая → системная → тёмная */
+	function cycleTheme() {
+		const next = nextTheme(settings.theme);
 		trackerState.patchSettings({ theme: next });
-		document.documentElement.dataset.theme = next;
+		applyTheme(next);
 	}
 
 	function importFile(e) {
@@ -36,7 +42,7 @@
 		reader.onload = () => {
 			const res = trackerState.importBackup(String(reader.result));
 			if (res.ok) {
-				document.documentElement.dataset.theme = trackerState.settings.theme;
+				applyTheme(trackerState.settings.theme);
 				toastState.push('Бэкап восстановлен', 'ok');
 			} else {
 				toastState.push(`Не удалось прочитать файл: ${res.error}`, 'warn');
@@ -55,7 +61,17 @@
 </script>
 
 <div class="page-enter">
-	<h2 class="page-title">Настройки</h2>
+	<div class="page-head">
+		<h2 class="page-title">Настройки</h2>
+		<button
+			class="theme-btn"
+			onclick={cycleTheme}
+			title="Тема: {THEMES[settings.theme]?.label ?? 'Тёмная'}"
+			aria-label="Тема: {THEMES[settings.theme]?.label ?? 'Тёмная'}, переключить"
+		>
+			<UiIcon name={themeIcon(settings.theme)} size={20} />
+		</button>
+	</div>
 	<p class="lead muted">
 		Приложение собирается как конструктор: включите модули, перетащите их в нужном
 		порядке — так они и встанут на страницах.
@@ -117,9 +133,6 @@
 	</UiCard>
 
 	<UiCard title="Данные" icon="download">
-		<UiButton variant="ghost" icon="sun" block onclick={toggleTheme}>
-			{settings.theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
-		</UiButton>
 		<UiButton variant="ghost" icon="download" block onclick={() => trackerState.exportBackup()}>
 			Скачать бэкап
 		</UiButton>
@@ -132,6 +145,28 @@
 </div>
 
 <style>
+	.page-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--sp-4);
+		margin-bottom: var(--sp-2);
+	}
+	.theme-btn {
+		width: 44px;
+		height: 44px;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		background: var(--card2);
+		border: none;
+		color: var(--text);
+		cursor: pointer;
+		flex-shrink: 0;
+	}
+	.theme-btn:active {
+		transform: scale(0.95);
+	}
 	.lead {
 		margin: calc(var(--sp-1) * -1) var(--sp-1) var(--sp-6);
 		line-height: 1.5;

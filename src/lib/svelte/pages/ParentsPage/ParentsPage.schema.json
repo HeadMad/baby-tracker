@@ -2,11 +2,11 @@
   "name": "ParentsPage",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Экран «Родители» — бывший экран «Мама». Теперь это экран любого взрослого: папы, бабушки, няни; кто именно — определяет активный профиль в шапке. Карточки, как и у детей, собираются из раскладки модулей блока parent.",
+  "description": "Экран «Родители» — экран любого взрослого: папы, бабушки, няни; кто именно, определяет активный профиль в шапке. Шапка та же, что у детей. Карточки собираются из раскладки блока parent, включая модуль «Напоминания».",
   "imports": [
     {
-      "name": "ParentHeader",
-      "from": "$lib/svelte/features/ParentHeader/index.js"
+      "name": "AppHeader",
+      "from": "$lib/svelte/features/AppHeader/index.js"
     },
     {
       "name": "ModuleRenderer",

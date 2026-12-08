@@ -3,12 +3,20 @@
 	 * UiMenu — поповер-меню под триггером.
 	 *
 	 * Триггер передаётся сниппетом и остаётся на месте — меню выпадает под ним.
-	 * Так устроены оба «профиля»: имя ребёнка в шапке и имя родителя.
+	 * Содержимое — либо список пунктов (items), либо произвольный сниппет content:
+	 * так собраны попап уведомлений и меню общих модулей в шапке.
 	 * Закрывается по клику вне, по Esc и после выбора пункта.
 	 */
 	import UiIcon from '../UiIcon/index.js';
 
-	let { open = $bindable(false), items = [], align = 'start', trigger } = $props();
+	let {
+		open = $bindable(false),
+		items = [],
+		align = 'start',
+		trigger,
+		content = null,
+		wide = false
+	} = $props();
 
 	let wrap = $state(null);
 
@@ -41,8 +49,11 @@
 	{@render trigger({ toggle: () => (open = !open), open })}
 
 	{#if open}
-		<div class="menu align-{align}" role="menu">
-			{#each items as item (item.label)}
+		<div class="menu align-{align}" class:wide role="menu">
+			{#if content}
+				{@render content({ close: () => (open = false) })}
+			{:else}
+				{#each items as item (item.label)}
 				{#if item.separator}
 					<div class="sep"></div>
 				{:else}
@@ -58,7 +69,8 @@
 						{#if item.meta}<em>{item.meta}</em>{/if}
 					</button>
 				{/if}
-			{/each}
+				{/each}
+			{/if}
 		</div>
 	{/if}
 </div>
@@ -79,6 +91,10 @@
 		padding: var(--sp-3);
 		box-shadow: 0 16px 40px rgb(0 0 0 / 0.28);
 		animation: drop var(--dur-fast) ease;
+	}
+	.menu.wide {
+		min-width: 268px;
+		max-width: min(320px, calc(100vw - var(--sp-7) * 2));
 	}
 	.align-start {
 		left: 0;

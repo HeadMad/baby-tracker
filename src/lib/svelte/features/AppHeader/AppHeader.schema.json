@@ -1,0 +1,49 @@
+{
+  "name": "AppHeader",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Единственная шапка приложения — одинаковая у детей и у родителей. Слева аватарка и имя (без стрелки: она намекала на переход, которого нет), справа колокольчик уведомлений и «три точки» с общими модулями. Колокольчик не выключается, модули — выключаются. Отличие экранов только в профиле и списке, который открывает поповер.",
+  "imports": [
+    {
+      "name": "UiAvatar",
+      "from": "$lib/svelte/ui/UiAvatar/index.js"
+    },
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/UiIcon/index.js"
+    },
+    {
+      "name": "UiMenu",
+      "from": "$lib/svelte/ui/UiMenu/index.js"
+    },
+    {
+      "name": "BellMenu",
+      "from": "$lib/svelte/features/BellMenu/index.js"
+    },
+    {
+      "name": "HeaderModules",
+      "from": "$lib/svelte/features/HeaderModules/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "uiState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "ageLabel",
+      "from": "$lib/js/Format/index.js"
+    }
+  ],
+  "props": [
+    {
+      "name": "scope",
+      "type": "'child'|'parent'",
+      "required": false,
+      "description": "Чей профиль слева и какие действия в поповере. Всё остальное одинаково.",
+      "defaultValue": "'child'"
+    }
+  ]
+}

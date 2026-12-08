@@ -15,6 +15,7 @@
 	import MealsCard from '../MealsCard/index.js';
 	import WaterCard from '../WaterCard/index.js';
 	import NotesCard from '../NotesCard/index.js';
+	import RemindersCard from '../RemindersCard/index.js';
 	import GenericCard from '../GenericCard/index.js';
 	import { hasSettings } from '$lib/js/Modules/index.js';
 	import { uiState } from '$lib/svelte/state/index.js';
@@ -48,6 +49,8 @@
 	<WaterCard {title} {onSettings} />
 {:else if instance.type === 'notes'}
 	<NotesCard {title} {onSettings} />
+{:else if instance.type === 'reminders'}
+	<RemindersCard {instance} {title} {onSettings} />
 {:else}
 	<GenericCard {instance} {onSettings} />
 {/if}

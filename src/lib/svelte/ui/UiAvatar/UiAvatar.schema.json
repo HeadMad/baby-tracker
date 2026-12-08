@@ -2,11 +2,15 @@
   "name": "UiAvatar",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Круглая аватарка ребёнка или родителя. Принимает эмодзи (хранится строкой в базе), ссылку на картинку или пустое значение — тогда рисует иконку по умолчанию. Заменяет статичную иконку в шапках и списках выбора.",
+  "description": "Круглая аватарка ребёнка или родителя. Принимает только картинку: blob-ссылку (загрузка файла, пока локально), data-url или http. Эмодзи как аватарки больше не используются — без картинки рисуется SVG-иконка. Если ссылка не открылась (blob умер после перезагрузки), onerror переключает на иконку, а не показывает битую картинку.",
   "imports": [
     {
       "name": "UiIcon",
       "from": "$lib/svelte/ui/UiIcon/index.js"
+    },
+    {
+      "name": "isImage",
+      "from": "$lib/js/Image/index.js"
     }
   ],
   "props": [
@@ -14,21 +18,21 @@
       "name": "avatar",
       "type": "string",
       "required": false,
-      "description": "Эмодзи или URL картинки. Пустая строка — показывается UiIcon.",
+      "description": "Ссылка на картинку. Пустая строка или не-ссылка — показывается иконка.",
       "defaultValue": "''"
     },
     {
       "name": "size",
       "type": "number",
       "required": false,
-      "description": "Диаметр в пикселях; от него же считается кегль эмодзи.",
+      "description": "Диаметр в пикселях.",
       "defaultValue": 44
     },
     {
       "name": "icon",
       "type": "string",
       "required": false,
-      "description": "Запасная иконка, когда аватарки нет.",
+      "description": "Иконка-заглушка из реестра js/Icons.",
       "defaultValue": "'baby'"
     },
     {
@@ -42,7 +46,7 @@
       "name": "onclick",
       "type": "function|null",
       "required": false,
-      "description": "Если передан — рендерится кнопкой. Нужно для кликабельных профилей."
+      "description": "Если передан — рендерится кнопкой."
     }
   ]
 }

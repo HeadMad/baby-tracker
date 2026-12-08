@@ -1,0 +1,37 @@
+{
+  "name": "BellMenu",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Колокольчик в шапке с попапом уведомлений. Формы создания здесь больше нет: напоминания заводятся в модуле «Напоминания» на экране родителей — колокольчик только показывает список и отметку «сделано». Не модуль: его нельзя выключить в настройках.",
+  "imports": [
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/UiIcon/index.js"
+    },
+    {
+      "name": "UiMenu",
+      "from": "$lib/svelte/ui/UiMenu/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "fmtT",
+      "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "fmtDateHuman",
+      "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "eventDay",
+      "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "todayStr",
+      "from": "$lib/js/Date/index.js"
+    }
+  ],
+  "props": []
+}

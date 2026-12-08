@@ -1,0 +1,56 @@
+{
+  "name": "AvatarPicker",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Загрузка аватарки из файла. Файл не уходит на сервер: из него делается blob-ссылка, она и сохраняется в профиле. Старая ссылка освобождается при замене и при «Убрать». Никаких наборов эмодзи — либо фото, либо иконка по умолчанию.",
+  "imports": [
+    {
+      "name": "UiAvatar",
+      "from": "$lib/svelte/ui/UiAvatar/index.js"
+    },
+    {
+      "name": "UiButton",
+      "from": "$lib/svelte/ui/UiButton/index.js"
+    },
+    {
+      "name": "toastState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "checkAvatarFile",
+      "from": "$lib/js/Image/index.js"
+    },
+    {
+      "name": "releaseAvatarUrl",
+      "from": "$lib/js/Image/index.js"
+    },
+    {
+      "name": "toAvatarUrl",
+      "from": "$lib/js/Image/index.js"
+    }
+  ],
+  "props": [
+    {
+      "name": "avatar",
+      "type": "string",
+      "required": false,
+      "description": "Ссылка на картинку. $bindable: выбор файла пишет сюда.",
+      "defaultValue": "''",
+      "isBindable": true
+    },
+    {
+      "name": "icon",
+      "type": "string",
+      "required": false,
+      "description": "Иконка-заглушка, когда фото нет.",
+      "defaultValue": "'baby'"
+    },
+    {
+      "name": "tone",
+      "type": "'accent'|'mint'",
+      "required": false,
+      "description": "Палитра подложки заглушки.",
+      "defaultValue": "'accent'"
+    }
+  ]
+}

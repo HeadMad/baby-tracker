@@ -1,0 +1,71 @@
+{
+  "name": "ImageModule",
+  "type": "utility",
+  "framework": "vanilla-js",
+  "description": "Локальная работа с картинками профиля. Аватарка пока не загружается на сервер: файл превращается в blob-ссылку (URL.createObjectURL), она и сохраняется в профиле. У такой ссылки есть срок жизни — до перезагрузки документа, поэтому UiAvatar по onerror возвращается к иконке вместо битой картинки. Когда появится Supabase Storage, поменяется только источник ссылки. Модуль не знает о Svelte и не трогает базу.",
+  "constants": [
+    {
+      "name": "AVATAR_LIMIT",
+      "type": "number",
+      "description": "Предел размера файла — 4 МБ."
+    }
+  ],
+  "functions": [
+    {
+      "name": "toAvatarUrl",
+      "description": "Файл → blob-ссылка. Пустая строка, если файла нет или браузер не выдал ссылку.",
+      "parameters": [
+        {
+          "name": "file",
+          "type": "File"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "description": "blob:… или ''"
+      }
+    },
+    {
+      "name": "releaseAvatarUrl",
+      "description": "Освобождает blob-ссылку, когда аватарку заменили или убрали.",
+      "parameters": [
+        {
+          "name": "url",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "void",
+        "description": "Ничего"
+      }
+    },
+    {
+      "name": "isImage",
+      "description": "Похоже ли значение на картинку: blob:, data:image/ или http.",
+      "parameters": [
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "boolean",
+        "description": "true для ссылки на изображение"
+      }
+    },
+    {
+      "name": "checkAvatarFile",
+      "description": "Проверка перед загрузкой: тип image/* и размер в пределах лимита.",
+      "parameters": [
+        {
+          "name": "file",
+          "type": "File"
+        }
+      ],
+      "returns": {
+        "type": "object",
+        "description": "{ok, error}"
+      }
+    }
+  ]
+}

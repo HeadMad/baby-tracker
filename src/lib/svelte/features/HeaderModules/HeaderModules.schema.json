@@ -1,0 +1,33 @@
+{
+  "name": "HeaderModules",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "«Три точки» справа от колокольчика: попап с модулями блока «Общие». Модули приходят из раскладки, поэтому новый пункт в шапке — это строка в реестре, а не правка шапки. Если общих модулей нет, кнопки тоже нет.",
+  "imports": [
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/UiIcon/index.js"
+    },
+    {
+      "name": "UiMenu",
+      "from": "$lib/svelte/ui/UiMenu/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "uiState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "iconOf",
+      "from": "$lib/js/Modules/index.js"
+    },
+    {
+      "name": "labelOf",
+      "from": "$lib/js/Modules/index.js"
+    }
+  ],
+  "props": []
+}

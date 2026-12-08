@@ -67,7 +67,7 @@ JS-модуль, CSS-модуль) живёт в персональной пап
 | `defaultValue` | Только JSON-значения. Дефолт-функция описывается словами в `description` |
 
 Полные таблицы полей и примеры — в [`.ai/conventions.md`](.ai/conventions.md).
-Текущий проект: **64 схемы на 64 файла**, включая все маршруты.
+Текущий проект: **69 схем на 69 файлов**, включая все маршруты.
 
 ## 3. Правило №2: сквозные реэкспорты по слоям
 
@@ -239,8 +239,10 @@ src/
     │   ├── Format/              длительности, склонения, возраст
     │   ├── Id/                  uid()
     │   ├── Storage/             localStorage-обёртка (no-op вне браузера)
-    │   ├── Db/                  справочники v2, дети/родители, раскладка, cleanEvent, migrate
-    │   ├── Modules/             реестр модулей: типы, схемы настроек, производные
+    │   ├── Db/                  справочники v3, дети/родители, раскладка, cleanEvent, migrate
+    │   ├── Image/               файл → blob-ссылка для аватарки
+    │   ├── Modules/             реестр модулей: блоки, типы, схемы настроек, иконки
+    │   ├── Theme/               тёмная/светлая/системная тема
     │   ├── Diary/               события дня + сводка
     │   ├── Report/              текстовый отчёт для педиатра
     │   ├── Noise/               Web Audio: белый/розовый/коричневый шум
@@ -251,13 +253,14 @@ src/
         │                        UiAvatar UiModal UiMenu UiField UiSelect
         ├── features/            карточки модулей: SleepCard FeedCard DiaperCard
         │                        BathCard MedsCard SymptomsCard MealsCard WaterCard
-        │                        NotesCard GenericCard
-        │                        шапки и профили: ChildHeader ParentHeader
-        │                        ChildEditModal ParentEditModal AuthModal
+        │                        NotesCard RemindersCard GenericCard
+        │                        шапка: AppHeader BellMenu HeaderModules
+        │                        профили: AvatarPicker ChildEditModal
+        │                        ParentEditModal AuthModal
         │                        конструктор модулей: ModuleList ModuleRow
         │                        ModuleRenderer ModuleSettingsForm ModuleSettingsHost
         │                        навигация: AppTabBar
-        ├── widgets/             NoiseSheet ToastHost RemindersSheet
+        ├── widgets/             NoiseSheet HeaderModuleHost ToastHost
         ├── pages/               ChildrenPage ParentsPage DiaryPage SettingsPage
         └── state/               trackerState, uiState, clockState, toastState, noiseState
 ```
@@ -266,6 +269,7 @@ src/
 
 - [ ] Новая сущность лежит в своей папке, рядом `index.js` и `schema.json`.
 - [ ] Новый модуль добавлен в реестр `js/Modules` и в `ModuleRenderer`, иначе он не появится на странице.
+- [ ] Иконки и аватарки — только SVG из `js/Icons` или картинка. Эмодзи в интерфейсе не используем.
 - [ ] Импорты идут через `index.js`, слой не тянет то, что выше него.
 - [ ] Нет хардкода `/` в путях к статике — только `${base}/…`.
 - [ ] Стили — на токенах, тач-цели ≥ 44px.

@@ -2,26 +2,37 @@
  * ModulesModule — реестр подключаемых модулей приложения.
  *
  * Модуль — единица сборки: строка в настройках со свитчером, порядком и настройками.
- * Один модуль = одна карточка на странице. Из этого реестра строятся:
+ * Из этого реестра строятся:
  *   • списки блоков на экране настроек;
  *   • порядок и состав карточек на экранах детей и родителей;
- *   • форма настроек модуля (и в аккордеоне, и в модалке с карточки).
+ *   • попап «три точки» в шапке — блок header;
+ *   • форма настроек модуля (одна на спойлер в списке и модалку с карточки).
  *
- * Производные модули: `reminder` — универсальный тип. Из него настройками
- * собираются «Таблетки ребёнка», «Таблетки родителя», «Процедуры» — это один
- * и тот же модуль с разными title/icon/mode, а не три разных.
+ * Блоки: header — общие модули, которые открываются из шапки; child и parent —
+ * карточки на страницах; stats — сводки. Колокольчик уведомлений модулем не является:
+ * он есть всегда, потому что это не настройка, а часть шапки.
+ *
+ * Производные модули: `reminder` — универсальный тип. Из него настройками собираются
+ * «Витамины», «Процедуры», «Приём врача»: один тип с разными title/icon/mode, а не
+ * три разных ради одной карточки.
  */
 
 /* ─────────────────────── Блоки страницы настроек ─────────────────────── */
 
 export const BLOCKS = {
+	header: {
+		key: 'header',
+		label: 'Общие',
+		icon: 'more',
+		hint: 'Кнопки в шапке: меню из трёх точек справа от колокольчика'
+	},
 	child: { key: 'child', label: 'Дети', icon: 'baby', hint: 'Карточки на экране детей' },
 	parent: { key: 'parent', label: 'Родители', icon: 'mom', hint: 'Карточки на экране родителей' },
 	stats: { key: 'stats', label: 'Статистика', icon: 'chart', hint: 'Сводки в дневнике' }
 };
 
 /** Порядок блоков на экране настроек */
-export const BLOCK_ORDER = ['child', 'parent', 'stats'];
+export const BLOCK_ORDER = ['header', 'child', 'parent', 'stats'];
 
 /* ─────────────────────── Типы полей настроек ─────────────────────── */
 
@@ -29,20 +40,31 @@ const f = {
 	text: (key, label, def, hint) => ({ key, label, type: 'text', default: def, hint }),
 	number: (key, label, def, extra = {}) => ({ key, label, type: 'number', default: def, ...extra }),
 	select: (key, label, def, options, hint) => ({ key, label, type: 'select', default: def, options, hint }),
-	toggle: (key, label, def, hint) => ({ key, label, type: 'toggle', default: def, hint })
+	toggle: (key, label, def, hint) => ({ key, label, type: 'toggle', default: def, hint }),
+	/** Сетка иконок: та же SVG-иконка, что и везде в интерфейсе, никаких эмодзи */
+	icons: (key, label, def, options, hint) => ({ key, label, type: 'icons', default: def, options, hint })
 };
 
-const ICON_OPTIONS = [
+/** Что можно поставить иконкой модулю. Значения — имена из js/Icons */
+export const ICON_OPTIONS = [
 	{ value: 'pill', label: 'Таблетка' },
 	{ value: 'bell', label: 'Колокольчик' },
-	{ value: 'droplet', label: 'Капля' },
-	{ value: 'bath', label: 'Купание' },
-	{ value: 'calendar', label: 'Календарь' },
 	{ value: 'clock', label: 'Часы' },
+	{ value: 'calendar', label: 'Календарь' },
+	{ value: 'note', label: 'Заметка' },
+	{ value: 'book', label: 'Дневник' },
+	{ value: 'food', label: 'Еда' },
+	{ value: 'droplet', label: 'Вода' },
+	{ value: 'bottle', label: 'Бутылочка' },
+	{ value: 'bath', label: 'Купание' },
+	{ value: 'baby', label: 'Ребёнок' },
+	{ value: 'mom', label: 'Взрослый' },
 	{ value: 'warn', label: 'Внимание' },
 	{ value: 'shield', label: 'Защита' },
-	{ value: 'food', label: 'Еда' },
-	{ value: 'note', label: 'Заметка' }
+	{ value: 'moon', label: 'Сон' },
+	{ value: 'noise', label: 'Шум' },
+	{ value: 'chart', label: 'График' },
+	{ value: 'settings', label: 'Шестерёнка' }
 ];
 
 const OWNER_OPTIONS = [
@@ -53,6 +75,18 @@ const OWNER_OPTIONS = [
 /* ─────────────────────── Реестр типов ─────────────────────── */
 
 export const MODULE_TYPES = {
+	/* ── Общие модули шапки ── */
+	noise: {
+		id: 'noise',
+		block: 'header',
+		label: 'Белый шум',
+		title: 'Белый шум',
+		icon: 'noise',
+		view: 'noise',
+		description: 'Пункт в меню шапки: открывает шторку с шумом, громкостью и запуском.',
+		settings: []
+	},
+
 	/* ── Дети ── */
 	sleep: {
 		id: 'sleep',
@@ -78,7 +112,7 @@ export const MODULE_TYPES = {
 		label: 'Подгузник',
 		title: 'Подгузник',
 		icon: 'diaper',
-		description: 'Тип и консистенция, счётчик за сегодня.',
+		description: 'Тип и консистентность, счётчик за сегодня.',
 		settings: []
 	},
 	bath: {
@@ -135,6 +169,16 @@ export const MODULE_TYPES = {
 			f.toggle('remind', 'Напоминать пить воду', false)
 		]
 	},
+	reminders: {
+		id: 'reminders',
+		block: 'parent',
+		label: 'Напоминания',
+		title: 'Напоминания',
+		icon: 'bell',
+		description:
+			'Список напоминаний взрослого: название, время, повтор. Тот же принцип, что у аптечки — создать, отметить, удалить. Колокольчик в шапке показывает сработавшие.',
+		settings: [f.text('title', 'Заголовок карточки', 'Напоминания')]
+	},
 	notes: {
 		id: 'notes',
 		block: 'parent',
@@ -151,13 +195,13 @@ export const MODULE_TYPES = {
 		block: '*',
 		generic: true,
 		label: 'Универсальный модуль',
-		title: 'Напоминание',
-		icon: 'bell',
+		title: 'Мой модуль',
+		icon: 'note',
 		description:
-			'Конструктор: из одного типа собираются таблетки, процедуры, приём врача. Название, иконка и режим задаются в настройках.',
+			'Конструктор: из одного типа собираются витамины, процедуры, приём врача. Название, иконка и режим задаются в настройках.',
 		settings: [
-			f.text('title', 'Название модуля', 'Напоминание'),
-			f.select('icon', 'Иконка', 'bell', ICON_OPTIONS),
+			f.text('title', 'Название модуля', 'Мой модуль'),
+			f.icons('icon', 'Иконка', 'note', ICON_OPTIONS),
 			f.select('mode', 'Что ведёт', 'list', [
 				{ value: 'list', label: 'Список отметок' },
 				{ value: 'meds', label: 'Лекарства' },
@@ -173,8 +217,8 @@ export const MODULE_TYPES = {
 		label: 'Сводка за день',
 		title: 'Сводка',
 		icon: 'chart',
-		description: 'Сон, кормления, подгузники, симптомы — числами.',
-		settings: []
+		description: 'Сон, кормления, подгузники, симптомы — одним блоком.',
+		settings: [f.toggle('compact', 'Компактный вид строк', false)]
 	},
 	timeline: {
 		id: 'timeline',
@@ -184,28 +228,6 @@ export const MODULE_TYPES = {
 		icon: 'clock',
 		description: 'Все записи дня по времени, со связками «симптом ← еда».',
 		settings: [f.toggle('compact', 'Компактный вид строк', false)]
-	},
-
-	/* ── Шапка (не карточки, а кнопки) ── */
-	noise: {
-		id: 'noise',
-		block: 'child',
-		slot: 'header',
-		label: 'Белый шум в шапке',
-		title: 'Белый шум',
-		icon: 'noise',
-		description: 'Кнопка шума в шапке экрана ребёнка.',
-		settings: []
-	},
-	bell: {
-		id: 'bell',
-		block: 'child',
-		slot: 'header',
-		label: 'Напоминания в шапке',
-		title: 'Напоминания',
-		icon: 'bell',
-		description: 'Колокольчик со счётчиком непоказанных напоминаний.',
-		settings: []
 	}
 };
 
@@ -216,7 +238,7 @@ export function typeOf(type) {
 	return MODULE_TYPES[type] || null;
 }
 
-/** Все типы блока, включая универсальный */
+/** Все типы блока, включая универсальный (block: '*') */
 export function typesFor(block) {
 	return Object.values(MODULE_TYPES).filter((m) => m.block === block || m.block === '*');
 }
@@ -230,7 +252,7 @@ export function defaultSettings(type) {
 	return out;
 }
 
-/** Подпись модуля с учётом настроек: title из settings перекрывает тип */
+/** Подпись модуля: title из настроек перекрывает всё остальное */
 export function labelOf(instance) {
 	const meta = typeOf(instance.type);
 	const s = instance.settings || {};
@@ -244,21 +266,26 @@ export function iconOf(instance) {
 	return s.icon || instance.icon || meta?.icon || 'settings';
 }
 
-/** Есть ли у модуля что настраивать */
+/** Есть ли у модуля что настраивать — от этого зависит стрелка в списке */
 export function hasSettings(instance) {
 	const meta = typeOf(instance.type);
 	return Array.isArray(meta?.settings) && meta.settings.length > 0;
 }
 
-/** Универсальный модуль: блок у него свой, тип — reminder */
+/** Универсальный модуль (конструктор) */
 export function isGeneric(instance) {
 	return !!typeOf(instance.type)?.generic;
+}
+
+/** Что открывает модуль шапки: 'noise' — шторка шума, иначе null */
+export function viewOf(instance) {
+	return typeOf(instance.type)?.view || null;
 }
 
 /** Заголовок по умолчанию для нового модуля блока */
 export function newModuleTitle(type, block) {
 	const meta = typeOf(type);
-	if (type === 'reminder') return 'Новый модуль';
-	if (type === 'meds') return block === 'parent' ? 'Лекарства родителя' : 'Лекарства';
-	return meta?.title || type;
+	if (!meta) return 'Модуль';
+	if (meta.generic) return block === 'parent' ? 'Мой модуль' : 'Новый модуль';
+	return meta.title || meta.label;
 }

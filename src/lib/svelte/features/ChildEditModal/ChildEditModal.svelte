@@ -2,16 +2,15 @@
 	/**
 	 * ChildEditModal — профиль ребёнка.
 	 *
-	 * Одна форма на два действия: редактирование существующего и добавление
-	 * нового. Имя, дата рождения (из неё считается возраст) и аватарка —
-	 * она же заменяет иконку в шапке.
+	 * Одна форма на два действия: редактирование и добавление. Имя, дата рождения
+	 * (из неё считается возраст) и аватарка-картинка. Эмодзи больше не выбираются:
+	 * аватарка — это либо загруженное фото (blob-ссылка), либо иконка по умолчанию.
 	 */
 	import UiModal from '$lib/svelte/ui/UiModal/index.js';
 	import UiField from '$lib/svelte/ui/UiField/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
-	import UiAvatar from '$lib/svelte/ui/UiAvatar/index.js';
+	import AvatarPicker from '../AvatarPicker/index.js';
 	import { trackerState, uiState, toastState } from '$lib/svelte/state/index.js';
-	import { AVATARS } from '$lib/js/Db/index.js';
 
 	let { onclose = null } = $props();
 
@@ -21,7 +20,7 @@
 
 	let name = $state('');
 	let birthDate = $state('');
-	let avatar = $state(AVATARS[0]);
+	let avatar = $state('');
 	let touched = $state(false);
 
 	// подхватываем значения при открытии конкретного профиля
@@ -29,7 +28,7 @@
 		if (touched) return;
 		name = existing?.name ?? '';
 		birthDate = existing?.birthDate ?? '';
-		avatar = existing?.avatar || AVATARS[0];
+		avatar = existing?.avatar ?? '';
 	});
 
 	const canDelete = $derived(existing && trackerState.children.length > 1);
@@ -70,6 +69,8 @@
 	description={isNew ? 'Имя и дата рождения нужны для возраста и дневника' : 'Измените имя, дату рождения или аватарку'}
 	onclose={close}
 >
+	<AvatarPicker bind:avatar icon="baby" tone="accent" />
+
 	<UiField label="Имя" bind:value={name} placeholder="Малыш" maxlength={40} />
 	<UiField
 		label="Дата рождения"
@@ -79,17 +80,6 @@
 		hint="Возраст считается автоматически"
 	/>
 
-	<div class="picker">
-		<span class="lbl">Аватарка</span>
-		<div class="grid">
-			{#each AVATARS as a (a)}
-				<button class="av" class:on={avatar === a} onclick={() => { avatar = a; touched = true; }} aria-label={a}>
-					<UiAvatar {avatar} size={36} tone="neutral" />
-				</button>
-			{/each}
-		</div>
-	</div>
-
 	{#snippet footer()}
 		{#if canDelete}
 			<UiButton variant="ghost" icon="trash" onclick={remove}>Удалить</UiButton>
@@ -97,33 +87,3 @@
 		<UiButton variant="primary" icon="check" onclick={save}>Сохранить</UiButton>
 	{/snippet}
 </UiModal>
-
-<style>
-	.picker {
-		margin-bottom: var(--sp-6);
-	}
-	.lbl {
-		display: block;
-		font-size: var(--fs-sm);
-		color: var(--dim);
-		font-weight: 600;
-		margin-bottom: var(--sp-3);
-	}
-	.grid {
-		display: grid;
-		grid-template-columns: repeat(6, 1fr);
-		gap: var(--sp-3);
-	}
-	.av {
-		border: 2px solid transparent;
-		background: transparent;
-		border-radius: 50%;
-		padding: 2px;
-		cursor: pointer;
-		display: grid;
-		place-items: center;
-	}
-	.av.on {
-		border-color: var(--accent);
-	}
-</style>

@@ -2,31 +2,11 @@
   "name": "+layout",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Каркас приложения для всех маршрутов: область main и нижние вкладки. Шапки переехали в сами экраны (ChildHeader и ParentHeader), потому что у них разные действия. Здесь же живут все модалки-оверлеи — профили ребёнка и родителя, вход, настройки модуля — и регистрируется service worker со scope base: единственное место в проекте, где это делается.",
+  "description": "Каркас приложения: область main и нижние вкладки. Шапки живут в самих экранах (AppHeader), потому что у них разные профили. Здесь же все оверлеи — профили ребёнка и родителя, вход, настройки модуля, модуль из меню шапки — и регистрация service worker со scope base: единственное место в проекте, где это делается.",
   "imports": [
     {
       "name": "AppTabBar",
       "from": "$lib/svelte/features/index.js"
-    },
-    {
-      "name": "ToastHost",
-      "from": "$lib/svelte/widgets/index.js"
-    },
-    {
-      "name": "trackerState",
-      "from": "$lib/svelte/state/index.js"
-    },
-    {
-      "name": "noiseState",
-      "from": "$lib/svelte/state/index.js"
-    },
-    {
-      "name": "base",
-      "from": "$app/paths"
-    },
-    {
-      "name": "children?",
-      "from": "svelte"
     },
     {
       "name": "ChildEditModal",
@@ -45,8 +25,28 @@
       "from": "$lib/svelte/features/index.js"
     },
     {
+      "name": "ToastHost",
+      "from": "$lib/svelte/widgets/index.js"
+    },
+    {
+      "name": "HeaderModuleHost",
+      "from": "$lib/svelte/widgets/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
       "name": "uiState",
       "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "applyTheme",
+      "from": "$lib/js/Theme/index.js"
+    },
+    {
+      "name": "watchSystem",
+      "from": "$lib/js/Theme/index.js"
     }
   ],
   "props": [

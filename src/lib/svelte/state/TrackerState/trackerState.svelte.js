@@ -13,7 +13,6 @@
 import {
 	COLL,
 	DB_KEY,
-	AVATARS,
 	defaultDb,
 	defaultLayout,
 	migrate
@@ -66,13 +65,14 @@ export default function createTrackerState() {
 	}
 
 	/** Добавить ребёнка. Возвращает id новой записи. */
-	function addChild({ name = 'Малыш', birthDate = null, avatar = AVATARS[0] } = {}) {
+	function addChild({ name = 'Малыш', birthDate = null, avatar = '' } = {}) {
 		const id = uid();
 		db.children.push({
 			id,
 			name: String(name || 'Малыш').trim().slice(0, 40) || 'Малыш',
 			birthDate: birthDate || null,
-			avatar: String(avatar || AVATARS[0]).slice(0, 8),
+			// аватарка — ссылка на картинку (blob пока), пустая строка = иконка по умолчанию
+			avatar: typeof avatar === 'string' ? avatar : '',
 			updatedAt: nowIso()
 		});
 		persist();
@@ -84,7 +84,7 @@ export default function createTrackerState() {
 		if (!child) return;
 		if (typeof patch.name === 'string') child.name = patch.name.trim().slice(0, 40) || child.name;
 		if ('birthDate' in patch) child.birthDate = patch.birthDate || null;
-		if (typeof patch.avatar === 'string' && patch.avatar) child.avatar = patch.avatar.slice(0, 8);
+		if (typeof patch.avatar === 'string') child.avatar = patch.avatar;
 		touch(child);
 		persist();
 	}
@@ -119,13 +119,14 @@ export default function createTrackerState() {
 		persist();
 	}
 
-	function addParent({ name = 'Родитель', role = 'other', avatar = '👩' } = {}) {
+	function addParent({ name = 'Родитель', status = '', avatar = '' } = {}) {
 		const id = uid();
 		db.parents.push({
 			id,
 			name: String(name || 'Родитель').trim().slice(0, 40) || 'Родитель',
-			role,
-			avatar: String(avatar || '👩').slice(0, 8),
+			// статус — свободный текст: «Мама», «Бабушка», «Няня»; пусто — не подписываем
+			status: String(status || '').trim().slice(0, 24),
+			avatar: typeof avatar === 'string' ? avatar : '',
 			updatedAt: nowIso()
 		});
 		persist();
@@ -136,8 +137,8 @@ export default function createTrackerState() {
 		const parent = db.parents.find((p) => p.id === id);
 		if (!parent) return;
 		if (typeof patch.name === 'string') parent.name = patch.name.trim().slice(0, 40) || parent.name;
-		if (typeof patch.role === 'string') parent.role = patch.role;
-		if (typeof patch.avatar === 'string' && patch.avatar) parent.avatar = patch.avatar.slice(0, 8);
+		if (typeof patch.status === 'string') parent.status = patch.status.trim().slice(0, 24);
+		if (typeof patch.avatar === 'string') parent.avatar = patch.avatar;
 		touch(parent);
 		persist();
 	}
@@ -197,11 +198,13 @@ export default function createTrackerState() {
 
 	const layout = $derived(db.layout);
 
-	/** Совместимость с v1: флаги кнопок шапки */
-	const modules = $derived({
-		noise: db.layout.child.some((m) => m.type === 'noise' && m.enabled),
-		bell: db.layout.child.some((m) => m.type === 'bell' && m.enabled)
-	});
+	/**
+	 * Модули блока header — то, что живёт в меню «три точки» справа от колокольчика.
+	 * Колокольчик сюда не входит: уведомления есть всегда, это не модуль.
+	 */
+	function headerModules() {
+		return (db.layout.header || []).filter((m) => m.enabled);
+	}
 
 	/** Модули блока, которые рендерятся как карточки */
 	function pageModules(block) {
@@ -665,9 +668,7 @@ export default function createTrackerState() {
 		get layout() {
 			return layout;
 		},
-		get modules() {
-			return modules;
-		},
+		headerModules,
 		pageModules,
 		allModules,
 		findModule,

@@ -2,7 +2,7 @@
   "name": "ModuleRow",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Строка модуля в настройках: ручка перетаскивания, иконка, название, кнопки перемещения, шестерёнка и свитчер. Шестерёнка раскрывает аккордеон с ModuleSettingsForm — та же форма, что и в модалке с карточки.",
+  "description": "Строка модуля в настройках: ручка перетаскивания, иконка, название, стрелка вниз и свитчер. Название и стрелка раскрывают спойлер с той же формой, что и модалка с карточки. Кнопок «выше/ниже» и шестерёнки нет — порядок меняется перетаскиванием, а настройки открываются спойлером. Строка сама перемещается по offset: значение приходит от ModuleList, поэтому анимация общая на весь список.",
   "imports": [
     {
       "name": "UiIcon",
@@ -43,50 +43,29 @@
       "name": "onRemove",
       "type": "function|null",
       "required": false,
-      "description": "Удаление модуля из блока (null —удалять нельзя, остался последний).",
+      "description": "Удаление модуля из блока (null — удалять нельзя, остался последний).",
       "isEvent": true
     },
     {
-      "name": "onMoveUp",
+      "name": "onGrab",
       "type": "function|null",
       "required": false,
-      "description": "Перемещение на строку выше (null у первой строки).",
-      "isEvent": true
-    },
-    {
-      "name": "onMoveDown",
-      "type": "function|null",
-      "required": false,
-      "description": "Перемещение на строку ниже (null у последней).",
-      "isEvent": true
-    },
-    {
-      "name": "onDragStart",
-      "type": "function|null",
-      "required": false,
-      "description": "Начало перетаскивания: (event, id).",
-      "isEvent": true
-    },
-    {
-      "name": "onDragOver",
-      "type": "function|null",
-      "required": false,
-      "description": "Наведение на строку-цель: (event, id).",
-      "isEvent": true
-    },
-    {
-      "name": "onDrop",
-      "type": "function|null",
-      "required": false,
-      "description": "Отпускание над строкой: (event, id).",
+      "description": "Старт перетаскивания за ручку: (pointerEvent, id).",
       "isEvent": true
     },
     {
       "name": "dragging",
       "type": "boolean",
       "required": false,
-      "description": "Приглушает строку, которую сейчас тащат.",
+      "description": "Строку тащат: без анимации, с тенью и поверх остальных.",
       "defaultValue": false
+    },
+    {
+      "name": "offset",
+      "type": "number",
+      "required": false,
+      "description": "Смещение по Y в пикселях: тащат саму строку или освобождают место под неё.",
+      "defaultValue": 0
     },
     {
       "name": "canRemove",

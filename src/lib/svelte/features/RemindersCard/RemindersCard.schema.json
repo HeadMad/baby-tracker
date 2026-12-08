@@ -1,0 +1,57 @@
+{
+  "name": "RemindersCard",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Модуль «Напоминания» на экране родителей. Устроен как аптечка: создать с названием и временем, отметить выполненным, удалить. Колокольчик в шапке показывает эти же записи, но не создаёт их — поэтому форма создания переехала сюда.",
+  "imports": [
+    {
+      "name": "UiCard",
+      "from": "$lib/svelte/ui/UiCard/index.js"
+    },
+    {
+      "name": "UiButton",
+      "from": "$lib/svelte/ui/UiButton/index.js"
+    },
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/UiIcon/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "toastState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "fmtT",
+      "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "fmtDateHuman",
+      "from": "$lib/js/Date/index.js"
+    }
+  ],
+  "props": [
+    {
+      "name": "instance",
+      "type": "object",
+      "required": false,
+      "description": "Экземпляр модуля: из settings берётся заголовок карточки."
+    },
+    {
+      "name": "title",
+      "type": "string|undefined",
+      "required": false,
+      "description": "Заголовок из раскладки; undefined — берём свой."
+    },
+    {
+      "name": "onSettings",
+      "type": "function|null",
+      "required": false,
+      "description": "Открыть настройки модуля в модалке.",
+      "isEvent": true
+    }
+  ]
+}

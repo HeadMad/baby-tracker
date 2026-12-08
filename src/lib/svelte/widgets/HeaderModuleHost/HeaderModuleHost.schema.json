@@ -1,0 +1,37 @@
+{
+  "name": "HeaderModuleHost",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Один хост на приложение: показывает модуль, выбранный в меню «три точки». У модуля есть view — открывается соответствующая шторка (шум); нет view — шторка с его настройками. Лежит в widgets, потому что собирает и шторки, и форму настроек.",
+  "imports": [
+    {
+      "name": "UiSheet",
+      "from": "$lib/svelte/ui/UiSheet/index.js"
+    },
+    {
+      "name": "NoiseSheet",
+      "from": "$lib/svelte/widgets/NoiseSheet/index.js"
+    },
+    {
+      "name": "ModuleSettingsForm",
+      "from": "$lib/svelte/features/ModuleSettingsForm/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "uiState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "labelOf",
+      "from": "$lib/js/Modules/index.js"
+    },
+    {
+      "name": "viewOf",
+      "from": "$lib/js/Modules/index.js"
+    }
+  ],
+  "props": []
+}

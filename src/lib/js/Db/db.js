@@ -14,9 +14,10 @@
 import { uid } from '../Id/id.js';
 import { addDays, dateToStr, validDate } from '../Date/date.js';
 import { MODULE_TYPES, defaultSettings } from '../Modules/modules.js';
+import { isImage } from '../Image/image.js';
 
 export const DB_KEY = 'baby_tracker_db_v1';
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 
 /** Коллекции событий базы */
 export const COLL = {
@@ -75,33 +76,32 @@ export const NOISE_KINDS = {
 	brown: { label: 'Коричневый шум (глубокий гул)' }
 };
 
-/** Роли взрослого. Никакой «мамы по умолчанию» — роль выбирается явно. */
-export const ROLES = {
-	mom: { label: 'Мама' },
-	dad: { label: 'Папа' },
-	grandma: { label: 'Бабушка' },
-	grandpa: { label: 'Дедушка' },
-	nanny: { label: 'Няня' },
-	other: { label: 'Родственник' }
+/**
+ * Статус взрослого — свободный текст, а не перечисление: «Мама», «Папа»,
+ * «Бабушка», «Няня», «Крёстная». Поле ввода в профиле, пустое значение
+ * допустимо — тогда под именем в шапке ничего не подписывается.
+ *
+ * Раньше здесь был справочник ролей. Старые значения поднимаются миграцией
+ * в человеческие подписи, чтобы не показывать 'mom' вместо «Мама».
+ */
+export const LEGACY_ROLES = {
+	mom: 'Мама',
+	dad: 'Папа',
+	grandma: 'Бабушка',
+	grandpa: 'Дедушка',
+	nanny: 'Няня',
+	other: 'Родственник'
 };
-
-/** Аватары: эмодзи вместо иконки по умолчанию */
-export const AVATARS = [
-	'👶', '🧸', '🐣', '🐤', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁',
-	'🐮', '🐷', '🐸', '🐵', '🦄', '🐧', '🌱', '⭐️', '☀️', '🌙',
-	'🌸', '🍀', '🧡', '💙', '💚', '💜', '🩷', '👩', '👨', '👵'
-];
 
 /* ─────────────────────── Раскладка по умолчанию ─────────────────────── */
 
 function instance(type, block, settings = {}) {
-	const meta = MODULE_TYPES[type] || {};
 	return {
 		id: uid(),
-		type,
 		block,
 		enabled: true,
-		slot: meta.slot || 'page',
+		slot: block === 'header' ? 'header' : 'page',
+		type,
 		settings: { ...defaultSettings(type), ...settings }
 	};
 }
@@ -109,9 +109,8 @@ function instance(type, block, settings = {}) {
 /** Начальная раскладка: то, что раньше было захардкожено по страницам */
 export function defaultLayout() {
 	return {
+		header: [instance('noise', 'header')],
 		child: [
-			instance('noise', 'child'),
-			instance('bell', 'child'),
 			instance('sleep', 'child'),
 			instance('feed', 'child'),
 			instance('diaper', 'child'),
@@ -122,6 +121,7 @@ export function defaultLayout() {
 		parent: [
 			instance('meals', 'parent'),
 			instance('water', 'parent'),
+			instance('reminders', 'parent'),
 			instance('meds', 'parent', { owner: 'parent', title: 'Лекарства' }),
 			instance('notes', 'parent')
 		],
@@ -137,7 +137,7 @@ export function defaultChild() {
 		id: uid(),
 		name: 'Малыш',
 		birthDate: dateToStr(addDays(new Date(), -14)),
-		avatar: '👶',
+		avatar: '',
 		updatedAt: new Date().toISOString()
 	};
 }
@@ -147,8 +147,8 @@ export function defaultParent() {
 	return {
 		id: uid(),
 		name: 'Родитель',
-		role: 'other',
-		avatar: '👩',
+		status: '',
+		avatar: '',
 		updatedAt: new Date().toISOString()
 	};
 }
@@ -307,9 +307,21 @@ function cleanChild(x, fallbackId) {
 		id: typeof x.id === 'string' && x.id ? x.id : fallbackId,
 		name,
 		birthDate: validDate(x.birthDate) ? dateToStr(new Date(x.birthDate)) : null,
-		avatar: typeof x.avatar === 'string' && x.avatar ? x.avatar.slice(0, 8) : '👶',
+		avatar: isImage(x.avatar) ? x.avatar : '',
 		updatedAt: validDate(x.updatedAt) ? new Date(x.updatedAt).toISOString() : new Date().toISOString()
 	};
+}
+
+/**
+ * Статус взрослого: свободный текст до 24 символов, может быть пустым.
+ * Старые роли ('mom', 'dad') поднимаем в подписи — иначе в шапке висело бы «mom».
+ */
+function parentStatus(x) {
+	const direct = str(x.status, 24);
+	if (direct) return direct;
+	const legacy = str(x.role, 24);
+	if (!legacy) return '';
+	return LEGACY_ROLES[legacy] || legacy;
 }
 
 function cleanParent(x, fallbackId) {
@@ -319,8 +331,8 @@ function cleanParent(x, fallbackId) {
 	return {
 		id: typeof x.id === 'string' && x.id ? x.id : fallbackId,
 		name,
-		role: ROLES[x.role] ? x.role : 'other',
-		avatar: typeof x.avatar === 'string' && x.avatar ? x.avatar.slice(0, 8) : '👩',
+		status: parentStatus(x),
+		avatar: isImage(x.avatar) ? x.avatar : '',
 		updatedAt: validDate(x.updatedAt) ? new Date(x.updatedAt).toISOString() : new Date().toISOString()
 	};
 }
@@ -328,14 +340,13 @@ function cleanParent(x, fallbackId) {
 function cleanInstance(x, block) {
 	if (!x || typeof x !== 'object') return null;
 	const meta = MODULE_TYPES[x.type];
-	if (!meta) return null;
-	const slot = meta.slot || 'page';
+	if (!meta) return null; // сюда же попадает старый тип bell — он больше не модуль
 	return {
 		id: typeof x.id === 'string' && x.id ? x.id : uid(),
 		type: x.type,
 		block,
 		enabled: x.enabled !== false,
-		slot,
+		slot: block === 'header' ? 'header' : 'page',
 		settings: { ...defaultSettings(x.type), ...(x.settings && typeof x.settings === 'object' ? x.settings : {}) }
 	};
 }
@@ -385,7 +396,7 @@ export function migrate(raw) {
 	};
 
 	/* --- настройки --- */
-	db.settings.theme = s.theme === 'light' ? 'light' : 'dark';
+	db.settings.theme = ['dark', 'light', 'system'].includes(s.theme) ? s.theme : 'dark';
 	const goal = Number(s.waterGoal);
 	db.settings.waterGoal = Number.isFinite(goal) && goal >= 1 && goal <= 40 ? Math.round(goal) : 8;
 	db.settings.waterRemind = !!s.waterRemind;
@@ -396,11 +407,18 @@ export function migrate(raw) {
 	const def = defaultLayout();
 	const srcLayout = src.layout && typeof src.layout === 'object' ? src.layout : null;
 	if (srcLayout) {
-		for (const block of ['child', 'parent', 'stats']) {
+		for (const block of ['child', 'parent', 'stats', 'header']) {
 			const list = Array.isArray(srcLayout[block]) ? srcLayout[block] : [];
 			const cleaned = list.map((x) => cleanInstance(x, block)).filter(Boolean);
 			db.layout[block] = cleaned.length ? cleaned : def[block];
-			// включённость шапки пе��еносится как есть
+		}
+
+		/* Белый шум раньше жил кнопкой в блоке детей — переносим в общие модули шапки.
+		   Колокольчик был модулем, теперь это неотключаемая часть шапки: запись отсеялась
+		   в cleanInstance, потому что типа bell больше нет. */
+		const noiseWasInChild = (srcLayout.child || []).some((m) => m?.type === 'noise');
+		if (noiseWasInChild && !db.layout.header.some((m) => m.type === 'noise')) {
+			db.layout.header = [...db.layout.header, cleanInstance({ type: 'noise' }, 'header')];
 		}
 	} else {
 		// v1: settings.modules { noise, bell, bath, medschild, medsmom, water, notes }

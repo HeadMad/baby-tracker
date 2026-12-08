@@ -1,18 +1,17 @@
 <script>
 	/**
-	 * ParentEditModal — профиль родителя.
+	 * ParentEditModal — профиль взрослого.
 	 *
-	 * Имя, аватарка и роль: мама, папа, бабушка, дедушка, няня, родственник.
-	 * Роль не влияет на права — только на подпись в шапке. Так «мама» перестала
-	 * быть единственным сценарием.
+	 * Имя, статус и аватарка. Статус — свободный текст, а не список: «Мама», «Папа»,
+	 * «Бабушка», «Няня», «Крёстная» — перечислением всё равно не угадать. Пустой
+	 * статус — нормальное состояние: под именем в шапке просто ничего не подписывается.
+	 * Прав статус не даёт, это подпись.
 	 */
 	import UiModal from '$lib/svelte/ui/UiModal/index.js';
 	import UiField from '$lib/svelte/ui/UiField/index.js';
-	import UiSelect from '$lib/svelte/ui/UiSelect/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
-	import UiAvatar from '$lib/svelte/ui/UiAvatar/index.js';
+	import AvatarPicker from '../AvatarPicker/index.js';
 	import { trackerState, uiState, toastState } from '$lib/svelte/state/index.js';
-	import { AVATARS, ROLES } from '$lib/js/Db/index.js';
 
 	let { onclose = null } = $props();
 
@@ -21,18 +20,17 @@
 	const isNew = $derived(!existing);
 
 	let name = $state('');
-	let role = $state('mom');
-	let avatar = $state('👩');
+	let status = $state('');
+	let avatar = $state('');
 	let touched = $state(false);
 
 	$effect(() => {
 		if (touched) return;
 		name = existing?.name ?? '';
-		role = existing?.role ?? 'mom';
-		avatar = existing?.avatar || '👩';
+		status = existing?.status ?? '';
+		avatar = existing?.avatar ?? '';
 	});
 
-	const roleOptions = Object.entries(ROLES).map(([value, meta]) => ({ value, label: meta.label }));
 	const canDelete = $derived(existing && trackerState.parents.length > 1);
 
 	function save() {
@@ -41,10 +39,10 @@
 			return;
 		}
 		if (existing) {
-			trackerState.updateParent(existing.id, { name, role, avatar });
+			trackerState.updateParent(existing.id, { name, status, avatar });
 			toastState.push('Профиль обновлён', 'ok');
 		} else {
-			const id = trackerState.addParent({ name, role, avatar });
+			const id = trackerState.addParent({ name, status, avatar });
 			trackerState.setActiveParent(id);
 			toastState.push(`Добавлен ${name.trim()}`, 'ok');
 		}
@@ -68,22 +66,19 @@
 <UiModal
 	open={true}
 	title={isNew ? 'Новый родитель' : 'Профиль родителя'}
-	description={isNew ? 'Кто ещё будет вести записи — папа, бабушка, няня' : 'Имя, роль и аватарка'}
+	description={isNew ? 'Кто ещё будет вести записи — папа, бабушка, няня' : 'Имя, статус и аватарка'}
 	onclose={close}
 >
-	<UiField label="Имя" bind:value={name} placeholder="Имя" maxlength={40} />
-	<UiSelect label="Роль" bind:value={role} options={roleOptions} hint="Влияет только на подпись" />
+	<AvatarPicker bind:avatar icon="mom" tone="mint" />
 
-	<div class="picker">
-		<span class="lbl">Аватарка</span>
-		<div class="grid">
-			{#each AVATARS as a (a)}
-				<button class="av" class:on={avatar === a} onclick={() => { avatar = a; touched = true; }} aria-label={a}>
-					<UiAvatar {avatar} size={36} tone="neutral" />
-				</button>
-			{/each}
-		</div>
-	</div>
+	<UiField label="Имя" bind:value={name} placeholder="Имя" maxlength={40} />
+	<UiField
+		label="Статус"
+		bind:value={status}
+		placeholder="Мама, папа, бабушка, няня"
+		maxlength={24}
+		hint="Подпись под именем в шапке. Можно оставить пустым"
+	/>
 
 	{#snippet footer()}
 		{#if canDelete}
@@ -92,33 +87,3 @@
 		<UiButton variant="primary" icon="check" onclick={save}>Сохранить</UiButton>
 	{/snippet}
 </UiModal>
-
-<style>
-	.picker {
-		margin-bottom: var(--sp-6);
-	}
-	.lbl {
-		display: block;
-		font-size: var(--fs-sm);
-		color: var(--dim);
-		font-weight: 600;
-		margin-bottom: var(--sp-3);
-	}
-	.grid {
-		display: grid;
-		grid-template-columns: repeat(6, 1fr);
-		gap: var(--sp-3);
-	}
-	.av {
-		border: 2px solid transparent;
-		background: transparent;
-		border-radius: 50%;
-		padding: 2px;
-		cursor: pointer;
-		display: grid;
-		place-items: center;
-	}
-	.av.on {
-		border-color: var(--accent);
-	}
-</style>

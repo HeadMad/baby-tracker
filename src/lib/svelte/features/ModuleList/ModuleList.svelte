@@ -2,62 +2,108 @@
 	/**
 	 * ModuleList — блок модулей одного раздела на экране настроек.
 	 *
-	 * Порядок строк — это порядок карточек на странице: перетащил здесь,
-	 * поменялось там. Внизу кнопка «Добавить» — она создаёт универсальный
-	 * модуль (конструктор), из которого настройками собирается нужный.
+	 * Порядок строк — это порядок карточек на странице: перетащили здесь, поменялось там.
+	 * Перетаскивание своё, на Pointer Events, и оно видимое: строка поднимается
+	 * с тенью и едет за пальцем, остальные расходятся, освобождая место. Системный
+	 * HTML5-DnD так не умеет (нет теней, нет промежуточного положения), а на тач-экранах
+	 * его просто нет — поэтому свои обработчики, а не draggable.
+	 *
+	 * Ширина блока фиксирована, высоты строк измеряются при старте — пересчёт позиций
+	 * идёт по ним, а не по индексам, поэтому строки разной высоты не ломают расстановку.
 	 */
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import ModuleRow from '../ModuleRow/index.js';
 	import { trackerState, uiState } from '$lib/svelte/state/index.js';
-	import { BLOCKS } from '$lib/js/Modules/index.js';
+	import { BLOCKS, typesFor } from '$lib/js/Modules/index.js';
 
 	let { block } = $props();
 
 	const meta = $derived(BLOCKS[block]);
 	const modules = $derived(trackerState.allModules(block));
 
-	let dragId = $state(null);
+	let listEl = $state(null);
 
-	function toggle(id) {
-		trackerState.toggleModule(id);
+	/** { id, from, startY, dy, over, heights } — null, когда ничего не тащат */
+	let drag = $state(null);
+
+	function grab(e, id) {
+		if (e.pointerType === 'mouse' && e.button !== 0) return;
+		const nodes = Array.from(listEl?.querySelectorAll('li.mod') ?? []);
+		const from = modules.findIndex((m) => m.id === id);
+		if (from < 0 || nodes.length !== modules.length) return;
+		e.preventDefault();
+		drag = {
+			id,
+			from,
+			startY: e.clientY,
+			dy: 0,
+			over: from,
+			heights: nodes.map((n) => n.getBoundingClientRect().height)
+		};
 	}
 
-	function remove(id) {
-		trackerState.removeModule(id);
+	/** Куда встанет строка, если отпустить сейчас: по центру перетаскиваемой */
+	function targetFor(state, dy) {
+		const tops = [];
+		let y = 0;
+		for (const h of state.heights) {
+			tops.push(y + h / 2);
+			y += h;
+		}
+		const center = tops[state.from] + dy;
+		let idx = 0;
+		for (let i = 0; i < tops.length; i++) if (center >= tops[i]) idx = i;
+		return Math.max(0, Math.min(state.heights.length - 1, idx));
 	}
 
-	function move(id, dir) {
+	/** Смещение строки в пикселях: приподнимаем всё, что между «откуда» и «куда» */
+	function offsetFor(i) {
+		if (!drag) return 0;
+		if (i === drag.from) return drag.dy;
+		const h = drag.heights[drag.from];
+		if (drag.from < drag.over && i > drag.from && i <= drag.over) return -h;
+		if (drag.over < drag.from && i >= drag.over && i < drag.from) return h;
+		return 0;
+	}
+
+	function commit() {
+		const state = drag;
+		drag = null;
+		if (!state || state.over === state.from) return;
 		const ids = modules.map((m) => m.id);
-		const i = ids.indexOf(id);
-		const to = i + dir;
-		if (i < 0 || to < 0 || to >= ids.length) return;
-		ids.splice(to, 0, ids.splice(i, 1)[0]);
+		const [moved] = ids.splice(state.from, 1);
+		ids.splice(state.over, 0, moved);
 		trackerState.reorderModules(block, ids);
 	}
 
-	function onDragStart(e, id) {
-		dragId = id;
-		e.dataTransfer.effectAllowed = 'move';
-	}
+	$effect(() => {
+		const state = drag;
+		if (!state) return;
 
-	function onDragOver(e) {
-		e.preventDefault();
-		e.dataTransfer.dropEffect = 'move';
-	}
+		const move = (ev) => {
+			state.dy = ev.clientY - state.startY;
+			state.over = targetFor(state, state.dy);
+		};
+		const finish = () => commit();
 
-	function onDrop(e, targetId) {
-		e.preventDefault();
-		const from = modules.findIndex((m) => m.id === dragId);
-		const to = modules.findIndex((m) => m.id === targetId);
-		if (from < 0 || to < 0 || from === to) return;
-		const ids = modules.map((m) => m.id);
-		ids.splice(to, 0, ids.splice(from, 1)[0]);
-		trackerState.reorderModules(block, ids);
-		dragId = null;
-	}
+		window.addEventListener('pointermove', move, { passive: true });
+		window.addEventListener('pointerup', finish);
+		window.addEventListener('pointercancel', finish);
+		return () => {
+			window.removeEventListener('pointermove', move);
+			window.removeEventListener('pointerup', finish);
+			window.removeEventListener('pointercancel', finish);
+		};
+	});
 
 	function add() {
-		const id = trackerState.addModule(block, 'reminder');
+		/* Сначала предлагаем то, чего в блоке ещё нет. Если все готовые модули уже стоят —
+		   добавляем универсальный: он собирается настройками (название, иконка, режим).
+		   Так кнопка никогда не бывает бесполезной. */
+		const used = new Set(modules.map((m) => m.type));
+		const free = typesFor(block).filter((t) => t.block === block && !t.generic && !used.has(t.id));
+		const type = free[0]?.id || 'reminder';
+		const id = trackerState.addModule(block, type);
 		if (id) uiState.openModuleSettings(id);
 	}
 </script>
@@ -65,7 +111,7 @@
 <section class="block">
 	<header class="block-head">
 		<span class="block-icon"><UiIcon name={meta.icon} size={18} /></span>
-		<div>
+		<div class="head-txt">
 			<h3>{meta.label}</h3>
 			<span class="muted">{meta.hint}</span>
 		</div>
@@ -73,18 +119,15 @@
 	</header>
 
 	{#if modules.length}
-		<ul class="mods">
+		<ul class="mods" bind:this={listEl} class:dragging-active={!!drag}>
 			{#each modules as instance, i (instance.id)}
 				<ModuleRow
 					{instance}
-					onToggle={toggle}
-					onRemove={modules.length > 1 ? remove : null}
-					onMoveUp={i > 0 ? (id) => move(id, -1) : null}
-					onMoveDown={i < modules.length - 1 ? (id) => move(id, 1) : null}
-					{onDragStart}
-					{onDragOver}
-					{onDrop}
-					dragging={dragId === instance.id}
+					onToggle={(id) => trackerState.toggleModule(id)}
+					onRemove={modules.length > 1 ? (id) => trackerState.removeModule(id) : null}
+					onGrab={grab}
+					dragging={drag?.id === instance.id}
+					offset={offsetFor(i)}
 					canRemove={modules.length > 1}
 				/>
 			{/each}
@@ -93,7 +136,7 @@
 		<p class="empty muted">Пока пусто — добавьте первый модуль.</p>
 	{/if}
 
-	<button class="add" onclick={add}>
+	<button class="add" onclick={add} type="button">
 		<UiIcon name="plus" size={16} />
 		Добавить модуль
 	</button>
@@ -104,19 +147,27 @@
 		background: var(--card);
 		border: 1px solid var(--border);
 		border-radius: var(--r-xl);
-		padding: var(--sp-6) var(--sp-7) var(--sp-5);
+		padding: 0 var(--sp-6) var(--sp-5);
 		margin-bottom: var(--sp-7);
 	}
 	.block-head {
 		display: flex;
 		align-items: center;
 		gap: var(--sp-4);
-		padding-bottom: var(--sp-5);
+		padding: var(--sp-5) 0;
 		border-bottom: 1px solid var(--border);
+	}
+	.head-txt {
+		min-width: 0;
 	}
 	.block-head h3 {
 		font-size: var(--fs-base);
 		font-weight: 700;
+	}
+	.block-head .muted {
+		display: block;
+		font-size: var(--fs-xs);
+		margin-top: 2px;
 	}
 	.block-icon {
 		width: 36px;
@@ -131,28 +182,28 @@
 	.count {
 		margin-left: auto;
 		font-style: normal;
-		font-size: var(--fs-xs);
-		font-weight: 700;
+		font-size: var(--fs-sm);
 		color: var(--dim);
-		background: var(--card2);
-		border-radius: var(--r-pill);
-		padding: 2px 8px;
+		font-variant-numeric: tabular-nums;
 	}
 	.mods {
-		margin: 0;
-		padding: 0;
+		list-style: none;
+		position: relative;
+	}
+	.dragging-active {
+		user-select: none;
 	}
 	.empty {
 		padding: var(--sp-6) 0;
 	}
 	.add {
-		width: 100%;
 		margin-top: var(--sp-4);
-		min-height: var(--tap);
+		width: 100%;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		gap: var(--sp-3);
+		min-height: var(--tap);
 		border: 1px dashed var(--border);
 		border-radius: var(--r-md);
 		background: transparent;
@@ -160,10 +211,8 @@
 		font-size: var(--fs-sm);
 		font-weight: 600;
 		cursor: pointer;
-		transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease;
 	}
 	.add:active {
-		color: var(--accent);
-		border-color: var(--accent);
+		background: var(--card2);
 	}
 </style>
