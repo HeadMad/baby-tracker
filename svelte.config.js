@@ -3,7 +3,7 @@ import adapter from '@sveltejs/adapter-static';
 /**
  * Сборка — полностью статическая (GitHub Pages).
  * BASE_PATH задаётся в CI: '/baby-tracker' для github.io/<repo>/,
- * '' (пустая строка) — когда прикручен кастомный домен (malysh.headmad.ru).
+ * '' (пустая строка) — когда прикручен кастомный домен (baby-tracker.headmad.ru).
  */
 const base = process.env.BASE_PATH ?? '';
 

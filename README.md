@@ -45,12 +45,17 @@ npm run preview   # предпросмотр собранной версии
 
 ## Свой домен
 
-1. В настройках DNS у `headmad.ru` добавить `CNAME` для выбранного поддомена
-   (например `malysh` → `headmad.github.io`).
-2. Положить файл `CNAME` с именем домена в `static/` — он попадёт в корень сборки.
-3. В **Settings → Pages → Custom domain** указать домен и включить HTTPS.
-4. В **Settings → Secrets and variables → Actions → Variables** создать `BASE_PATH`
-   с пустым значением (или удалить — тогда workflow подставит `/<repo>`).
+Сайт живёт на **https://baby-tracker.headmad.ru/**.
+
+`static/CNAME` содержит имя домена — он попадает в корень сборки и сообщает GitHub Pages,
+куда привязывать сайт. Наличие этого файла автоматически переключает workflow на пустой
+`BASE_PATH` (сайт в корне домена); без него сборка шла бы под `github.io/<repo>/`.
+
+DNS: `baby-tracker` → `CNAME` → `headmad.github.io` (настроен wildcard `*.headmad.ru`).
+
+При переезде на другой домен достаточно поправить `static/CNAME` — workflow и все ссылки
+в приложении подстроятся сами, потому что пути строятся от `base` из `$app/paths`.
+Переменная `BASE_PATH` в Settings → Variables нужна только для нестандартных случаев.
 
 ## Лицензия
 
