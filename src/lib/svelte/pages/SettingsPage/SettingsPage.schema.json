@@ -2,7 +2,7 @@
   "name": "SettingsPage",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Экран настроек «/settings/». Профиль ребёнка (имя, дата рождения), переключение темы, список активных модулей, экспорт и импорт бэкапа, полный сброс. Тема применяется через data-theme на html.",
+  "description": "Экран настроек — конструктор приложения. Три блока модулей (дети, родители, статистика), в каждом строки со свитчерами, порядком и настройками в аккордеоне; внизу — профили, синхронизация и данные (тема, бэкап, сброс). Настроек ребёнка здесь больше нет: имя, дата рождения и аватарка живут в поповере на шапке экрана детей.",
   "imports": [
     {
       "name": "UiCard",
@@ -23,6 +23,22 @@
     {
       "name": "toastState",
       "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "ModuleList",
+      "from": "$lib/svelte/features/ModuleList/index.js"
+    },
+    {
+      "name": "uiState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "BLOCK_ORDER",
+      "from": "$lib/js/Modules/index.js"
+    },
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/UiIcon/index.js"
     }
   ],
   "props": [],

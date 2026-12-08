@@ -1,0 +1,14 @@
+{
+  "name": "+page (/parent/)",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Маршрут «/parent/» — экран «Родители». Появился взамен «/mom/»: взрослый в приложении не один, роль выбирается в профиле. Только композиция: рендерит ParentsPage.",
+  "imports": [
+    {
+      "name": "ParentsPage",
+      "from": "$lib/svelte/pages/index.js"
+    }
+  ],
+  "props": [],
+  "rendered": "<ParentsPage />"
+}

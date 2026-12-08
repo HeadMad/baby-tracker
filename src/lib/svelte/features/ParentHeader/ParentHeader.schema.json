@@ -1,0 +1,33 @@
+{
+  "name": "ParentHeader",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Шапка экрана «Родители». Имя и аватарка активного взрослого открывают поповер: смена профиля, «Редактировать», «Добавить родителя», «Войти/Выйти». Роль (мама, папа, бабушка, няня) подписывается под именем — вкладка больше не привязана к маме.",
+  "imports": [
+    {
+      "name": "UiAvatar",
+      "from": "$lib/svelte/ui/UiAvatar/index.js"
+    },
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/UiIcon/index.js"
+    },
+    {
+      "name": "UiMenu",
+      "from": "$lib/svelte/ui/UiMenu/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "uiState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "ROLES",
+      "from": "$lib/js/Db/index.js"
+    }
+  ],
+  "props": []
+}

@@ -1,0 +1,49 @@
+{
+  "name": "AuthModal",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Форма входа: код на почту или вход по почте. Пока локальная заготовка — проверки кода и сети нет, статус просто пишется в базу. Настоящая авторизация появится с Supabase: поменяется только trackerState.signIn().",
+  "imports": [
+    {
+      "name": "UiModal",
+      "from": "$lib/svelte/ui/UiModal/index.js"
+    },
+    {
+      "name": "UiField",
+      "from": "$lib/svelte/ui/UiField/index.js"
+    },
+    {
+      "name": "UiSegmented",
+      "from": "$lib/svelte/ui/UiSegmented/index.js"
+    },
+    {
+      "name": "UiButton",
+      "from": "$lib/svelte/ui/UiButton/index.js"
+    },
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/UiIcon/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "uiState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "toastState",
+      "from": "$lib/svelte/state/index.js"
+    }
+  ],
+  "props": [
+    {
+      "name": "onclose",
+      "type": "function|null",
+      "required": false,
+      "description": "Вызывается перед закрытием модалки.",
+      "isEvent": true
+    }
+  ]
+}

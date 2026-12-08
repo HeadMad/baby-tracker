@@ -1,0 +1,29 @@
+{
+  "name": "ModuleSettingsHost",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Один хост модалки настроек на всё приложение. Карточка вызывает uiState.openModuleSettings(id), хост находит модуль по id и открывает форму. Так «три точки» на странице и шестерёнка в настройках ведут к одной форме, без дубля.",
+  "imports": [
+    {
+      "name": "UiModal",
+      "from": "$lib/svelte/ui/UiModal/index.js"
+    },
+    {
+      "name": "ModuleSettingsForm",
+      "from": "$lib/svelte/features/ModuleSettingsForm/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "uiState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "labelOf",
+      "from": "$lib/js/Modules/index.js"
+    }
+  ],
+  "props": []
+}

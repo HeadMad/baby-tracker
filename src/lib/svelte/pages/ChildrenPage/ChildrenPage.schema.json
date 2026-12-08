@@ -1,0 +1,33 @@
+{
+  "name": "ChildrenPage",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Экран «Дети». Состав и порядок карточек приходят из раскладки модулей: страница не знает про конкретные модули, она идёт по списку pageModules(child) и просит ModuleRenderer. Перетащили строку в настройках — поменялся порядок здесь. Свои шторки шума и напоминаний держит сама.",
+  "imports": [
+    {
+      "name": "ChildHeader",
+      "from": "$lib/svelte/features/ChildHeader/index.js"
+    },
+    {
+      "name": "ModuleRenderer",
+      "from": "$lib/svelte/features/ModuleRenderer/index.js"
+    },
+    {
+      "name": "NoiseSheet",
+      "from": "$lib/svelte/widgets/NoiseSheet/index.js"
+    },
+    {
+      "name": "RemindersSheet",
+      "from": "$lib/svelte/widgets/RemindersSheet/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "noiseState",
+      "from": "$lib/svelte/state/index.js"
+    }
+  ],
+  "props": []
+}

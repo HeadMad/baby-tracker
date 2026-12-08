@@ -1,0 +1,76 @@
+{
+  "name": "ChildHeader",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Шапка экрана «Дети». Аватарка и имя активного ребёнка — это триггер поповера: переключение между детьми, «Редактировать», «Добавить ребёнка». Справа — кнопки белого шума и напоминаний, их наличие определяют модули слота header.",
+  "imports": [
+    {
+      "name": "UiAvatar",
+      "from": "$lib/svelte/ui/UiAvatar/index.js"
+    },
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/UiIcon/index.js"
+    },
+    {
+      "name": "UiMenu",
+      "from": "$lib/svelte/ui/UiMenu/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "uiState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "ageLabel",
+      "from": "$lib/js/Format/index.js"
+    }
+  ],
+  "props": [
+    {
+      "name": "noiseOn",
+      "type": "boolean",
+      "required": false,
+      "description": "Подсветка кнопки шума, когда генератор играет.",
+      "defaultValue": false
+    },
+    {
+      "name": "showNoise",
+      "type": "boolean",
+      "required": false,
+      "description": "Показывать кнопку белого шума (модуль noise включён).",
+      "defaultValue": true
+    },
+    {
+      "name": "showBell",
+      "type": "boolean",
+      "required": false,
+      "description": "Показывать колокольчик напоминаний (модуль bell включён).",
+      "defaultValue": true
+    },
+    {
+      "name": "bellCount",
+      "type": "number",
+      "required": false,
+      "description": "Счётчик непоказанных напоминаний в бейдже.",
+      "defaultValue": 0
+    },
+    {
+      "name": "onNoise",
+      "type": "function|null",
+      "required": false,
+      "description": "Клик по кнопке шума.",
+      "isEvent": true
+    },
+    {
+      "name": "onBell",
+      "type": "function|null",
+      "required": false,
+      "description": "Клик по колокольчику.",
+      "isEvent": true
+    }
+  ]
+}

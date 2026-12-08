@@ -1,35 +1,27 @@
 <script>
+	/**
+	 * SettingsPage — конструктор приложения.
+	 *
+	 * Три блока модулей: дети, родители, статистика. В каждом — строки со
+	 * свитчерами, порядком и настройками в аккордеоне. Внизу — только то, что
+	 * не относится к модулям: тема, бэкап, сброс, синхронизация.
+	 *
+	 * Настроек ребёнка здесь больше нет: имя, дата рождения и аватарка живут
+	 * в поповере на шапке экрана детей.
+	 */
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
-	import UiSwitch from '$lib/svelte/ui/UiSwitch/index.js';
-	import { trackerState, toastState, noiseState } from '$lib/svelte/state/index.js';
-	import { MODULES } from '$lib/js/Db/index.js';
-	import { ageLabel } from '$lib/js/Format/index.js';
+	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
+	import ModuleList from '$lib/svelte/features/ModuleList/index.js';
+	import { trackerState, toastState, noiseState, uiState } from '$lib/svelte/state/index.js';
+	import { BLOCK_ORDER } from '$lib/js/Modules/index.js';
 
 	let fileInput;
 
 	const settings = $derived(trackerState.settings);
-	const modules = $derived(trackerState.modules);
-	const age = $derived(ageLabel(settings.birthDate));
-
-	function setName(e) {
-		trackerState.patchSettings({ babyName: e.currentTarget.value || 'Малыш' });
-	}
-
-	function setBirth(e) {
-		const v = e.currentTarget.value;
-		if (v) trackerState.patchSettings({ birthDate: v });
-	}
-
-	function setGoal(n) {
-		trackerState.patchSettings({ waterGoal: n });
-	}
-
-	function toggleModule(key) {
-		trackerState.toggleModule(key);
-		// Белый шум при выключении модуля останавливается
-		if (key === 'noise' && !trackerState.modules.noise) noiseState.stop();
-	}
+	const auth = $derived(trackerState.auth);
+	const kids = $derived(trackerState.children);
+	const adults = $derived(trackerState.parents);
 
 	function toggleTheme() {
 		const next = settings.theme === 'dark' ? 'light' : 'dark';
@@ -64,96 +56,133 @@
 
 <div class="page-enter">
 	<h2 class="page-title">Настройки</h2>
+	<p class="lead muted">
+		Приложение собирается как конструктор: включите модули, перетащите их в нужном
+		порядке — так они и встанут на страницах.
+	</p>
 
-	<UiCard title="Ребёнок" icon="baby">
-		<label class="field">
-			<span>Имя</span>
-			<input class="input" value={settings.babyName} oninput={setName} maxlength="40" placeholder="Малыш" />
-		</label>
-		<label class="field">
-			<span>Дата рождения</span>
-			<input class="input" type="date" value={settings.birthDate} onchange={setBirth} max={new Date().toISOString().slice(0, 10)} />
-		</label>
-		<p class="muted row">
-			<span>Возраст</span>
-			<span>{age}</span>
+	{#each BLOCK_ORDER as block (block)}
+		<ModuleList {block} />
+	{/each}
+
+	<UiCard title="Профили" icon="mom">
+		<div class="people">
+			<button class="person" onclick={() => uiState.openChild(kids[0]?.id)}>
+				<span class="p-txt">
+					<strong>Дети</strong>
+					<span class="muted">{kids.length} · {kids.map((k) => k.name).join(', ')}</span>
+				</span>
+				<UiIcon name="chevron" size={16} />
+			</button>
+			<button class="person" onclick={() => uiState.openParent(adults[0]?.id)}>
+				<span class="p-txt">
+					<strong>Родители</strong>
+					<span class="muted">{adults.length} · {adults.map((p) => p.name).join(', ')}</span>
+				</span>
+				<UiIcon name="chevron" size={16} />
+			</button>
+		</div>
+		<p class="hint">
+			Добавлять и редактировать профили удобнее из шапки соответствующего экрана —
+			там же переключение между детьми и взрослыми.
 		</p>
+	</UiCard>
+
+	<UiCard title="Синхронизация" icon="shield">
+		{#if auth.status === 'signed'}
+			<div class="auth-row">
+				<span class="dot on"></span>
+				<div>
+					<strong>Вход выполнен</strong>
+					<p class="muted">{auth.email || 'аккаунт'}</p>
+				</div>
+			</div>
+			<UiButton variant="ghost" icon="x" block onclick={() => trackerState.signOut()}>Выйти</UiButton>
+		{:else}
+			<div class="auth-row">
+				<span class="dot"></span>
+				<div>
+					<strong>Только это устройство</strong>
+					<p class="muted">Данные в localStorage, сети нет</p>
+				</div>
+			</div>
+			<UiButton variant="soft" icon="shield" block onclick={() => uiState.openAuth()}>
+				Войти по коду или почте
+			</UiButton>
+		{/if}
+		<p class="hint">
+			Общая база для родственников появится на Supabase: вход, приглашение по ссылке и
+			сшивка записей по id. Форма входа уже готова — менять придётся только проверку кода.
+		</p>
+	</UiCard>
+
+	<UiCard title="Данные" icon="download">
 		<UiButton variant="ghost" icon="sun" block onclick={toggleTheme}>
 			{settings.theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
 		</UiButton>
-	</UiCard>
-
-	<UiCard title="Активные модули" icon="settings">
-		{#each Object.entries(MODULES) as [key, meta] (key)}
-			<UiSwitch checked={modules[key]} label={meta.label} onChange={() => toggleModule(key)} />
-		{/each}
-
-		{#if modules.water}
-			<div class="water-opts">
-				<span class="muted">Дневная цель, стаканов</span>
-				<div class="goals">
-					{#each [6, 8, 10] as g (g)}
-						<button class:active={settings.waterGoal === g} onclick={() => setGoal(g)}>{g}</button>
-					{/each}
-				</div>
-				<UiSwitch
-					checked={settings.waterRemind}
-					label="Напоминать пить воду каждые 2 часа"
-					hint="Счётчик — на вкладке «Мама». Напоминание приходит системным уведомлением, пока приложение открыто."
-					onChange={() => trackerState.patchSettings({ waterRemind: !settings.waterRemind })}
-				/>
-			</div>
-		{/if}
-
-		<p class="hint">
-			Выключенные модули скрываются с вкладок «Ребёнок» и «Мама», из шапки и из ленты дневника.
-		</p>
-	</UiCard>
-
-	<UiCard title="Данные" icon="shield">
 		<UiButton variant="ghost" icon="download" block onclick={() => trackerState.exportBackup()}>
-			Скачать бэкап (.json)
+			Скачать бэкап
 		</UiButton>
-		<UiButton variant="ghost" icon="upload" block onclick={() => fileInput?.click()}>Загрузить бэкап (.json)</UiButton>
-		<input
-			bind:this={fileInput}
-			type="file"
-			accept="application/json,.json"
-			onchange={importFile}
-			hidden
-		/>
-		<UiButton variant="danger" icon="trash" block onclick={reset}>Сбросить все данные</UiButton>
-		<p class="hint">
-			Все записи хранятся только на этом устройстве (localStorage, ключ baby_tracker_db_v1). Делайте бэкап
-			перед сменой телефона — в будущем он пригодится и для облачной синхронизации.
-		</p>
+		<UiButton variant="ghost" icon="upload" block onclick={() => fileInput?.click()}>
+			Восстановить из файла
+		</UiButton>
+		<input bind:this={fileInput} type="file" accept="application/json" onchange={importFile} hidden />
+		<UiButton variant="danger" icon="trash" block onclick={reset}>Удалить все данные</UiButton>
 	</UiCard>
 </div>
 
 <style>
-	.water-opts {
+	.lead {
+		margin: calc(var(--sp-1) * -1) var(--sp-1) var(--sp-6);
+		line-height: 1.5;
+	}
+	.people {
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-4);
-		padding-top: var(--sp-5);
+		gap: var(--sp-3);
 	}
-	.goals {
+	.person {
 		display: flex;
+		align-items: center;
+		justify-content: space-between;
 		gap: var(--sp-4);
-	}
-	.goals button {
-		flex: 1;
-		min-height: var(--tap);
+		padding: var(--sp-5);
 		border-radius: var(--r-md);
 		background: var(--card2);
-		border: 1px solid var(--border);
-		color: var(--dim);
-		font-weight: 700;
-		font-size: var(--fs-base);
+		border: none;
+		color: var(--text);
+		text-align: left;
+		cursor: pointer;
 	}
-	.goals button.active {
-		background: var(--accent-soft);
-		border-color: var(--accent);
-		color: var(--accent);
+	.person strong {
+		display: block;
+		font-size: var(--fs-md);
+	}
+	.person .muted {
+		display: block;
+		margin-top: 2px;
+	}
+	.p-txt {
+		min-width: 0;
+	}
+	.auth-row {
+		display: flex;
+		align-items: center;
+		gap: var(--sp-5);
+		padding: var(--sp-5);
+		border-radius: var(--r-md);
+		background: var(--card2);
+		margin-bottom: var(--sp-5);
+	}
+	.dot {
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		background: var(--dim);
+		flex-shrink: 0;
+	}
+	.dot.on {
+		background: var(--mint);
+		box-shadow: 0 0 0 4px color-mix(in srgb, var(--mint) 20%, transparent);
 	}
 </style>

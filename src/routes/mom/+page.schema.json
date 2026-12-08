@@ -2,13 +2,21 @@
   "name": "+page (/mom/)",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Маршрут «/mom/». Только композиция: рендерит MomPage.",
+  "description": "Старый маршрут «/mom/». Оставлен ради закладок и ссылок из прошлых версий: на монтировании делает goto(\"/parent/\", {replaceState: true}) и дублирует это мета-редиректом в head — так переход срабатывает даже без гидрации.",
   "imports": [
     {
-      "name": "MomPage",
-      "from": "$lib/svelte/pages/index.js"
+      "name": "onMount",
+      "from": "svelte"
+    },
+    {
+      "name": "goto",
+      "from": "$app/navigation"
+    },
+    {
+      "name": "base",
+      "from": "$app/paths"
     }
   ],
   "props": [],
-  "rendered": "<MomPage />"
+  "rendered": "<p class=\"muted\">Переходим в раздел «Родители»…</p>"
 }

@@ -1,0 +1,47 @@
+{
+  "name": "GenericCard",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Универсальный модуль-конструктор. Один компонент рисует и «Таблетки ребёнка», и «Процедуры», и «Приём врача»: различие только в настройках. Режим list ведёт отметки, meds переиспользует аптечку, note — длинные записи.",
+  "imports": [
+    {
+      "name": "UiCard",
+      "from": "$lib/svelte/ui/UiCard/index.js"
+    },
+    {
+      "name": "UiButton",
+      "from": "$lib/svelte/ui/UiButton/index.js"
+    },
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/UiIcon/index.js"
+    },
+    {
+      "name": "MedsCard",
+      "from": "$lib/svelte/features/MedsCard/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "fmtT",
+      "from": "$lib/js/Date/index.js"
+    }
+  ],
+  "props": [
+    {
+      "name": "instance",
+      "type": "object",
+      "required": true,
+      "description": "Экземпляр универсального модуля: settings.title, settings.icon, settings.mode."
+    },
+    {
+      "name": "onSettings",
+      "type": "function|null",
+      "required": false,
+      "description": "Открыть настройки модуля — те же, что в аккордеоне.",
+      "isEvent": true
+    }
+  ]
+}

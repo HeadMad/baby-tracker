@@ -5,6 +5,8 @@
 	import { trackerState, toastState, clockState } from '$lib/svelte/state/index.js';
 	import { fmtT } from '$lib/js/Date/index.js';
 
+	let { title = 'Сон', onSettings = null } = $props();
+
 	const active = $derived(trackerState.activeSleep);
 
 	/** Последнее завершённое пробуждение — чтобы показать, сколько малыш уже бодрствует */
@@ -25,7 +27,7 @@
 	}
 </script>
 
-<UiCard title="Сон" icon="moon">
+<UiCard title={title} icon="moon" {onSettings}>
 	<div class="sleep-row">
 		<div class="sleep-state">
 			<span class="state-label" class:asleep={!!active}>

@@ -1,0 +1,49 @@
+{
+  "name": "ChildEditModal",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Модалка профиля ребёнка: одна форма на создание и редактирование. Имя, дата рождения (из неё считается возраст) и аватарка из набора эмодзи — она же заменяет иконку в шапке. Кого именно редактируем, берёт из uiState.editingId.",
+  "imports": [
+    {
+      "name": "UiModal",
+      "from": "$lib/svelte/ui/UiModal/index.js"
+    },
+    {
+      "name": "UiField",
+      "from": "$lib/svelte/ui/UiField/index.js"
+    },
+    {
+      "name": "UiButton",
+      "from": "$lib/svelte/ui/UiButton/index.js"
+    },
+    {
+      "name": "UiAvatar",
+      "from": "$lib/svelte/ui/UiAvatar/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "uiState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "toastState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "AVATARS",
+      "from": "$lib/js/Db/index.js"
+    }
+  ],
+  "props": [
+    {
+      "name": "onclose",
+      "type": "function|null",
+      "required": false,
+      "description": "Вызывается перед закрытием — родитель убирает модалку из разметки.",
+      "isEvent": true
+    }
+  ]
+}

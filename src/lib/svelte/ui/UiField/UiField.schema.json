@@ -1,0 +1,88 @@
+{
+  "name": "UiField",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Поле формы с подписью: имя ребёнка, дата рождения, почта, код из письма. Появился вместе с профилями — раньше разметка поля дублировалась в каждой форме.",
+  "imports": [],
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "description": "Подпись над полем.",
+      "defaultValue": "''"
+    },
+    {
+      "name": "type",
+      "type": "string",
+      "required": false,
+      "description": "Тип input: text, date, email, number, password.",
+      "defaultValue": "'text'"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "required": false,
+      "description": "Значение. $bindable.",
+      "defaultValue": "''",
+      "isBindable": true
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "required": false,
+      "description": "Подсказка внутри поля.",
+      "defaultValue": "''"
+    },
+    {
+      "name": "hint",
+      "type": "string",
+      "required": false,
+      "description": "Пояснение под полем.",
+      "defaultValue": "''"
+    },
+    {
+      "name": "maxlength",
+      "type": "number|undefined",
+      "required": false,
+      "description": "Ограничение длины ввода."
+    },
+    {
+      "name": "max",
+      "type": "string|number|undefined",
+      "required": false,
+      "description": "Верхняя граница (для дат — не позже сегодня)."
+    },
+    {
+      "name": "min",
+      "type": "string|number|undefined",
+      "required": false,
+      "description": "Нижняя граница (для чисел — цели по воде)."
+    },
+    {
+      "name": "inputmode",
+      "type": "string|undefined",
+      "required": false,
+      "description": "Мобильная клавиатура: numeric, email."
+    },
+    {
+      "name": "autocomplete",
+      "type": "string|undefined",
+      "required": false,
+      "description": "Подсказки браузера: email, one-time-code."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "description": "Блокирует ввод.",
+      "defaultValue": false
+    },
+    {
+      "name": "oninput",
+      "type": "function|null",
+      "required": false,
+      "description": "Хук на каждый ввод — нужен формам настроек, которые не держат локальный стейт."
+    }
+  ]
+}

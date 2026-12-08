@@ -2,7 +2,7 @@
   "name": "createTrackerState",
   "type": "state-utility",
   "svelteVersion": 5,
-  "description": "Единственный источник правды приложения. Владеет базой (localStorage, ключ baby_tracker_db_v1), мутациями событий и производными значениями. Каждая мутация заканчивается одним persist() — запись в localStorage ровно один раз, без вотчеров и скрытых сайд-эффектов. При старте база прогоняется через migrate, поэтому старая версия в хранилище не ломает приложение. Наружу отдаётся синглтон через index.js.",
+  "description": "Единственный источник правды приложения: владеет базой (localStorage, ключ baby_tracker_db_v1), мутациями событий и производными значениями. Каждая мутация заканчивается одним persist() — запись в localStorage ровно один раз, без вотчеров и скрытых сайд-эффектов. v2: несколько детей, список родителей вместо единственной «мамы», раскладка модулей с порядком и настройками, заготовка авторизации под Supabase. Старая база поднимается через migrate().",
   "imports": [
     {
       "name": "COLL",
@@ -51,196 +51,179 @@
     "properties": {
       "db": {
         "type": "object",
-        "description": "Вся база как реактивный объект: settings, water, sleep, feedings, diapers, meals, symptoms, medsChild, medsMom, medLogs, baths, notes, reminders."
+        "description": "Вся база как реактивный объект: children, parents, auth, layout, settings, water и коллекции событий."
       },
       "persist": {
         "type": "function",
-        "description": "Записать базу в localStorage. Вызывается в конце каждой мутации ровно один раз — скрытых сайд-эффектов нет."
+        "description": "Записать снимок базы в localStorage. Вызывается в конце каждой мутации."
       },
-      "settings": {
+      "children": {
+        "type": "object[]",
+        "description": "Все дети: {id, name, birthDate, avatar, updatedAt}."
+      },
+      "activeChild": {
+        "type": "object|null",
+        "description": "Ребёнок, чьи карточки и ленты показаны сейчас."
+      },
+      "addChild": {
+        "type": "function",
+        "description": "Добавить ребёнка: ({name, birthDate, avatar}) → id."
+      },
+      "updateChild": {
+        "type": "function",
+        "description": "Изменить имя, дату рождения или аватарку: (id, patch)."
+      },
+      "removeChild": {
+        "type": "function",
+        "description": "Удалить ребёнка вместе с его событиями. Последнего удалить нельзя: (id) → boolean."
+      },
+      "setActiveChild": {
+        "type": "function",
+        "description": "Переключить активного ребёнка: (id)."
+      },
+      "parents": {
+        "type": "object[]",
+        "description": "Все взрослые: {id, name, role, avatar, updatedAt}. Роль — мама, папа, бабушка, дедушка, няня, родственник."
+      },
+      "activeParent": {
+        "type": "object|null",
+        "description": "Взрослый, от чьего имени ведутся записи."
+      },
+      "addParent": {
+        "type": "function",
+        "description": "Добавить взрослого: ({name, role, avatar}) → id."
+      },
+      "updateParent": {
+        "type": "function",
+        "description": "Изменить имя, роль или аватарку: (id, patch)."
+      },
+      "removeParent": {
+        "type": "function",
+        "description": "Удалить профиль взрослого. Последнего удалить нельзя: (id) → boolean."
+      },
+      "setActiveParent": {
+        "type": "function",
+        "description": "Переключить активного взрослого: (id)."
+      },
+      "auth": {
         "type": "object",
-        "description": "Настройки: babyName, birthDate, theme, waterGoal, waterRemind, waterRemindAt, waterLastAt, modules. Реактивный геттер."
+        "description": "{status: \"guest\"|\"signed\", method: \"code\"|\"email\"|null, email, codeSentAt}."
+      },
+      "requestCode": {
+        "type": "function",
+        "description": "Запросить код на почту (локальная заглушка): (email) → {ok, error?}."
+      },
+      "signIn": {
+        "type": "function",
+        "description": "Вход по коду или почте: ({method, email, code}) → {ok, error?}. Проверка кода появится с сервером."
+      },
+      "signOut": {
+        "type": "function",
+        "description": "Выйти из аккаунта: сбрасывает status и method, почту оставляет."
+      },
+      "layout": {
+        "type": "object",
+        "description": "Раскладка модулей по блокам: {child: [], parent: [], stats: []}. Порядок массива — порядок карточек."
       },
       "modules": {
         "type": "object",
-        "description": "Флаги активных модулей: noise, bell, bath, medschild, medsmom, water, notes. Реактивный геттер."
+        "description": "Совместимость с v1: {noise, bell} — включены ли кнопки шапки."
       },
-      "patchSettings": {
+      "pageModules": {
         "type": "function",
-        "description": "Слить изменения в настройки и сохранить.",
-        "arguments": [
-          {
-            "name": "patch",
-            "type": "object",
-            "description": "Частичный объект настроек"
-          }
-        ]
+        "description": "Модули блока, которые рисуются карточками (включены, slot !== \"header\"): (block) → object[]."
+      },
+      "allModules": {
+        "type": "function",
+        "description": "Все модули блока, включая выключенные — для экрана настроек: (block) → object[]."
+      },
+      "findModule": {
+        "type": "function",
+        "description": "Найти модуль по id в любой раскладке: (id) → object|null."
       },
       "toggleModule": {
         "type": "function",
-        "description": "Переключить модуль по ключу и сохранить.",
-        "arguments": [
-          {
-            "name": "key",
-            "type": "string",
-            "description": "Ключ из MODULES"
-          }
-        ]
+        "description": "Включить/выключить модуль по id: (id)."
+      },
+      "setModuleSettings": {
+        "type": "function",
+        "description": "Слить патч в настройки модуля: (id, patch). Так работает и аккордеон, и модалка."
+      },
+      "addModule": {
+        "type": "function",
+        "description": "Добавить модуль в блок (по умолчанию универсальный reminder): (block, type?) → id."
+      },
+      "removeModule": {
+        "type": "function",
+        "description": "Удалить модуль из раскладки: (id) → boolean. События остаются в базе."
+      },
+      "reorderModules": {
+        "type": "function",
+        "description": "Переставить модули блока по списку id: (block, orderedIds). Меняет порядок карточек на странице."
+      },
+      "settings": {
+        "type": "object",
+        "description": "Настройки приложения: theme, waterGoal, waterRemind, waterRemindAt, waterLastAt."
+      },
+      "patchSettings": {
+        "type": "function",
+        "description": "Слить патч в настройки: (patch)."
       },
       "activeSleep": {
-        "type": "object",
-        "description": "Незакрытая запись сна или null. Реактивный геттер."
+        "type": "object|null",
+        "description": "Открытая запись сна активного ребёнка."
       },
       "sleepStart": {
         "type": "function",
-        "description": "Начать сон: создаёт запись с текущей меткой старта."
+        "description": "Начать сон. Если запись уже открыта — ничего не делает."
       },
       "sleepStop": {
         "type": "function",
-        "description": "Закрыть активный сон, проставив end и updatedAt."
+        "description": "Закрыть сон текущим временем."
       },
       "breastActive": {
         "type": "function",
-        "description": "Незакрытая запись кормления грудью по стороне или null.",
-        "arguments": [
-          {
-            "name": "side",
-            "type": "string",
-            "description": "left | right"
-          }
-        ]
+        "description": "Активное кормление грудью с этой стороны: (side) → object|null."
       },
       "breastToggle": {
         "type": "function",
-        "description": "Начать или закончить кормление указанной стороной.",
-        "arguments": [
-          {
-            "name": "side",
-            "type": "string",
-            "description": "left | right"
-          }
-        ]
+        "description": "Старт/стоп кормления грудью: (side)."
       },
       "addBottle": {
         "type": "function",
-        "description": "Записать кормление смесью.",
-        "arguments": [
-          {
-            "name": "volume",
-            "type": "number",
-            "description": "Объём, мл"
-          },
-          {
-            "name": "content",
-            "type": "string",
-            "optional": true,
-            "default": "milk",
-            "description": "milk | formula"
-          }
-        ]
+        "description": "Записать бутылочку: (volume, content)."
       },
       "addDiaper": {
         "type": "function",
-        "description": "Записать подгузник.",
-        "arguments": [
-          {
-            "name": "type",
-            "type": "string",
-            "description": "pee | poo | mixed"
-          },
-          {
-            "name": "consistency",
-            "type": "string",
-            "optional": true,
-            "default": null,
-            "description": "normal | green | liquid, только для грязного"
-          }
-        ]
+        "description": "Записать подгузник: (type, consistency)."
       },
       "addSymptom": {
         "type": "function",
-        "description": "Записать симптом.",
-        "arguments": [
-          {
-            "name": "type",
-            "type": "string",
-            "description": "Ключ из SYMPTOM"
-          }
-        ]
+        "description": "Записать симптом: (type)."
       },
       "meds": {
         "type": "function",
-        "description": "Список препаратов для роли.",
-        "arguments": [
-          {
-            "name": "owner",
-            "type": "string",
-            "description": "child | mom"
-          }
-        ]
+        "description": "Аптечка владельца: (owner) → object[]. owner: \"child\" или \"parent\"."
       },
       "addMed": {
         "type": "function",
-        "description": "Добавить препарат в аптечку.",
-        "arguments": [
-          {
-            "name": "owner",
-            "type": "string",
-            "description": "child | mom"
-          },
-          {
-            "name": "med",
-            "type": "object",
-            "description": "{ name, dose?, schedule? }"
-          }
-        ]
+        "description": "Добавить препарат: (owner, {name, dose, schedule})."
       },
       "removeMed": {
         "type": "function",
-        "description": "Удалить препарат.",
-        "arguments": [
-          {
-            "name": "owner",
-            "type": "string",
-            "description": "child | mom"
-          },
-          {
-            "name": "id",
-            "type": "string",
-            "description": "id препарата"
-          }
-        ]
+        "description": "Удалить препарат: (owner, id)."
       },
       "takeMed": {
         "type": "function",
-        "description": "Отметить приём с точным временем — создаёт запись в medLogs.",
-        "arguments": [
-          {
-            "name": "owner",
-            "type": "string",
-            "description": "child | mom"
-          },
-          {
-            "name": "medId",
-            "type": "string",
-            "description": "id препарата"
-          }
-        ]
+        "description": "Отметить приём с текущим временем: (owner, medId)."
       },
       "medLogsToday": {
         "type": "function",
-        "description": "Приёмы препаратов за сегодня для роли.",
-        "arguments": [
-          {
-            "name": "owner",
-            "type": "string",
-            "description": "child | mom"
-          }
-        ]
+        "description": "Приёмы владельца за сегодня: (owner) → object[]."
       },
       "activeBath": {
-        "type": "object",
-        "description": "Незакрытая запись купания или null. Реактивный геттер."
+        "type": "object|null",
+        "description": "Открытая запись купания."
       },
       "bathStart": {
         "type": "function",
@@ -248,154 +231,75 @@
       },
       "bathStop": {
         "type": "function",
-        "description": "Закончить активное купание."
+        "description": "Закончить купание."
       },
       "addMeal": {
         "type": "function",
-        "description": "Записать приём пищи мамы.",
-        "arguments": [
-          {
-            "name": "meal",
-            "type": "object",
-            "optional": true,
-            "description": "{ mealType?, products?, isNew? }"
-          }
-        ]
+        "description": "Записать приём пищи: ({mealType, products, isNew})."
       },
       "setMealReaction": {
         "type": "function",
-        "description": "Поставить реакцию на приём пищи.",
-        "arguments": [
-          {
-            "name": "id",
-            "type": "string",
-            "description": "id приёма"
-          },
-          {
-            "name": "reaction",
-            "type": "string",
-            "description": "Ключ из REACTION"
-          }
-        ]
+        "description": "Проставить реакцию на продукт: (id, reaction)."
       },
       "removeMeal": {
         "type": "function",
-        "description": "Удалить приём пищи.",
-        "arguments": [
-          {
-            "name": "id",
-            "type": "string",
-            "description": "id приёма"
-          }
-        ]
+        "description": "Удалить приём пищи: (id)."
       },
       "waterAdd": {
         "type": "function",
-        "description": "Добавить воду к сегодняшнему счётчику.",
-        "arguments": [
-          {
-            "name": "delta",
-            "type": "number",
-            "description": "Объём, мл; может быть отрицательным"
-          }
-        ]
+        "description": "Изменить счётчик воды за сегодня: (delta) → новое значение."
       },
       "waterToday": {
         "type": "number",
-        "description": "Выпито сегодня, мл. Реактивный геттер."
+        "description": "Сколько стаканов выпито сегодня."
       },
       "addNote": {
         "type": "function",
-        "description": "Добавить заметку.",
-        "arguments": [
-          {
-            "name": "text",
-            "type": "string",
-            "description": "Текст заметки"
-          }
-        ]
+        "description": "Добавить заметку: (text)."
       },
       "updateNote": {
         "type": "function",
-        "description": "Изменить заметку.",
-        "arguments": [
-          {
-            "name": "id",
-            "type": "string",
-            "description": "id заметки"
-          },
-          {
-            "name": "text",
-            "type": "string",
-            "description": "Новый текст"
-          }
-        ]
+        "description": "Изменить текст заметки: (id, text)."
       },
       "removeNote": {
         "type": "function",
-        "description": "Удалить заметку.",
-        "arguments": [
-          {
-            "name": "id",
-            "type": "string",
-            "description": "id заметки"
-          }
-        ]
+        "description": "Удалить заметку: (id)."
+      },
+      "genericItems": {
+        "type": "function",
+        "description": "Отметки универсального модуля, новые сверху: (moduleId) → object[]."
+      },
+      "addGeneric": {
+        "type": "function",
+        "description": "Добавить отметку в универсальный модуль: (moduleId, {title, time})."
+      },
+      "toggleGeneric": {
+        "type": "function",
+        "description": "Переключить «сделано»: (id)."
+      },
+      "removeGeneric": {
+        "type": "function",
+        "description": "Удалить отметку: (id)."
       },
       "addReminder": {
         "type": "function",
-        "description": "Добавить напоминание.",
-        "arguments": [
-          {
-            "name": "reminder",
-            "type": "object",
-            "description": "{ title, time, repeat? }"
-          }
-        ]
+        "description": "Создать напоминание: ({title, time, repeat})."
       },
       "setReminderDone": {
         "type": "function",
-        "description": "Отметить напоминание выполненным.",
-        "arguments": [
-          {
-            "name": "id",
-            "type": "string",
-            "description": "id напоминания"
-          },
-          {
-            "name": "done",
-            "type": "boolean",
-            "optional": true,
-            "default": true,
-            "description": "Состояние"
-          }
-        ]
+        "description": "Отметить напоминание выполненным: (id, done)."
       },
       "markReminderNotified": {
         "type": "function",
-        "description": "Отметить, что напоминание уже показано — снимает счётчик с колокольчика.",
-        "arguments": [
-          {
-            "name": "id",
-            "type": "string",
-            "description": "id напоминания"
-          }
-        ]
+        "description": "Запомнить, что уведомление показано: (id)."
       },
       "removeReminder": {
         "type": "function",
-        "description": "Удалить напоминание.",
-        "arguments": [
-          {
-            "name": "id",
-            "type": "string",
-            "description": "id напоминания"
-          }
-        ]
+        "description": "Удалить напоминание: (id)."
       },
       "pendingReminders": {
-        "type": "array",
-        "description": "Напоминания, срок которых наступил и которые ещё не выполнены и не показаны. Реактивный геттер."
+        "type": "object[]",
+        "description": "Сработавшие и невыполненные напоминания — для бейджа в шапке."
       },
       "exportBackup": {
         "type": "function",
@@ -403,22 +307,15 @@
       },
       "importBackup": {
         "type": "function",
-        "description": "Заменить базу из JSON-текста бэкапа. Вход проходит через migrate.",
-        "arguments": [
-          {
-            "name": "text",
-            "type": "string",
-            "description": "Содержимое файла бэкапа"
-          }
-        ]
+        "description": "Заменить базу из JSON с прогоном через migrate: (text) → {ok, error?}."
       },
       "resetAll": {
         "type": "function",
-        "description": "Полный сброс к defaultDb. Необратимо."
+        "description": "Сбросить всё: дефолтная база, ключ удалён, снимок записан."
       },
       "collections": {
         "type": "object",
-        "description": "Справочник COLL имён коллекций. Реактивный геттер."
+        "description": "Справочник COLL — имена коллекций событий."
       }
     }
   },

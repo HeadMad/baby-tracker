@@ -5,6 +5,8 @@
 	import { SYMPTOM } from '$lib/js/Db/index.js';
 	import { eventDay, todayStr } from '$lib/js/Date/index.js';
 
+	let { title = 'Симптомы', onSettings = null } = $props();
+
 	const today = $derived(trackerState.db.symptoms.filter((s) => eventDay(s.time) === todayStr()));
 	const shown = Object.entries(SYMPTOM);
 
@@ -14,7 +16,7 @@
 	}
 </script>
 
-<UiCard title="Беспокойство / Симптомы" icon="warn">
+<UiCard title={title} icon="warn" {onSettings}>
 	{#snippet aside()}
 		<span class="muted">Сегодня: {today.length}</span>
 	{/snippet}
@@ -25,7 +27,7 @@
 		{/each}
 	</div>
 	<p class="hint">
-		В дневнике к симптому автоматически подтягивается еда мамы и лекарства (мамы и ребёнка) за 2–12
+		В дневнике к симптому автоматически подтягивается еда родителя и лекарства (родителя и ребёнка) за 2–12
 		часов до него.
 	</p>
 </UiCard>

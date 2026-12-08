@@ -1,0 +1,141 @@
+{
+  "name": "ModulesModule",
+  "type": "utility",
+  "framework": "vanilla-js",
+  "description": "Реестр подключаемых модулей приложения. Модуль — единица сборки: строка в настройках со свитчером, порядком и настройками, и одна карточка на странице. Из этого реестра строятся списки блоков, порядок карточек, формы настроек (аккордеон и модалка) и таблица соответствия типов компонентам. Производные модули: тип reminder — универсальный конструктор, из которого настройками собираются таблетки ребёнка, таблетки родителя, процедуры и приём врача. Модуль не знает о Svelte.",
+  "constants": [
+    {
+      "name": "BLOCKS",
+      "type": "object",
+      "description": "Блоки экрана настроек: child, parent, stats — с label, icon и hint."
+    },
+    {
+      "name": "BLOCK_ORDER",
+      "type": "string[]",
+      "description": "Порядок блоков на экране настроек."
+    },
+    {
+      "name": "MODULE_TYPES",
+      "type": "object",
+      "description": "Типы модулей по id. Поля типа: id, block (\"child\" | \"parent\" | \"stats\" | \"*\" для производных), label, title, icon, description, slot (\"page\" — карточка, \"header\" — кнопка шапки), generic и settings — схема полей настроек."
+    }
+  ],
+  "functions": [
+    {
+      "name": "typeOf",
+      "description": "Тип модуля по id или null, если такого типа нет.",
+      "parameters": [
+        {
+          "name": "type",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "object|null",
+        "description": "Запись из MODULE_TYPES"
+      }
+    },
+    {
+      "name": "typesFor",
+      "description": "Все типы, доступные блоку, включая универсальный (block: \"*\").",
+      "parameters": [
+        {
+          "name": "block",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "object[]",
+        "description": "Типы модулей блока"
+      }
+    },
+    {
+      "name": "defaultSettings",
+      "description": "Значения настроек по умолчанию, собранные из схемы типа.",
+      "parameters": [
+        {
+          "name": "type",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "object",
+        "description": "Объект {ключ: default} по всем полям схемы"
+      }
+    },
+    {
+      "name": "labelOf",
+      "description": "Подпись модуля: settings.title перекрывает title типа, затем label. Так один тип reminder показывает разные названия.",
+      "parameters": [
+        {
+          "name": "instance",
+          "type": "object"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "description": "Человеческое название модуля"
+      }
+    },
+    {
+      "name": "iconOf",
+      "description": "Иконка модуля: settings.icon → instance.icon → иконка типа.",
+      "parameters": [
+        {
+          "name": "instance",
+          "type": "object"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "description": "Имя иконки из UiIcon"
+      }
+    },
+    {
+      "name": "hasSettings",
+      "description": "Есть ли у модуля что настраивать. От этого зависит наличие «трёх точек» на карточке и шестерёнки в строке.",
+      "parameters": [
+        {
+          "name": "instance",
+          "type": "object"
+        }
+      ],
+      "returns": {
+        "type": "boolean",
+        "description": "true, если в схеме типа есть поля"
+      }
+    },
+    {
+      "name": "isGeneric",
+      "description": "Универсальный ли модуль (тип с флагом generic).",
+      "parameters": [
+        {
+          "name": "instance",
+          "type": "object"
+        }
+      ],
+      "returns": {
+        "type": "boolean",
+        "description": "true для конструктора"
+      }
+    },
+    {
+      "name": "newModuleTitle",
+      "description": "Заголовок по умолчанию для нового модуля блока.",
+      "parameters": [
+        {
+          "name": "type",
+          "type": "string"
+        },
+        {
+          "name": "block",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "string",
+        "description": "Название без учёта пользовательских настроек"
+      }
+    }
+  ]
+}

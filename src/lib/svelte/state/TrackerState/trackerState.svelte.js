@@ -2,13 +2,23 @@
  * TrackerState — единственный источник правды приложения.
  *
  * Владеет базой (localStorage, ключ baby_tracker_db_v1), мутациями событий
- * и производными значениями. Каждая мутация завершается persist() — запись
- * в localStorage ровно один раз, без вотчеров и скрытых сайд-эффектов.
+ * и производными значениями. Каждая мутация заканчивается одним persist() —
+ * запись в localStorage ровно один раз, без вотчеров и скрытых сайд-эффектов.
  *
- * Наружу отдаётся синглтон через index.js.
+ * v2: несколько детей, список родителей вместо единственной «мамы»,
+ * раскладка модулей с порядком и настройками, заготовка авторизации.
+ * При старте база прогоняется через migrate, поэтому старая v1 не ломается.
  */
 
-import { COLL, DB_KEY, defaultDb, migrate } from '$lib/js/Db/index.js';
+import {
+	COLL,
+	DB_KEY,
+	AVATARS,
+	defaultDb,
+	defaultLayout,
+	migrate
+} from '$lib/js/Db/index.js';
+import { defaultSettings, MODULE_TYPES } from '$lib/js/Modules/index.js';
 import { readJson, removeKey, writeJson } from '$lib/js/Storage/index.js';
 import { uid } from '$lib/js/Id/index.js';
 import { dateToStr, todayStr } from '$lib/js/Date/index.js';
@@ -19,7 +29,6 @@ function bootstrap() {
 	const raw = readJson(DB_KEY);
 	if (!raw) return defaultDb();
 	const migrated = migrate(raw);
-	// на всякий случай сохраняем нормализованную версию
 	writeJson(DB_KEY, migrated);
 	return migrated;
 }
@@ -27,14 +36,15 @@ function bootstrap() {
 export default function createTrackerState() {
 	const db = $state(bootstrap());
 
-	/** Единая точка записи в localStorage */
+	/** Единственная точка записи в localStorage */
 	function persist() {
 		writeJson(DB_KEY, $state.snapshot(db));
 	}
 
-	/** Найти незакрытую запись коллекции */
+	/** Найти незакрытую запись коллекции активного ребёнка */
 	function open(collection, filter = () => true) {
-		return db[collection].find((e) => !e.end && filter(e)) || null;
+		const cid = db.activeChildId;
+		return db[collection].find((e) => !e.end && filter(e) && (e.childId === cid || !e.childId)) || null;
 	}
 
 	function touch(record) {
@@ -42,26 +52,259 @@ export default function createTrackerState() {
 		return record;
 	}
 
-	/* ------------------------------------------------------------
-	   Настройки
-	   ------------------------------------------------------------ */
+	/* ══════════════════════════════════════════════════════════
+	   Дети
+	   ══════════════════════════════════════════════════════════ */
+
+	const children = $derived(db.children);
+	const activeChild = $derived(db.children.find((c) => c.id === db.activeChildId) || db.children[0] || null);
+
+	function setActiveChild(id) {
+		if (!db.children.some((c) => c.id === id)) return;
+		db.activeChildId = id;
+		persist();
+	}
+
+	/** Добавить ребёнка. Возвращает id новой записи. */
+	function addChild({ name = 'Малыш', birthDate = null, avatar = AVATARS[0] } = {}) {
+		const id = uid();
+		db.children.push({
+			id,
+			name: String(name || 'Малыш').trim().slice(0, 40) || 'Малыш',
+			birthDate: birthDate || null,
+			avatar: String(avatar || AVATARS[0]).slice(0, 8),
+			updatedAt: nowIso()
+		});
+		persist();
+		return id;
+	}
+
+	function updateChild(id, patch = {}) {
+		const child = db.children.find((c) => c.id === id);
+		if (!child) return;
+		if (typeof patch.name === 'string') child.name = patch.name.trim().slice(0, 40) || child.name;
+		if ('birthDate' in patch) child.birthDate = patch.birthDate || null;
+		if (typeof patch.avatar === 'string' && patch.avatar) child.avatar = patch.avatar.slice(0, 8);
+		touch(child);
+		persist();
+	}
+
+	/** Удалить ребёнка вместе с его событиями. Последнего удалять нельзя. */
+	function removeChild(id) {
+		if (db.children.length <= 1) return false;
+		const idx = db.children.findIndex((c) => c.id === id);
+		if (idx === -1) return false;
+		db.children.splice(idx, 1);
+
+		// чистим события удалённого ребёнка — иначе они всплывут в чужих лентах
+		for (const kind of ['sleep', 'feedings', 'diapers', 'baths', 'symptoms', 'medsChild', 'medsParent']) {
+			db[kind] = db[kind].filter((e) => e.childId !== id);
+		}
+
+		if (db.activeChildId === id) db.activeChildId = db.children[0].id;
+		persist();
+		return true;
+	}
+
+	/* ══════════════════════════════════════════════════════════
+	   Родители (без «мамы по умолчанию»)
+	   ══════════════════════════════════════════════════════════ */
+
+	const parents = $derived(db.parents);
+	const activeParent = $derived(db.parents.find((p) => p.id === db.activeParentId) || db.parents[0] || null);
+
+	function setActiveParent(id) {
+		if (!db.parents.some((p) => p.id === id)) return;
+		db.activeParentId = id;
+		persist();
+	}
+
+	function addParent({ name = 'Родитель', role = 'other', avatar = '👩' } = {}) {
+		const id = uid();
+		db.parents.push({
+			id,
+			name: String(name || 'Родитель').trim().slice(0, 40) || 'Родитель',
+			role,
+			avatar: String(avatar || '👩').slice(0, 8),
+			updatedAt: nowIso()
+		});
+		persist();
+		return id;
+	}
+
+	function updateParent(id, patch = {}) {
+		const parent = db.parents.find((p) => p.id === id);
+		if (!parent) return;
+		if (typeof patch.name === 'string') parent.name = patch.name.trim().slice(0, 40) || parent.name;
+		if (typeof patch.role === 'string') parent.role = patch.role;
+		if (typeof patch.avatar === 'string' && patch.avatar) parent.avatar = patch.avatar.slice(0, 8);
+		touch(parent);
+		persist();
+	}
+
+	function removeParent(id) {
+		if (db.parents.length <= 1) return false;
+		const idx = db.parents.findIndex((p) => p.id === id);
+		if (idx === -1) return false;
+		db.parents.splice(idx, 1);
+		if (db.activeParentId === id) db.activeParentId = db.parents[0].id;
+		persist();
+		return true;
+	}
+
+	/* ══════════════════════════════════════════════════════════
+	   Авторизация (заготовка под синхронизацию)
+	   ══════════════════════════════════════════════════════════ */
+
+	const auth = $derived(db.auth);
+
+	/** Запросить код на почту. Пока локальная заглушка — сети нет. */
+	function requestCode(email) {
+		const clean = String(email || '').trim().slice(0, 120);
+		if (!clean.includes('@')) return { ok: false, error: 'Похоже, это не почта' };
+		db.auth.method = 'code';
+		db.auth.email = clean;
+		db.auth.codeSentAt = nowIso();
+		persist();
+		return { ok: true };
+	}
+
+	/** Вход. Принимает любой код из 4–6 цифр — проверка появится с Supabase. */
+	function signIn({ method = 'code', email = null, code = null } = {}) {
+		if (method === 'code') {
+			if (!/^\d{4,6}$/.test(String(code || ''))) return { ok: false, error: 'Код — 4–6 цифр' };
+			if (!db.auth.email) return { ok: false, error: 'Сначала запросите код на почту' };
+		} else {
+			const clean = String(email || '').trim();
+			if (!clean.includes('@')) return { ok: false, error: 'Похоже, это не почта' };
+			db.auth.email = clean.slice(0, 120);
+		}
+		db.auth.status = 'signed';
+		db.auth.method = method;
+		persist();
+		return { ok: true };
+	}
+
+	function signOut() {
+		db.auth.status = 'guest';
+		db.auth.method = null;
+		persist();
+	}
+
+	/* ══════════════════════════════════════════════════════════
+	   Раскладка модулей
+	   ══════════════════════════════════════════════════════════ */
+
+	const layout = $derived(db.layout);
+
+	/** Совместимость с v1: флаги кнопок шапки */
+	const modules = $derived({
+		noise: db.layout.child.some((m) => m.type === 'noise' && m.enabled),
+		bell: db.layout.child.some((m) => m.type === 'bell' && m.enabled)
+	});
+
+	/** Модули блока, которые рендерятся как карточки */
+	function pageModules(block) {
+		return (db.layout[block] || []).filter((m) => m.slot !== 'header' && m.enabled);
+	}
+
+	/** Все модули блока, включая выключенные — для экрана настроек */
+	function allModules(block) {
+		return db.layout[block] || [];
+	}
+
+	function findModule(id) {
+		for (const block of Object.keys(db.layout)) {
+			const m = db.layout[block].find((x) => x.id === id);
+			if (m) return m;
+		}
+		return null;
+	}
+
+	function toggleModule(id) {
+		const m = findModule(id);
+		if (!m) return;
+		m.enabled = !m.enabled;
+		persist();
+	}
+
+	function setModuleSettings(id, patch) {
+		const m = findModule(id);
+		if (!m) return;
+		m.settings = { ...m.settings, ...patch };
+		persist();
+	}
+
+	/** Добавить универсальный модуль в блок. Возвращает id. */
+	function addModule(block, type = 'reminder') {
+		if (!MODULE_TYPES[type]) return null;
+		const list = db.layout[block];
+		if (!list) return null;
+
+		const sameType = list.filter((m) => m.type === type).length;
+		const settings = defaultSettings(type);
+		if (type === 'reminder') {
+			settings.title = sameType ? `Модуль ${sameType + 1}` : 'Напоминание';
+		}
+
+		const meta = MODULE_TYPES[type];
+		const id = uid();
+		list.push({
+			id,
+			type,
+			block,
+			enabled: true,
+			slot: meta.slot || 'page',
+			settings
+		});
+
+		// событий старого модуля нет — менялась только раскладка
+		persist();
+		return id;
+	}
+
+	function removeModule(id) {
+		for (const block of Object.keys(db.layout)) {
+			const before = db.layout[block].length;
+			db.layout[block] = db.layout[block].filter((m) => m.id !== id);
+			if (db.layout[block].length !== before) {
+				persist();
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Переставить модуль внутри блока по списку id */
+	function reorderModules(block, orderedIds) {
+		const list = db.layout[block];
+		if (!list) return;
+		const byId = new Map(list.map((m) => [m.id, m]));
+		const next = orderedIds.map((id) => byId.get(id)).filter(Boolean);
+		for (const m of list) if (!next.includes(m)) next.push(m);
+		db.layout[block] = next;
+		persist();
+	}
+
+	/* ══════════════════════════════════════════════════════════
+	   Настройки приложения
+	   ══════════════════════════════════════════════════════════ */
+
+	const settings = $derived(db.settings);
+
 	function patchSettings(patch) {
 		Object.assign(db.settings, patch);
 		persist();
 	}
 
-	function toggleModule(key) {
-		db.settings.modules[key] = !db.settings.modules[key];
-		persist();
-	}
-
-	/* ------------------------------------------------------------
+	/* ══════════════════════════════════════════════════════════
 	   Сон
-	   ------------------------------------------------------------ */
+	   ══════════════════════════════════════════════════════════ */
+
 	function sleepStart() {
 		if (open('sleep')) return;
 		const iso = nowIso();
-		db.sleep.push(touch({ id: uid(), start: iso, end: null, updatedAt: iso }));
+		db.sleep.push(touch({ id: uid(), childId: db.activeChildId, start: iso, end: null, updatedAt: iso }));
 		persist();
 	}
 
@@ -73,9 +316,10 @@ export default function createTrackerState() {
 		persist();
 	}
 
-	/* ------------------------------------------------------------
+	/* ══════════════════════════════════════════════════════════
 	   Кормление
-	   ------------------------------------------------------------ */
+	   ══════════════════════════════════════════════════════════ */
+
 	function breastToggle(side) {
 		const cur = open('feedings', (f) => f.mode === 'breast' && f.side === side);
 		if (cur) {
@@ -84,7 +328,17 @@ export default function createTrackerState() {
 		} else {
 			const iso = nowIso();
 			db.feedings.push(
-				touch({ id: uid(), mode: 'breast', side, start: iso, end: null, volume: null, content: 'milk', updatedAt: iso })
+				touch({
+					id: uid(),
+					childId: db.activeChildId,
+					mode: 'breast',
+					side,
+					start: iso,
+					end: null,
+					volume: null,
+					content: 'milk',
+					updatedAt: iso
+				})
 			);
 		}
 		persist();
@@ -95,6 +349,7 @@ export default function createTrackerState() {
 		db.feedings.push(
 			touch({
 				id: uid(),
+				childId: db.activeChildId,
 				mode: 'bottle',
 				side: null,
 				start: iso,
@@ -107,29 +362,33 @@ export default function createTrackerState() {
 		persist();
 	}
 
-	/* ------------------------------------------------------------
+	/* ══════════════════════════════════════════════════════════
 	   Подгузник и симптомы
-	   ------------------------------------------------------------ */
+	   ══════════════════════════════════════════════════════════ */
+
 	function addDiaper(type, consistency = null) {
 		const iso = nowIso();
-		db.diapers.push(touch({ id: uid(), type, consistency, time: iso, updatedAt: iso }));
+		db.diapers.push(touch({ id: uid(), childId: db.activeChildId, type, consistency, time: iso, updatedAt: iso }));
 		persist();
 	}
 
 	function addSymptom(type) {
 		const iso = nowIso();
-		db.symptoms.push(touch({ id: uid(), type, time: iso, updatedAt: iso }));
+		db.symptoms.push(touch({ id: uid(), childId: db.activeChildId, type, time: iso, updatedAt: iso }));
 		persist();
 	}
 
-	/* ------------------------------------------------------------
-	   Лекарства (ребёнок и мама)
-	   ------------------------------------------------------------ */
-	const medCollection = (owner) => (owner === 'mom' ? 'medsMom' : 'medsChild');
+	/* ══════════════════════════════════════════════════════════
+	   Лекарства (ребёнок и родитель равноправны)
+	   ══════════════════════════════════════════════════════════ */
+
+	const medCollection = (owner) => (owner === 'parent' || owner === 'mom' ? 'medsParent' : 'medsChild');
 
 	function addMed(owner, { name, dose = '', schedule = '' }) {
 		const iso = nowIso();
-		db[medCollection(owner)].push(touch({ id: uid(), name, dose, schedule, reminderId: null, updatedAt: iso }));
+		db[medCollection(owner)].push(
+			touch({ id: uid(), childId: db.activeChildId, name, dose, schedule, reminderId: null, updatedAt: iso })
+		);
 		persist();
 	}
 
@@ -142,22 +401,36 @@ export default function createTrackerState() {
 	/** Фиксирует факт приёма с точным временем */
 	function takeMed(owner, medId) {
 		const iso = nowIso();
-		db.medLogs.push(touch({ id: uid(), medId, owner, time: iso, updatedAt: iso }));
+		db.medLogs.push(
+			touch({
+				id: uid(),
+				medId,
+				owner: owner === 'parent' || owner === 'mom' ? 'parent' : 'child',
+				time: iso,
+				updatedAt: iso
+			})
+		);
 		persist();
+	}
+
+	function meds(owner) {
+		return db[medCollection(owner)];
 	}
 
 	function medLogsToday(owner) {
 		const day = todayStr();
-		return db.medLogs.filter((l) => l.owner === owner && dateToStr(new Date(l.time)) === day);
+		const norm = owner === 'parent' || owner === 'mom' ? 'parent' : 'child';
+		return db.medLogs.filter((l) => l.owner === norm && dateToStr(new Date(l.time)) === day);
 	}
 
-	/* ------------------------------------------------------------
+	/* ══════════════════════════════════════════════════════════
 	   Купание
-	   ------------------------------------------------------------ */
+	   ══════════════════════════════════════════════════════════ */
+
 	function bathStart() {
 		if (open('baths')) return;
 		const iso = nowIso();
-		db.baths.push(touch({ id: uid(), start: iso, end: null, updatedAt: iso }));
+		db.baths.push(touch({ id: uid(), childId: db.activeChildId, start: iso, end: null, updatedAt: iso }));
 		persist();
 	}
 
@@ -169,12 +442,24 @@ export default function createTrackerState() {
 		persist();
 	}
 
-	/* ------------------------------------------------------------
-	   Питание мамы, вода, заметки
-	   ------------------------------------------------------------ */
+	/* ══════════════════════════════════════════════════════════
+	   Питание родителя, вода, заметки
+	   ══════════════════════════════════════════════════════════ */
+
 	function addMeal({ mealType = 'snack', products = '', isNew = false } = {}) {
 		const iso = nowIso();
-		db.meals.push(touch({ id: uid(), mealType, products, isNew, reaction: null, time: iso, updatedAt: iso }));
+		db.meals.push(
+			touch({
+				id: uid(),
+				childId: db.activeChildId,
+				mealType,
+				products,
+				isNew,
+				reaction: null,
+				time: iso,
+				updatedAt: iso
+			})
+		);
 		persist();
 	}
 
@@ -203,11 +488,13 @@ export default function createTrackerState() {
 		return next;
 	}
 
+	const waterToday = $derived(db.water[todayStr()] || 0);
+
 	function addNote(text) {
 		const clean = String(text || '').trim().slice(0, 2000);
 		if (!clean) return;
 		const iso = nowIso();
-		db.notes.push(touch({ id: uid(), text: clean, time: iso, updatedAt: iso }));
+		db.notes.push(touch({ id: uid(), childId: db.activeChildId, text: clean, time: iso, updatedAt: iso }));
 		persist();
 	}
 
@@ -224,9 +511,41 @@ export default function createTrackerState() {
 		persist();
 	}
 
-	/* ------------------------------------------------------------
+	/* ══════════════════════════════════════════════════════════
+	   Универсальный модуль: произвольные отметки
+	   ══════════════════════════════════════════════════════════ */
+
+	function genericItems(moduleId) {
+		return db.generic
+			.filter((g) => g.moduleId === moduleId)
+			.sort((a, b) => new Date(b.time) - new Date(a.time));
+	}
+
+	function addGeneric(moduleId, { title = '', time = null } = {}) {
+		const clean = String(title || '').trim().slice(0, 120);
+		if (!clean) return;
+		db.generic.push(touch({ id: uid(), moduleId, title: clean, time: time || nowIso(), done: false, updatedAt: nowIso() }));
+		persist();
+	}
+
+	function toggleGeneric(id) {
+		const item = db.generic.find((g) => g.id === id);
+		if (!item) return;
+		item.done = !item.done;
+		item.doneAt = item.done ? nowIso() : null;
+		touch(item);
+		persist();
+	}
+
+	function removeGeneric(id) {
+		db.generic = db.generic.filter((g) => g.id !== id);
+		persist();
+	}
+
+	/* ══════════════════════════════════════════════════════════
 	   Напоминания
-	   ------------------------------------------------------------ */
+	   ══════════════════════════════════════════════════════════ */
+
 	function addReminder({ title, time, repeat = 'once' }) {
 		const iso = nowIso();
 		db.reminders.push(
@@ -266,109 +585,167 @@ export default function createTrackerState() {
 		persist();
 	}
 
-	/* ------------------------------------------------------------
+	const pendingReminders = $derived.by(() => {
+		const t = Date.now();
+		return db.reminders.filter((r) => !r.done && new Date(r.time).getTime() <= t);
+	});
+
+	/* ══════════════════════════════════════════════════════════
 	   Бэкап
-	   ------------------------------------------------------------ */
+	   ══════════════════════════════════════════════════════════ */
+
 	function exportBackup() {
 		const data = JSON.stringify($state.snapshot(db), null, 2);
 		const blob = new Blob([data], { type: 'application/json' });
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement('a');
-		const day = dateToStr(new Date());
 		a.href = url;
-		a.download = `baby-tracker-backup-${day}.json`;
-		document.body.appendChild(a);
+		a.download = `baby-tracker-${todayStr()}.json`;
 		a.click();
-		a.remove();
-		setTimeout(() => URL.revokeObjectURL(url), 1000);
+		URL.revokeObjectURL(url);
 	}
 
-	/** @returns {{ok: boolean, error?: string}} */
 	function importBackup(text) {
 		try {
-			const parsed = JSON.parse(String(text));
+			const parsed = JSON.parse(text);
+			if (!parsed || typeof parsed !== 'object') return { ok: false, error: 'ожидался объект' };
 			const next = migrate(parsed);
 			Object.assign(db, next);
 			persist();
 			return { ok: true };
-		} catch (err) {
-			return { ok: false, error: err instanceof Error ? err.message : 'неизвестная ошибка' };
+		} catch (e) {
+			return { ok: false, error: e.message };
 		}
 	}
 
 	function resetAll() {
-		removeKey(DB_KEY);
 		const fresh = defaultDb();
 		Object.assign(db, fresh);
+		removeKey(DB_KEY);
 		persist();
 	}
 
-	/* ------------------------------------------------------------
-	   Производные значения (геттеры читают реактивные данные —
-	   компонент перерисуется сам)
-	   ------------------------------------------------------------ */
 	return {
 		db,
 		persist,
-		// настройки
-		get settings() {
-			return db.settings;
+
+		/* дети */
+		get children() {
+			return children;
+		},
+		get activeChild() {
+			return activeChild;
+		},
+		addChild,
+		updateChild,
+		removeChild,
+		setActiveChild,
+
+		/* родители */
+		get parents() {
+			return parents;
+		},
+		get activeParent() {
+			return activeParent;
+		},
+		addParent,
+		updateParent,
+		removeParent,
+		setActiveParent,
+
+		/* авторизация */
+		get auth() {
+			return auth;
+		},
+		requestCode,
+		signIn,
+		signOut,
+
+		/* раскладка */
+		get layout() {
+			return layout;
 		},
 		get modules() {
-			return db.settings.modules;
+			return modules;
+		},
+		pageModules,
+		allModules,
+		findModule,
+		toggleModule,
+		setModuleSettings,
+		addModule,
+		removeModule,
+		reorderModules,
+
+		/* настройки */
+		get settings() {
+			return settings;
 		},
 		patchSettings,
-		toggleModule,
-		// сон
+
+		/* сон */
 		get activeSleep() {
 			return open('sleep');
 		},
 		sleepStart,
 		sleepStop,
-		// кормление
+
+		/* кормление */
 		breastActive: (side) => open('feedings', (f) => f.mode === 'breast' && f.side === side),
 		breastToggle,
 		addBottle,
-		// подгузник / симптомы
+
+		/* подгузник / симптомы */
 		addDiaper,
 		addSymptom,
-		// лекарства
-		meds: (owner) => db[medCollection(owner)],
+
+		/* лекарства */
+		meds,
 		addMed,
 		removeMed,
 		takeMed,
 		medLogsToday,
-		// купание
+
+		/* купание */
 		get activeBath() {
 			return open('baths');
 		},
 		bathStart,
 		bathStop,
-		// мама
+
+		/* родитель */
 		addMeal,
 		setMealReaction,
 		removeMeal,
 		waterAdd,
 		get waterToday() {
-			return db.water[todayStr()] || 0;
+			return waterToday;
 		},
 		addNote,
 		updateNote,
 		removeNote,
-		// напоминания
+
+		/* универсальные модули */
+		genericItems,
+		addGeneric,
+		toggleGeneric,
+		removeGeneric,
+
+		/* напоминания */
 		addReminder,
 		setReminderDone,
 		markReminderNotified,
 		removeReminder,
 		get pendingReminders() {
-			const t = Date.now();
-			return db.reminders.filter((r) => !r.done && new Date(r.time).getTime() <= t);
+			return pendingReminders;
 		},
-		// бэкап
+
+		/* бэкап */
 		exportBackup,
 		importBackup,
 		resetAll,
-		// утилиты
+
+		/* утилиты */
 		get collections() {
 			return COLL;
 		}

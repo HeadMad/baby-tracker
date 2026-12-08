@@ -1,0 +1,52 @@
+{
+  "name": "UiState",
+  "type": "state-utility",
+  "svelteVersion": 5,
+  "description": "Транзиентное состояние интерфейса: что открыто поверх страницы. Отдельно от trackerState, потому что это не данные пользователя — закрыли вкладку, модалки не нужны; в localStorage ничего не пишется. Одна точка правды для всех оверлеев: профиль ребёнка, профиль родителя, вход и настройки модуля. Благодаря этому карточка на странице и строка в настройках открывают одну и ту же форму.",
+  "imports": [],
+  "parameters": [],
+  "returns": {
+    "type": "object",
+    "properties": {
+      "moduleSettingsId": {
+        "type": "string|null",
+        "description": "id модуля, чьи настройки открыты в модалке; null — закрыто"
+      },
+      "openModuleSettings": {
+        "type": "function",
+        "description": "Открыть модалку настроек модуля по id"
+      },
+      "closeModuleSettings": {
+        "type": "function",
+        "description": "Закрыть модалку настроек модуля"
+      },
+      "modal": {
+        "type": "'child'|'parent'|'auth'|null",
+        "description": "Какая модалка смонтирована в layout"
+      },
+      "editingId": {
+        "type": "string|null",
+        "description": "Кого редактируем; null — создание нового профиля"
+      },
+      "openChild": {
+        "type": "function",
+        "description": "Открыть профиль ребёнка: openChild(id) или openChild(null) для нового"
+      },
+      "openParent": {
+        "type": "function",
+        "description": "Открыть профиль родителя: openParent(id) или openParent(null) для нового"
+      },
+      "openAuth": {
+        "type": "function",
+        "description": "Открыть форму входа"
+      },
+      "close": {
+        "type": "function",
+        "description": "Закрыть любую модалку и сбросить editingId"
+      }
+    }
+  },
+  "storage": "none",
+  "sideEffects": "Нет. Только реактивные поля.",
+  "singleton": true
+}

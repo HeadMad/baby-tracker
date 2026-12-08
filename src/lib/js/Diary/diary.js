@@ -11,6 +11,19 @@ import { DIAPER, CONSISTENCY, MEAL, REACTION, SYMPTOM } from '../Db/index.js';
 const LINK_FROM_MS = 2 * 3600 * 1000;
 const LINK_TO_MS = 12 * 3600 * 1000;
 
+/* Коллекции, привязанные к ребёнку: в ленте показываем только его записи */
+const SCOPED = ['sleep', 'feedings', 'diapers', 'baths', 'symptoms', 'medsChild', 'medsParent', 'meals', 'notes', 'generic'];
+
+/** Сузить базу до записей одного ребёнка. Записи без childId считаем общими. */
+function scoped(db, childId) {
+	if (!childId) return db;
+	const out = { ...db };
+	for (const k of SCOPED) {
+		if (Array.isArray(db[k])) out[k] = db[k].filter((e) => !e.childId || e.childId === childId);
+	}
+	return out;
+}
+
 const inDay = (iso, from, to) => {
 	const t = new Date(iso).getTime();
 	return t >= from.getTime() && t <= to.getTime();
@@ -21,7 +34,8 @@ const inDay = (iso, from, to) => {
  * @param {string} day 'YYYY-MM-DD'
  * @returns {Array<{id:string,time:string,sort:number,icon:string,title:string,detail:string,tone:string,links?:string[]}>}
  */
-export function collectDayEvents(db, day) {
+export function collectDayEvents(db, day, childId = db.activeChildId) {
+	db = scoped(db, childId);
 	const d0 = parseDate(day);
 	const d1 = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate(), 23, 59, 59, 999);
 	const out = [];
@@ -162,7 +176,8 @@ export function collectDayEvents(db, day) {
 }
 
 /** Сводка за день — для блока статистики */
-export function daySummary(db, day) {
+export function daySummary(db, day, childId = db.activeChildId) {
+	db = scoped(db, childId);
 	const events = collectDayEvents(db, day);
 	const sum = (pred) =>
 		events.filter(pred).length;

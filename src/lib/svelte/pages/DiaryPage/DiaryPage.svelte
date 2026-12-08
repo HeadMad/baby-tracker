@@ -21,6 +21,11 @@
 		return daySummary(trackerState.db, day);
 	});
 
+	const child = $derived(trackerState.activeChild);
+	const statModules = $derived(trackerState.pageModules('stats'));
+	const showSummary = $derived(statModules.some((m) => m.type === 'summary'));
+	const showTimeline = $derived(statModules.some((m) => m.type === 'timeline'));
+
 	const stats = $derived([
 		{ label: 'Сон', value: fmtDur(summary.sleepMs), icon: 'moon', tone: 'lav' },
 		{ label: 'Кормлений', value: String(summary.feeds), icon: 'breast', tone: 'accent' },
@@ -41,6 +46,7 @@
 
 <div class="page-enter">
 	<h2 class="page-title">Дневник</h2>
+	<p class="lead muted" style="margin: -6px 4px 14px;">{child?.name || 'Малыш'}</p>
 
 	<div class="days" role="tablist" aria-label="Выбор дня">
 		{#each days as d (d)}
@@ -56,6 +62,7 @@
 		{/each}
 	</div>
 
+	{#if showSummary}
 	<div class="stats">
 		{#each stats as s (s.label)}
 			<div class="stat">
@@ -65,7 +72,9 @@
 			</div>
 		{/each}
 	</div>
+	{/if}
 
+	{#if showTimeline}
 	<UiCard title={day === todayStr() ? 'Сегодня' : fmtDateHuman(day)} icon="book">
 		{#snippet aside()}
 			<span class="muted">{events.length} событий</span>
@@ -90,11 +99,12 @@
 			<p class="hint">За этот день записей нет.</p>
 		{/if}
 	</UiCard>
+	{/if}
 
 	<UiCard title="Отчёт для педиатра" icon="chart">
 		<p class="hint top">
 			Собирает данные за последние 3 дня: сон, кормления, подгузники, стул, симптомы, лекарства и реакции
-			на новые продукты мамы. Отчёт копируется в буфер обмена — вставьте его в заметки или сообщение врачу.
+			на новые продукты родителя. Отчёт копируется в буфер обмена — вставьте его в заметки или сообщение врачу.
 		</p>
 		<UiButton variant="mint" icon="copy" block onclick={copyReport}>Скопировать отчёт для педиатра</UiButton>
 	</UiCard>

@@ -1,0 +1,48 @@
+{
+  "name": "UiAvatar",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Круглая аватарка ребёнка или родителя. Принимает эмодзи (хранится строкой в базе), ссылку на картинку или пустое значение — тогда рисует иконку по умолчанию. Заменяет статичную иконку в шапках и списках выбора.",
+  "imports": [
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/UiIcon/index.js"
+    }
+  ],
+  "props": [
+    {
+      "name": "avatar",
+      "type": "string",
+      "required": false,
+      "description": "Эмодзи или URL картинки. Пустая строка — показывается UiIcon.",
+      "defaultValue": "''"
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "required": false,
+      "description": "Диаметр в пикселях; от него же считается кегль эмодзи.",
+      "defaultValue": 44
+    },
+    {
+      "name": "icon",
+      "type": "string",
+      "required": false,
+      "description": "Запасная иконка, когда аватарки нет.",
+      "defaultValue": "'baby'"
+    },
+    {
+      "name": "tone",
+      "type": "'accent'|'mint'|'lav'|'neutral'",
+      "required": false,
+      "description": "Палитра подложки: у ребёнка accent, у родителя mint.",
+      "defaultValue": "'accent'"
+    },
+    {
+      "name": "onclick",
+      "type": "function|null",
+      "required": false,
+      "description": "Если передан — рендерится кнопкой. Нужно для кликабельных профилей."
+    }
+  ]
+}

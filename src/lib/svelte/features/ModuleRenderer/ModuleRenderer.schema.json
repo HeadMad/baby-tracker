@@ -1,0 +1,64 @@
+{
+  "name": "ModuleRenderer",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Таблица «тип модуля → компонент карточки» и единственное место, где она живёт. Страницы не знают про конкретные карточки: идут по раскладке и просят отрисовать модуль. Модули без своего компонента (конструктор) попадают в GenericCard.",
+  "imports": [
+    {
+      "name": "SleepCard",
+      "from": "$lib/svelte/features/SleepCard/index.js"
+    },
+    {
+      "name": "FeedCard",
+      "from": "$lib/svelte/features/FeedCard/index.js"
+    },
+    {
+      "name": "DiaperCard",
+      "from": "$lib/svelte/features/DiaperCard/index.js"
+    },
+    {
+      "name": "BathCard",
+      "from": "$lib/svelte/features/BathCard/index.js"
+    },
+    {
+      "name": "MedsCard",
+      "from": "$lib/svelte/features/MedsCard/index.js"
+    },
+    {
+      "name": "SymptomsCard",
+      "from": "$lib/svelte/features/SymptomsCard/index.js"
+    },
+    {
+      "name": "MealsCard",
+      "from": "$lib/svelte/features/MealsCard/index.js"
+    },
+    {
+      "name": "WaterCard",
+      "from": "$lib/svelte/features/WaterCard/index.js"
+    },
+    {
+      "name": "NotesCard",
+      "from": "$lib/svelte/features/NotesCard/index.js"
+    },
+    {
+      "name": "GenericCard",
+      "from": "$lib/svelte/features/GenericCard/index.js"
+    },
+    {
+      "name": "hasSettings",
+      "from": "$lib/js/Modules/index.js"
+    },
+    {
+      "name": "uiState",
+      "from": "$lib/svelte/state/index.js"
+    }
+  ],
+  "props": [
+    {
+      "name": "instance",
+      "type": "object",
+      "required": true,
+      "description": "Экземпляр модуля: type выбирает карточку, settings — заголовок, чья аптечка, иконка."
+    }
+  ]
+}

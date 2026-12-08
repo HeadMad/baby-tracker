@@ -1,15 +1,22 @@
 /**
- * DbModule — контракт хранилища: справочники, дефолтная база, санитайзер записей,
- * валидатор/мигратор и чистые селекторы поверх базы.
+ * DbModule — контракт хранилища v2.
  *
- * Каждая запись имеет id и updatedAt (ISO) — задел под будущую синхронизацию.
+ * Что изменилось относительно v1:
+ *   • несколько детей (children[]) вместо одного babyName;
+ *   • родители как список (parents[]) вместо единственной «мамы»: папа, бабушка,
+ *     дедушка — равноправные роли;
+ *   • раскладка модулей (layout) с порядком, свитчерами и настройками;
+ *   • авторизация (auth) как заготовка под синхронизацию.
+ *
+ * Ключ в localStorage не менялся — старая база поднимается через migrate().
  */
 
 import { uid } from '../Id/id.js';
 import { addDays, dateToStr, validDate } from '../Date/date.js';
+import { MODULE_TYPES, defaultSettings } from '../Modules/modules.js';
 
 export const DB_KEY = 'baby_tracker_db_v1';
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 
 /** Коллекции событий базы */
 export const COLL = {
@@ -19,14 +26,15 @@ export const COLL = {
 	meal: 'meals',
 	symptom: 'symptoms',
 	medChild: 'medsChild',
-	medMom: 'medsMom',
+	medParent: 'medsParent',
 	medLog: 'medLogs',
 	bath: 'baths',
 	note: 'notes',
-	reminder: 'reminders'
+	reminder: 'reminders',
+	generic: 'generic'
 };
 
-/** Справочники (ключ → подпись, цвет, иконка) */
+/** Справочники */
 export const DIAPER = {
 	pee: { label: 'Мокрый', color: 'info' },
 	poo: { label: 'Грязный', color: 'lav' },
@@ -67,30 +75,103 @@ export const NOISE_KINDS = {
 	brown: { label: 'Коричневый шум (глубокий гул)' }
 };
 
-export const MODULES = {
-	noise: { label: 'Белый шум (в шапке)', group: 'child' },
-	bell: { label: 'Напоминания (колокольчик)', group: 'child' },
-	bath: { label: 'Купание ребенка', group: 'child' },
-	medschild: { label: 'Лекарства ребенка', group: 'child' },
-	medsmom: { label: 'Лекарства мамы', group: 'mom' },
-	water: { label: 'Трекер воды для мамы', group: 'mom' },
-	notes: { label: 'Заметки мамы', group: 'mom' }
+/** Роли взрослого. Никакой «мамы по умолчанию» — роль выбирается явно. */
+export const ROLES = {
+	mom: { label: 'Мама' },
+	dad: { label: 'Папа' },
+	grandma: { label: 'Бабушка' },
+	grandpa: { label: 'Дедушка' },
+	nanny: { label: 'Няня' },
+	other: { label: 'Родственник' }
 };
 
-/** Пустая база со значениями по умолчанию */
+/** Аватары: эмодзи вместо иконки по умолчанию */
+export const AVATARS = [
+	'👶', '🧸', '🐣', '🐤', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁',
+	'🐮', '🐷', '🐸', '🐵', '🦄', '🐧', '🌱', '⭐️', '☀️', '🌙',
+	'🌸', '🍀', '🧡', '💙', '💚', '💜', '🩷', '👩', '👨', '👵'
+];
+
+/* ─────────────────────── Раскладка по умолчанию ─────────────────────── */
+
+function instance(type, block, settings = {}) {
+	const meta = MODULE_TYPES[type] || {};
+	return {
+		id: uid(),
+		type,
+		block,
+		enabled: true,
+		slot: meta.slot || 'page',
+		settings: { ...defaultSettings(type), ...settings }
+	};
+}
+
+/** Начальная раскладка: то, что раньше было захардкожено по страницам */
+export function defaultLayout() {
+	return {
+		child: [
+			instance('noise', 'child'),
+			instance('bell', 'child'),
+			instance('sleep', 'child'),
+			instance('feed', 'child'),
+			instance('diaper', 'child'),
+			instance('bath', 'child'),
+			instance('meds', 'child', { owner: 'child', title: 'Лекарства' }),
+			instance('symptoms', 'child')
+		],
+		parent: [
+			instance('meals', 'parent'),
+			instance('water', 'parent'),
+			instance('meds', 'parent', { owner: 'parent', title: 'Лекарства' }),
+			instance('notes', 'parent')
+		],
+		stats: [instance('summary', 'stats'), instance('timeline', 'stats')]
+	};
+}
+
+/* ─────────────────────── Дети и родители ─────────────────────── */
+
+/** Ребёнок по умолчанию: тот же «Малыш», что был в v1 */
+export function defaultChild() {
+	return {
+		id: uid(),
+		name: 'Малыш',
+		birthDate: dateToStr(addDays(new Date(), -14)),
+		avatar: '👶',
+		updatedAt: new Date().toISOString()
+	};
+}
+
+/** Родитель по умолчанию: роль не навязываем, но поле есть */
+export function defaultParent() {
+	return {
+		id: uid(),
+		name: 'Родитель',
+		role: 'other',
+		avatar: '👩',
+		updatedAt: new Date().toISOString()
+	};
+}
+
+/** Пустая база */
 export function defaultDb() {
+	const child = defaultChild();
+	const parent = defaultParent();
 	return {
 		version: DB_VERSION,
+		children: [child],
+		activeChildId: child.id,
+		parents: [parent],
+		activeParentId: parent.id,
+		auth: { status: 'guest', method: null, email: null, codeSentAt: null },
 		settings: {
-			babyName: 'Малыш',
-			birthDate: dateToStr(addDays(new Date(), -14)),
 			theme: 'dark',
 			waterGoal: 8,
 			waterRemind: false,
 			waterRemindAt: null,
-			waterLastAt: null,
-			modules: { noise: true, water: true, bell: true, bath: true, medschild: true, medsmom: true, notes: true }
+			waterLastAt: null
 		},
+		layout: defaultLayout(),
 		water: {},
 		sleep: [],
 		feedings: [],
@@ -98,13 +179,16 @@ export function defaultDb() {
 		meals: [],
 		symptoms: [],
 		medsChild: [],
-		medsMom: [],
+		medsParent: [],
 		medLogs: [],
 		baths: [],
 		notes: [],
-		reminders: []
+		reminders: [],
+		generic: []
 	};
 }
+
+/* ─────────────────────── Санитайзер записи ─────────────────────── */
 
 /** Санитайзер одной записи. Возвращает null, если запись невалидна. */
 export function cleanEvent(x, kind, now = new Date().toISOString()) {
@@ -114,13 +198,20 @@ export function cleanEvent(x, kind, now = new Date().toISOString()) {
 		updatedAt: validDate(x.updatedAt) ? new Date(x.updatedAt).toISOString() : now
 	};
 
+	// событие ребёнка помнит, к кому относится
+	const childId = typeof x.childId === 'string' && x.childId ? x.childId : null;
+	const withChild = (obj) => {
+		obj.childId = childId;
+		return obj;
+	};
+
 	switch (kind) {
 		case 'sleep':
 		case 'baths': {
 			if (!validDate(x.start)) return null;
 			e.start = new Date(x.start).toISOString();
 			e.end = validDate(x.end) ? new Date(x.end).toISOString() : null;
-			return e;
+			return withChild(e);
 		}
 		case 'feedings': {
 			if (!validDate(x.start)) return null;
@@ -131,14 +222,14 @@ export function cleanEvent(x, kind, now = new Date().toISOString()) {
 			const v = Number(x.volume);
 			e.volume = e.mode === 'bottle' && Number.isFinite(v) && v > 0 ? Math.min(Math.round(v), 2000) : null;
 			e.content = x.content === 'formula' ? 'formula' : 'milk';
-			return e;
+			return withChild(e);
 		}
 		case 'diapers': {
 			if (!validDate(x.time)) return null;
 			e.type = DIAPER[x.type] ? x.type : 'pee';
 			e.consistency = CONSISTENCY[x.consistency] ? x.consistency : null;
 			e.time = new Date(x.time).toISOString();
-			return e;
+			return withChild(e);
 		}
 		case 'meals': {
 			if (!validDate(x.time)) return null;
@@ -153,22 +244,22 @@ export function cleanEvent(x, kind, now = new Date().toISOString()) {
 			if (!validDate(x.time)) return null;
 			e.type = SYMPTOM[x.type] ? x.type : 'colic';
 			e.time = new Date(x.time).toISOString();
-			return e;
+			return withChild(e);
 		}
 		case 'medsChild':
-		case 'medsMom': {
+		case 'medsParent': {
 			e.name = typeof x.name === 'string' && x.name.trim() ? x.name.trim().slice(0, 80) : '';
 			if (!e.name) return null;
 			e.dose = typeof x.dose === 'string' ? x.dose.trim().slice(0, 80) : '';
 			e.schedule = typeof x.schedule === 'string' ? x.schedule.trim().slice(0, 80) : '';
 			e.reminderId = typeof x.reminderId === 'string' && x.reminderId ? x.reminderId : null;
-			return e;
+			return withChild(e);
 		}
 		case 'medLogs': {
 			if (!validDate(x.time)) return null;
 			if (typeof x.medId !== 'string' || !x.medId) return null;
 			e.medId = x.medId;
-			e.owner = x.owner === 'mom' ? 'mom' : 'child';
+			e.owner = x.owner === 'parent' || x.owner === 'mom' ? 'parent' : 'child';
 			e.time = new Date(x.time).toISOString();
 			return e;
 		}
@@ -190,9 +281,63 @@ export function cleanEvent(x, kind, now = new Date().toISOString()) {
 			e.time = new Date(x.time).toISOString();
 			return e;
 		}
+		case 'generic': {
+			if (typeof x.moduleId !== 'string' || !x.moduleId) return null;
+			e.moduleId = x.moduleId;
+			e.title = typeof x.title === 'string' && x.title.trim() ? x.title.trim().slice(0, 120) : 'Запись';
+			e.time = validDate(x.time) ? new Date(x.time).toISOString() : now;
+			e.done = !!x.done;
+			e.doneAt = validDate(x.doneAt) ? new Date(x.doneAt).toISOString() : null;
+			return e;
+		}
 		default:
 			return null;
 	}
+}
+
+/* ─────────────────────── Миграция ─────────────────────── */
+
+const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+
+function cleanChild(x, fallbackId) {
+	if (!x || typeof x !== 'object') return null;
+	const name = str(x.name, 40);
+	if (!name) return null;
+	return {
+		id: typeof x.id === 'string' && x.id ? x.id : fallbackId,
+		name,
+		birthDate: validDate(x.birthDate) ? dateToStr(new Date(x.birthDate)) : null,
+		avatar: typeof x.avatar === 'string' && x.avatar ? x.avatar.slice(0, 8) : '👶',
+		updatedAt: validDate(x.updatedAt) ? new Date(x.updatedAt).toISOString() : new Date().toISOString()
+	};
+}
+
+function cleanParent(x, fallbackId) {
+	if (!x || typeof x !== 'object') return null;
+	const name = str(x.name, 40);
+	if (!name) return null;
+	return {
+		id: typeof x.id === 'string' && x.id ? x.id : fallbackId,
+		name,
+		role: ROLES[x.role] ? x.role : 'other',
+		avatar: typeof x.avatar === 'string' && x.avatar ? x.avatar.slice(0, 8) : '👩',
+		updatedAt: validDate(x.updatedAt) ? new Date(x.updatedAt).toISOString() : new Date().toISOString()
+	};
+}
+
+function cleanInstance(x, block) {
+	if (!x || typeof x !== 'object') return null;
+	const meta = MODULE_TYPES[x.type];
+	if (!meta) return null;
+	const slot = meta.slot || 'page';
+	return {
+		id: typeof x.id === 'string' && x.id ? x.id : uid(),
+		type: x.type,
+		block,
+		enabled: x.enabled !== false,
+		slot,
+		settings: { ...defaultSettings(x.type), ...(x.settings && typeof x.settings === 'object' ? x.settings : {}) }
+	};
 }
 
 /** Приводит любую входную структуру (localStorage/бэкап) к валидной базе */
@@ -200,31 +345,114 @@ export function migrate(raw) {
 	const src = raw && typeof raw === 'object' ? raw : {};
 	const db = defaultDb();
 	const now = new Date().toISOString();
-
 	const s = src.settings && typeof src.settings === 'object' ? src.settings : {};
-	const d = defaultDb().settings;
 
-	db.settings.babyName =
-		typeof s.babyName === 'string' && s.babyName.trim() ? s.babyName.trim().slice(0, 40) : d.babyName;
-	db.settings.birthDate = validDate(s.birthDate) ? dateToStr(new Date(s.birthDate)) : d.birthDate;
+	/* --- дети: из v1 приходил один ребёнок в settings --- */
+	const rawChildren = Array.isArray(src.children) ? src.children : [];
+	const children = rawChildren.map((c) => cleanChild(c)).filter(Boolean);
+
+	if (!children.length) {
+		// v1: babyName + birthDate
+		const legacy = cleanChild(
+			{ name: str(s.babyName, 40) || 'Малыш', birthDate: s.birthDate, avatar: '👶' },
+			db.children[0].id
+		);
+		children.push(legacy || db.children[0]);
+	}
+	db.children = children;
+	db.activeChildId =
+		typeof src.activeChildId === 'string' && children.some((c) => c.id === src.activeChildId)
+			? src.activeChildId
+			: children[0].id;
+
+	/* --- родители --- */
+	const rawParents = Array.isArray(src.parents) ? src.parents : [];
+	const parents = rawParents.map((p) => cleanParent(p)).filter(Boolean);
+	if (!parents.length) parents.push(db.parents[0]);
+	db.parents = parents;
+	db.activeParentId =
+		typeof src.activeParentId === 'string' && parents.some((p) => p.id === src.activeParentId)
+			? src.activeParentId
+			: parents[0].id;
+
+	/* --- авторизация --- */
+	const a = src.auth && typeof src.auth === 'object' ? src.auth : {};
+	db.auth = {
+		status: a.status === 'signed' ? 'signed' : 'guest',
+		method: a.method === 'code' || a.method === 'email' ? a.method : null,
+		email: str(a.email, 120) || null,
+		codeSentAt: validDate(a.codeSentAt) ? new Date(a.codeSentAt).toISOString() : null
+	};
+
+	/* --- настройки --- */
 	db.settings.theme = s.theme === 'light' ? 'light' : 'dark';
-	db.settings.waterGoal = [6, 8, 10].includes(Number(s.waterGoal)) ? Number(s.waterGoal) : d.waterGoal;
+	const goal = Number(s.waterGoal);
+	db.settings.waterGoal = Number.isFinite(goal) && goal >= 1 && goal <= 40 ? Math.round(goal) : 8;
 	db.settings.waterRemind = !!s.waterRemind;
-	db.settings.waterRemindAt = validDate(s.waterRemindAt) ? new Date(s.waterRemindAt).toISOString() : null;
-	db.settings.waterLastAt = validDate(s.waterLastAt) ? new Date(s.waterLastAt).toISOString() : null;
-	db.settings.modules = { ...d.modules, ...(s.modules && typeof s.modules === 'object' ? s.modules : {}) };
+	db.settings.waterRemindAt = validDate(s.waterRemindAt) ? s.waterRemindAt : null;
+	db.settings.waterLastAt = validDate(s.waterLastAt) ? s.waterLastAt : null;
 
+	/* --- раскладка: из v2 как есть, из v1 — дефолт с учётом старых флагов --- */
+	const def = defaultLayout();
+	const srcLayout = src.layout && typeof src.layout === 'object' ? src.layout : null;
+	if (srcLayout) {
+		for (const block of ['child', 'parent', 'stats']) {
+			const list = Array.isArray(srcLayout[block]) ? srcLayout[block] : [];
+			const cleaned = list.map((x) => cleanInstance(x, block)).filter(Boolean);
+			db.layout[block] = cleaned.length ? cleaned : def[block];
+			// включённость шапки пе��еносится как есть
+		}
+	} else {
+		// v1: settings.modules { noise, bell, bath, medschild, medsmom, water, notes }
+		const legacy = s.modules && typeof s.modules === 'object' ? s.modules : null;
+		if (legacy) {
+			const map = {
+				noise: 'noise',
+				bell: 'bell',
+				bath: 'bath',
+				medschild: 'meds',
+				water: 'water',
+				notes: 'notes'
+			};
+			for (const inst of db.layout.child) {
+				if (instance_in(legacy, inst, map)) inst.enabled = !!legacy[map[inst.type]];
+			}
+			for (const inst of db.layout.parent) {
+				if (instance_in(legacy, inst, map)) inst.enabled = !!legacy[map[inst.type]];
+			}
+		}
+	}
+
+	/* --- вода --- */
 	if (src.water && typeof src.water === 'object') {
-		for (const [day, val] of Object.entries(src.water)) {
-			const n = Number(val);
+		for (const [day, n] of Object.entries(src.water)) {
 			if (/^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(n) && n >= 0) db.water[day] = Math.min(Math.round(n), 40);
 		}
 	}
 
+	/* --- коллекции событий --- */
+	// в v1 аптечка родителя называлась medsMom
+	const srcFor = (kind) => {
+		if (Array.isArray(src[kind])) return src[kind];
+		if (kind === 'medsParent' && Array.isArray(src.medsMom)) return src.medsMom;
+		return [];
+	};
+
 	for (const kind of Object.values(COLL)) {
-		const list = Array.isArray(src[kind]) ? src[kind] : [];
-		db[kind] = list.map((x) => cleanEvent(x, kind, now)).filter(Boolean);
+		db[kind] = srcFor(kind)
+			.map((x) => cleanEvent(x, kind, now))
+			.filter(Boolean);
+	}
+
+	// старые записи без childId привязываем к активному ребёнку — иначе выпадут из лент
+	for (const kind of ['sleep', 'feedings', 'diapers', 'baths', 'symptoms', 'medsChild', 'medsParent']) {
+		for (const e of db[kind]) if (!e.childId) e.childId = db.activeChildId;
 	}
 
 	return db;
+}
+
+/** Вспомогательное: есть ли тип модуля в легаси-флагах */
+function instance_in(legacy, inst, map) {
+	return map[inst.type] !== undefined && legacy[map[inst.type]] !== undefined;
 }

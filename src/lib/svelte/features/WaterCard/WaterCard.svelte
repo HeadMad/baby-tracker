@@ -2,6 +2,8 @@
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import { trackerState, toastState, clockState } from '$lib/svelte/state/index.js';
 
+	let { title = 'Вода', onSettings = null } = $props();
+
 	const goal = $derived(trackerState.settings.waterGoal);
 	const count = $derived(trackerState.waterToday);
 	const pct = $derived(Math.min(100, Math.round((count / goal) * 100)));
@@ -19,7 +21,7 @@
 	}
 </script>
 
-<UiCard title="Вода для мамы" icon="water">
+<UiCard title={title} icon="water" {onSettings}>
 	<div class="water-top">
 		<span class="water-count mono">{count}<em>/{goal}</em></span>
 		<span class="muted">стаканов</span>

@@ -6,13 +6,13 @@
 	let { badges = {} } = $props();
 
 	const tabs = [
-		{ href: `${base}/`, value: 'child', label: 'Ребёнок', icon: 'baby' },
-		{ href: `${base}/mom/`, value: 'mom', label: 'Мама', icon: 'mom' },
+		{ href: `${base}/`, value: 'child', label: 'Дети', icon: 'baby' },
+		{ href: `${base}/parent/`, value: 'parent', label: 'Родители', icon: 'mom' },
 		{ href: `${base}/diary/`, value: 'diary', label: 'Дневник', icon: 'book' },
 		{ href: `${base}/settings/`, value: 'settings', label: 'Настройки', icon: 'settings' }
 	];
 
-	/** Активный раздел определяем по пути: '/', '/mom/', '/diary/', '/settings/' */
+	/** Активный раздел определяем по пути: '/', '/parent/', '/diary/', '/settings/' */
 	function isActive(href) {
 		const path = page.url.pathname.replace(/\/+$/, '') || '/';
 		const target = href.replace(/\/+$/, '') || '/';

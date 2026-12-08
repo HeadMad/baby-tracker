@@ -8,6 +8,8 @@
 	import { MEAL, REACTION } from '$lib/js/Db/index.js';
 	import { eventDay, fmtT, todayStr } from '$lib/js/Date/index.js';
 
+	let { title = 'Питание', onSettings = null } = $props();
+
 	let sheetOpen = $state(false);
 	let mealType = $state('breakfast');
 	let products = $state('');
@@ -33,7 +35,7 @@
 	}
 </script>
 
-<UiCard title="Питание мамы" icon="food">
+<UiCard title={title} icon="food" {onSettings}>
 	<UiButton variant="ghost" icon="plus" block small onclick={() => (sheetOpen = true)}>
 		Добавить прием пищи
 	</UiButton>

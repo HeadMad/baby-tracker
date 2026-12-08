@@ -1,0 +1,36 @@
+{
+  "name": "ModuleList",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Блок модулей одного раздела на экране настроек: заголовок, строки модулей и кнопка «Добавить модуль». Порядок строк — это порядок карточек на странице, поэтому перетаскивание здесь меняет и страницу.",
+  "imports": [
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/UiIcon/index.js"
+    },
+    {
+      "name": "ModuleRow",
+      "from": "$lib/svelte/features/ModuleRow/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "uiState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "BLOCKS",
+      "from": "$lib/js/Modules/index.js"
+    }
+  ],
+  "props": [
+    {
+      "name": "block",
+      "type": "'child'|'parent'|'stats'",
+      "required": true,
+      "description": "Какой раздел собираем. Определяет набор модулей и подписи блока."
+    }
+  ]
+}

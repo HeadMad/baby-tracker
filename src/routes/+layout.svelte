@@ -2,17 +2,15 @@
 	import { onMount } from 'svelte';
 	import { base } from '$app/paths';
 	import '$lib/css/index.css';
-	import { trackerState, clockState, noiseState } from '$lib/svelte/state/index.js';
-	import { BabyHeader, AppTabBar } from '$lib/svelte/features/index.js';
-	import { NoiseSheet, ToastHost, RemindersSheet } from '$lib/svelte/widgets/index.js';
+	import { trackerState, clockState, uiState } from '$lib/svelte/state/index.js';
+	import { AppTabBar } from '$lib/svelte/features/index.js';
+	import ChildEditModal from '$lib/svelte/features/ChildEditModal/index.js';
+	import ParentEditModal from '$lib/svelte/features/ParentEditModal/index.js';
+	import AuthModal from '$lib/svelte/features/AuthModal/index.js';
+	import ModuleSettingsHost from '$lib/svelte/features/ModuleSettingsHost/index.js';
+	import ToastHost from '$lib/svelte/widgets/ToastHost/index.js';
 
 	let { children } = $props();
-
-	let noiseOpen = $state(false);
-	let bellOpen = $state(false);
-
-	const settings = $derived(trackerState.settings);
-	const pending = $derived(trackerState.pendingReminders.length);
 
 	onMount(() => {
 		// единый тик времени для всех таймеров
@@ -30,24 +28,7 @@
 
 		return () => clockState.stop();
 	});
-
-	function toggleNoise() {
-		// первый клик в шапке и открывает панель, и запускает звук выбранного типа
-		noiseOpen = true;
-		if (!noiseState.playing) noiseState.play();
-	}
 </script>
-
-<BabyHeader
-	name={settings.babyName}
-	birthDate={settings.birthDate}
-	noiseOn={noiseState.playing}
-	showNoise={trackerState.modules.noise}
-	showBell={trackerState.modules.bell}
-	bellCount={pending}
-	onNoise={toggleNoise}
-	onBell={() => (bellOpen = true)}
-/>
 
 <main class="app-main">
 	{@render children()}
@@ -55,5 +36,14 @@
 
 <AppTabBar />
 <ToastHost />
-<NoiseSheet bind:open={noiseOpen} />
-<RemindersSheet bind:open={bellOpen} />
+
+<!-- Оверлеи: одна точка правды в uiState, поэтому любые карточки и шапки
+     открывают одни и те же формы -->
+<ModuleSettingsHost />
+{#if uiState.modal === 'child'}
+	<ChildEditModal onclose={uiState.close} />
+{:else if uiState.modal === 'parent'}
+	<ParentEditModal onclose={uiState.close} />
+{:else if uiState.modal === 'auth'}
+	<AuthModal onclose={uiState.close} />
+{/if}

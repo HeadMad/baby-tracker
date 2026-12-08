@@ -1,0 +1,43 @@
+{
+  "name": "UiMenu",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Поповер-меню под триггером. Триггер приходит сниппетом и остаётся на месте, меню выпадает под ним. На этом построены оба профиля: имя ребёнка и имя родителя в шапках.",
+  "imports": [
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/UiIcon/index.js"
+    }
+  ],
+  "props": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "description": "Состояние поповера. $bindable: атрибут aria-expanded у триггера читает его же.",
+      "defaultValue": false,
+      "isBindable": true
+    },
+    {
+      "name": "items",
+      "type": "Array<{label,icon?,meta?,onclick?,danger?,disabled?,separator?}>",
+      "required": true,
+      "description": "Пункты меню по порядку. Объект с separator:true рисует разделитель.",
+      "defaultValue": "[]"
+    },
+    {
+      "name": "align",
+      "type": "'start'|'end'",
+      "required": false,
+      "description": "К какому краю триггера прижать меню. У правых кнопок — end.",
+      "defaultValue": "'start'"
+    },
+    {
+      "name": "trigger",
+      "type": "snippet",
+      "required": true,
+      "description": "Содержимое триггера. Получает { toggle, open }.",
+      "isSnippet": true
+    }
+  ]
+}

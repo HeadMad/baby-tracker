@@ -2,7 +2,34 @@
   "name": "DbModule",
   "type": "utility",
   "framework": "vanilla-js",
-  "description": "Контракт хранилища: справочники, дефолтная база, санитайзер записей, валидатор-мигратор и чистые селекторы поверх базы. Каждая запись имеет id и updatedAt (ISO) — задел под будущую синхронизацию. Модуль не знает о Svelte: это чистые данные и функции.",
+  "description": "Контракт хранилища v2: справочники, дефолтная база, санитайзер записей, валидатор-мигратор и раскладка модулей. Что изменилось относительно v1: несколько детей (children[]) вместо одного babyName; родители как список (parents[]) вместо единственной «мамы» — папа, бабушка, дедушка равноправны; раскладка модулей (layout) с порядком, свитчерами и настройками; заготовка авторизации (auth) под синхронизацию. Ключ в localStorage не менялся, поэтому старая база поднимается через migrate(). Каждая запись имеет id и updatedAt (ISO) — задел под будущую синхронизацию: по этим полям будет разрешаться конфликт версий. Модуль не знает о Svelte.",
+  "constants": [
+    {
+      "name": "DB_KEY",
+      "type": "string",
+      "description": "Ключ localStorage; тот же, что в v1, чтобы не терять данные."
+    },
+    {
+      "name": "DB_VERSION",
+      "type": "number",
+      "description": "Версия структуры базы. Сейчас 2."
+    },
+    {
+      "name": "COLL",
+      "type": "object",
+      "description": "Имена коллекций событий: sleep, feeding, diaper, meal, symptom, medChild, medParent, medLog, bath, note, reminder, generic."
+    },
+    {
+      "name": "ROLES",
+      "type": "object",
+      "description": "Роли взрослого: mom, dad, grandma, grandpa, nanny, other — с подписями. Роль не даёт прав, только подпись."
+    },
+    {
+      "name": "AVATARS",
+      "type": "string[]",
+      "description": "Набор эмодзи для аватарок детей и родителей."
+    }
+  ],
   "imports": [
     {
       "name": "uid",
@@ -19,12 +46,47 @@
     {
       "name": "validDate",
       "from": "../Date/date.js"
+    },
+    {
+      "name": "MODULE_TYPES",
+      "from": "../Modules/modules.js"
+    },
+    {
+      "name": "defaultSettings",
+      "from": "../Modules/modules.js"
     }
   ],
   "functions": [
     {
+      "name": "defaultLayout",
+      "description": "Начальная раскладка модулей: то, что раньше было захардкожено по страницам. Кнопки шапки (noise, bell) получают slot: \"header\".",
+      "parameters": [],
+      "returns": {
+        "type": "object",
+        "description": "{child: [], parent: [], stats: []} с экземплярами модулей"
+      }
+    },
+    {
+      "name": "defaultChild",
+      "description": "Ребёнок по умолчанию: тот же «Малыш», что был в v1, с эмодзи вместо иконки.",
+      "parameters": [],
+      "returns": {
+        "type": "object",
+        "description": "{id, name, birthDate, avatar, updatedAt}"
+      }
+    },
+    {
+      "name": "defaultParent",
+      "description": "Взрослый по умолчанию. Роль намеренно не навязана — other, потому что приложением пользуется не только мама.",
+      "parameters": [],
+      "returns": {
+        "type": "object",
+        "description": "{id, name, role, avatar, updatedAt}"
+      }
+    },
+    {
       "name": "defaultDb",
-      "description": "Пустая база со значениями по умолчанию: settings, пустой объект water и по массиву на каждую коллекцию.",
+      "description": "Пустая база v2: один ребёнок, один родитель, гостевая авторизация, пустые коллекции и раскладка по умолчанию.",
       "parameters": [],
       "returns": {
         "type": "object",
@@ -33,155 +95,39 @@
     },
     {
       "name": "cleanEvent",
-      "description": "Санитайзер одной записи: проставляет id и updatedAt, приводит поля к ожидаемым типам по виду события. Возвращает null, если запись невалидна — так migrate отбрасывает мусор.",
+      "description": "Санитайзер одной записи по имени коллекции: обрезает строки, проверяет даты, чинит перечисления. Записи ребёнка получают childId — без него запись не попадёт в ленту.",
       "parameters": [
         {
           "name": "x",
-          "type": "object",
-          "description": "Проверяемая запись"
+          "type": "object"
         },
         {
           "name": "kind",
-          "type": "string",
-          "description": "Вид события: sleep, feedings, diapers, …"
+          "type": "string"
         },
         {
           "name": "now",
-          "type": "string",
-          "description": "ISO-метка для updatedAt",
-          "optional": true,
-          "default": "new Date().toISOString()"
+          "type": "string"
         }
       ],
       "returns": {
         "type": "object|null",
-        "description": "Очищенная запись либо null"
+        "description": "Очищенная запись или null, если она невалидна"
       }
     },
     {
       "name": "migrate",
-      "description": "Приводит любую входную структуру (localStorage или бэкап) к валидной базе: чистит коллекции, досоздаёт отсутствующие, мигрирует версию. Вызывается при каждом старте, поэтому старая база не ломает приложение.",
+      "description": "Приводит любую входную структуру (localStorage, бэкап, файл от родственника) к валидной базе v2. Поднимает v1: babyName и birthDate превращаются в первого ребёнка, medsMom — в medsParent, старые флаги модулей — в раскладку. Записи без childId привязываются к активному ребёнку, чтобы не выпасть из лент.",
       "parameters": [
         {
           "name": "raw",
-          "type": "any",
-          "description": "Сырые данные из хранилища или бэкапа"
+          "type": "object"
         }
       ],
       "returns": {
         "type": "object",
-        "description": "Валидная база"
+        "description": "Валидная база v2"
       }
-    }
-  ],
-  "constants": [
-    {
-      "name": "DB_KEY",
-      "type": "string",
-      "value": "baby_tracker_db_v1",
-      "description": "Ключ базы в localStorage. Менять только вместе с миграцией."
-    },
-    {
-      "name": "DB_VERSION",
-      "type": "number",
-      "value": 1,
-      "description": "Текущая версия схемы данных. Увеличивается при несовместимом изменении структуры."
-    },
-    {
-      "name": "COLL",
-      "type": "object",
-      "keys": [
-        "sleep",
-        "feeding",
-        "diaper",
-        "meal",
-        "symptom",
-        "medChild",
-        "medMom",
-        "medLog",
-        "bath",
-        "note",
-        "reminder"
-      ],
-      "description": "Ключ вида события → имя коллекции в базе. sleep→sleep, feeding→feedings, diaper→diapers, meal→meals, symptom→symptoms, medChild→medsChild, medMom→medsMom, medLog→medLogs, bath→baths, note→notes, reminder→reminders."
-    },
-    {
-      "name": "DIAPER",
-      "type": "object",
-      "keys": [
-        "pee",
-        "poo",
-        "mixed"
-      ],
-      "description": "Типы подгузника: pee «Мокрый» (info), poo «Грязный» (lav), mixed «Смешанный» (mint)."
-    },
-    {
-      "name": "CONSISTENCY",
-      "type": "object",
-      "keys": [
-        "normal",
-        "green",
-        "liquid"
-      ],
-      "description": "Консистенция: normal «Норма» (mint), green «Зелёный» (accent), liquid «Жидкий» (info)."
-    },
-    {
-      "name": "MEAL",
-      "type": "object",
-      "keys": [
-        "breakfast",
-        "lunch",
-        "dinner",
-        "snack"
-      ],
-      "description": "Приёмы пищи мамы: Завтрак, Обед, Ужин, Перекус."
-    },
-    {
-      "name": "REACTION",
-      "type": "object",
-      "keys": [
-        "none",
-        "rash",
-        "colic",
-        "stool",
-        "calm"
-      ],
-      "description": "Реакция ребёнка на продукт: без реакции, сыпь (danger), колики (info), изменился стул (lav), спокойно (accent)."
-    },
-    {
-      "name": "SYMPTOM",
-      "type": "object",
-      "keys": [
-        "colic",
-        "cry",
-        "rash",
-        "spit"
-      ],
-      "description": "Симптомы: колики/газы (info), плач/капризы (lav), сыпь/кожа (danger), срыгивание (mint)."
-    },
-    {
-      "name": "NOISE_KINDS",
-      "type": "object",
-      "keys": [
-        "white",
-        "pink",
-        "brown"
-      ],
-      "description": "Виды шума: белый, розовый (дождь), коричневый (глубокий гул)."
-    },
-    {
-      "name": "MODULES",
-      "type": "object",
-      "keys": [
-        "noise",
-        "bell",
-        "bath",
-        "medschild",
-        "medsmom",
-        "water",
-        "notes"
-      ],
-      "description": "Отключаемые модули: ключ → { label, group: \"child\" | \"mom\" }."
     }
   ]
 }

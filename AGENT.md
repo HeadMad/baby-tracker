@@ -67,7 +67,7 @@ JS-модуль, CSS-модуль) живёт в персональной пап
 | `defaultValue` | Только JSON-значения. Дефолт-функция описывается словами в `description` |
 
 Полные таблицы полей и примеры — в [`.ai/conventions.md`](.ai/conventions.md).
-Текущий проект: **46 схем на 46 файлов**, включая все маршруты.
+Текущий проект: **64 схемы на 64 файла**, включая все маршруты.
 
 ## 3. Правило №2: сквозные реэкспорты по слоям
 
@@ -227,10 +227,11 @@ src/
 ├── routes/
 │   ├── +layout.js               prerender/ssr/trailingSlash
 │   ├── +layout.svelte           шапка, вкладки, тосты, шторки, регистрация SW
-│   ├── +page.svelte             → ChildPage   (/)
-│   ├── mom/+page.svelte         → MomPage     (/mom/)
+│   ├── +page.svelte             → ChildrenPage(/)   экран «Дети»
+│   ├── parent/+page.svelte      → ParentsPage (/parent/) экран «Родители»
+│   ├── mom/+page.svelte         редирект на /parent/ (старые закладки)
 │   ├── diary/+page.svelte       → DiaryPage   (/diary/)
-│   └── settings/+page.svelte    → SettingsPage(/settings/)
+│   └── settings/+page.svelte    → SettingsPage(/settings/) конструктор модулей
 └── lib/
     ├── css/                     tokens, themes, resets, global
     ├── js/                      чистая логика
@@ -238,7 +239,8 @@ src/
     │   ├── Format/              длительности, склонения, возраст
     │   ├── Id/                  uid()
     │   ├── Storage/             localStorage-обёртка (no-op вне браузера)
-    │   ├── Db/                  справочники, defaultDb, cleanEvent, migrate
+    │   ├── Db/                  справочники v2, дети/родители, раскладка, cleanEvent, migrate
+    │   ├── Modules/             реестр модулей: типы, схемы настроек, производные
     │   ├── Diary/               события дня + сводка
     │   ├── Report/              текстовый отчёт для педиатра
     │   ├── Noise/               Web Audio: белый/розовый/коричневый шум
@@ -246,17 +248,24 @@ src/
     └── svelte/
         ├── ui/                  UiButton UiCard UiChip UiIcon UiSegmented
         │                        UiSheet UiStepper UiSwitch UiTimer
-        ├── features/            SleepCard FeedCard DiaperCard BathCard
-        │                        MedsCard SymptomsCard MealsCard WaterCard
-        │                        NotesCard BabyHeader AppTabBar
+        │                        UiAvatar UiModal UiMenu UiField UiSelect
+        ├── features/            карточки модулей: SleepCard FeedCard DiaperCard
+        │                        BathCard MedsCard SymptomsCard MealsCard WaterCard
+        │                        NotesCard GenericCard
+        │                        шапки и профили: ChildHeader ParentHeader
+        │                        ChildEditModal ParentEditModal AuthModal
+        │                        конструктор модулей: ModuleList ModuleRow
+        │                        ModuleRenderer ModuleSettingsForm ModuleSettingsHost
+        │                        навигация: AppTabBar
         ├── widgets/             NoiseSheet ToastHost RemindersSheet
-        ├── pages/               ChildPage MomPage DiaryPage SettingsPage
-        └── state/               trackerState, clockState, toastState, noiseState
+        ├── pages/               ChildrenPage ParentsPage DiaryPage SettingsPage
+        └── state/               trackerState, uiState, clockState, toastState, noiseState
 ```
 
 ## 14. Чек-лист перед коммитом
 
 - [ ] Новая сущность лежит в своей папке, рядом `index.js` и `schema.json`.
+- [ ] Новый модуль добавлен в реестр `js/Modules` и в `ModuleRenderer`, иначе он не появится на странице.
 - [ ] Импорты идут через `index.js`, слой не тянет то, что выше него.
 - [ ] Нет хардкода `/` в путях к статике — только `${base}/…`.
 - [ ] Стили — на токенах, тач-цели ≥ 44px.

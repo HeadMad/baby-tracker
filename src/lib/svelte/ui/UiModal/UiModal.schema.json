@@ -1,0 +1,63 @@
+{
+  "name": "UiModal",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Модальное окно по центру экрана для форм: профиль ребёнка, профиль родителя, вход, настройки модуля. Отличие от UiSheet: шторка снизу — для выбора, модалка — для ввода данных. Закрывается фоном, крестиком и Esc; блокирует прокрутку страницы.",
+  "imports": [
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/UiIcon/index.js"
+    }
+  ],
+  "props": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "description": "Видимость окна. $bindable — родитель может закрыть программно.",
+      "defaultValue": false,
+      "isBindable": true
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "description": "Заголовок в шапке окна.",
+      "defaultValue": "''"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "required": false,
+      "description": "Пояснение под заголовком, мелким шрифтом.",
+      "defaultValue": "''"
+    },
+    {
+      "name": "wide",
+      "type": "boolean",
+      "required": false,
+      "description": "Расширенная ширина (480px вместо 420px).",
+      "defaultValue": false
+    },
+    {
+      "name": "onclose",
+      "type": "function|null",
+      "required": false,
+      "description": "Хук после закрытия — чтобы вызывающий сбросил свой стейт."
+    },
+    {
+      "name": "children",
+      "type": "snippet",
+      "required": true,
+      "description": "Тело окна: поля формы.",
+      "isSnippet": true
+    },
+    {
+      "name": "footer",
+      "type": "snippet|null",
+      "required": false,
+      "description": "Кнопки внизу. Если не передан — подвал не рисуется.",
+      "isSnippet": true
+    }
+  ]
+}

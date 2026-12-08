@@ -2,7 +2,7 @@
   "name": "UiCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Карточка-контейнер с шапкой: заголовок, иконка и дополнительный слот справа. Основной контент — children, слот aside для счётчика или кнопки в шапке.",
+  "description": "Карточка модуля. Если у модуля есть настройки, в шапке справа появляется кнопка «три точки»: onclick открывает модалку с той же формой настроек, что и аккордеон на экране настроек.",
   "imports": [
     {
       "name": "UiIcon",
@@ -55,6 +55,12 @@
       "isSnippet": true,
       "arguments": [],
       "description": "Слот справа от заголовка внутри шапки: подпись, счётчик, компактная кнопка."
+    },
+    {
+      "name": "onSettings",
+      "type": "function|null",
+      "required": false,
+      "description": "Обработчик «трёх точек». Передаётся только модулям, у которых есть settings-схема; остальным — null, и кнопка не рисуется."
     }
   ],
   "rendered": "<section class=\"card\"> → header (UiIcon + title + aside) + body (children)"

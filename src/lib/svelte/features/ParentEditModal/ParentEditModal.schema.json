@@ -1,0 +1,57 @@
+{
+  "name": "ParentEditModal",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Модалка профиля родителя: имя, аватарка и роль (мама, папа, бабушка, дедушка, няня, родственник). Роль влияет только на подпись в шапке, прав не различает. Из неё же вызывается добавление второго взрослого.",
+  "imports": [
+    {
+      "name": "UiModal",
+      "from": "$lib/svelte/ui/UiModal/index.js"
+    },
+    {
+      "name": "UiField",
+      "from": "$lib/svelte/ui/UiField/index.js"
+    },
+    {
+      "name": "UiSelect",
+      "from": "$lib/svelte/ui/UiSelect/index.js"
+    },
+    {
+      "name": "UiButton",
+      "from": "$lib/svelte/ui/UiButton/index.js"
+    },
+    {
+      "name": "UiAvatar",
+      "from": "$lib/svelte/ui/UiAvatar/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "uiState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "toastState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "AVATARS",
+      "from": "$lib/js/Db/index.js"
+    },
+    {
+      "name": "ROLES",
+      "from": "$lib/js/Db/index.js"
+    }
+  ],
+  "props": [
+    {
+      "name": "onclose",
+      "type": "function|null",
+      "required": false,
+      "description": "Вызывается перед закрытием модалки.",
+      "isEvent": true
+    }
+  ]
+}

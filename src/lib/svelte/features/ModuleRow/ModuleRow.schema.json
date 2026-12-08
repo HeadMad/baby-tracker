@@ -1,0 +1,99 @@
+{
+  "name": "ModuleRow",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Строка модуля в настройках: ручка перетаскивания, иконка, название, кнопки перемещения, шестерёнка и свитчер. Шестерёнка раскрывает аккордеон с ModuleSettingsForm — та же форма, что и в модалке с карточки.",
+  "imports": [
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/UiIcon/index.js"
+    },
+    {
+      "name": "UiSwitch",
+      "from": "$lib/svelte/ui/UiSwitch/index.js"
+    },
+    {
+      "name": "ModuleSettingsForm",
+      "from": "$lib/svelte/features/ModuleSettingsForm/index.js"
+    },
+    {
+      "name": "MODULE_TYPES",
+      "from": "$lib/js/Modules/index.js"
+    },
+    {
+      "name": "hasSettings",
+      "from": "$lib/js/Modules/index.js"
+    }
+  ],
+  "props": [
+    {
+      "name": "instance",
+      "type": "object",
+      "required": true,
+      "description": "Экземпляр модуля из раскладки: id, type, enabled, slot, settings."
+    },
+    {
+      "name": "onToggle",
+      "type": "function|null",
+      "required": false,
+      "description": "Свитчер включённости.",
+      "isEvent": true
+    },
+    {
+      "name": "onRemove",
+      "type": "function|null",
+      "required": false,
+      "description": "Удаление модуля из блока (null —удалять нельзя, остался последний).",
+      "isEvent": true
+    },
+    {
+      "name": "onMoveUp",
+      "type": "function|null",
+      "required": false,
+      "description": "Перемещение на строку выше (null у первой строки).",
+      "isEvent": true
+    },
+    {
+      "name": "onMoveDown",
+      "type": "function|null",
+      "required": false,
+      "description": "Перемещение на строку ниже (null у последней).",
+      "isEvent": true
+    },
+    {
+      "name": "onDragStart",
+      "type": "function|null",
+      "required": false,
+      "description": "Начало перетаскивания: (event, id).",
+      "isEvent": true
+    },
+    {
+      "name": "onDragOver",
+      "type": "function|null",
+      "required": false,
+      "description": "Наведение на строку-цель: (event, id).",
+      "isEvent": true
+    },
+    {
+      "name": "onDrop",
+      "type": "function|null",
+      "required": false,
+      "description": "Отпускание над строкой: (event, id).",
+      "isEvent": true
+    },
+    {
+      "name": "dragging",
+      "type": "boolean",
+      "required": false,
+      "description": "Приглушает строку, которую сейчас тащат.",
+      "defaultValue": false
+    },
+    {
+      "name": "canRemove",
+      "type": "boolean",
+      "required": false,
+      "description": "Разрешить удаление (в блоке больше одного модуля).",
+      "defaultValue": true
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "ModuleSettingsForm",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Форма настроек модуля, построенная из settings-схемы его типа: текст, число, список, переключатель. Одна на два места — аккордеон в настройках и модалка с карточки. Новый модуль с настройками не требует правок в интерфейсе.",
+  "imports": [
+    {
+      "name": "UiField",
+      "from": "$lib/svelte/ui/UiField/index.js"
+    },
+    {
+      "name": "UiSelect",
+      "from": "$lib/svelte/ui/UiSelect/index.js"
+    },
+    {
+      "name": "UiSwitch",
+      "from": "$lib/svelte/ui/UiSwitch/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "MODULE_TYPES",
+      "from": "$lib/js/Modules/index.js"
+    }
+  ],
+  "props": [
+    {
+      "name": "instance",
+      "type": "object",
+      "required": true,
+      "description": "Экземпляр модуля: по type берётся схема полей, по settings — текущие значения."
+    }
+  ]
+}

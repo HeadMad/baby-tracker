@@ -6,6 +6,8 @@
 	import { eventDay, fmtT, todayStr } from '$lib/js/Date/index.js';
 	import { fmtDur } from '$lib/js/Format/index.js';
 
+	let { title = 'Купание', onSettings = null } = $props();
+
 	const active = $derived(trackerState.activeBath);
 	const todayList = $derived(trackerState.db.baths.filter((b) => eventDay(b.start) === todayStr()));
 	const lastBath = $derived(todayList[todayList.length - 1] || null);
@@ -21,7 +23,7 @@
 	}
 </script>
 
-<UiCard title="Купание" icon="bath">
+<UiCard title={title} icon="bath" {onSettings}>
 	{#snippet aside()}
 		<span class="muted">Сегодня: {todayList.length}</span>
 	{/snippet}

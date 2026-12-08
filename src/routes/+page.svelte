@@ -1,5 +1,5 @@
 <script>
-	import { ChildPage } from '$lib/svelte/pages/index.js';
+	import ChildrenPage from '$lib/svelte/pages/ChildrenPage/index.js';
 </script>
 
-<ChildPage />
+<ChildrenPage />

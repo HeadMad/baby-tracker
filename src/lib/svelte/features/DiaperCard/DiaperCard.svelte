@@ -7,6 +7,8 @@
 	import { DIAPER, CONSISTENCY } from '$lib/js/Db/index.js';
 	import { todayStr, eventDay } from '$lib/js/Date/index.js';
 
+	let { title = 'Подгузник', onSettings = null } = $props();
+
 	let pending = $state(null);
 
 	const todayCount = $derived(trackerState.db.diapers.filter((d) => eventDay(d.time) === todayStr()).length);
@@ -27,7 +29,7 @@
 	}
 </script>
 
-<UiCard title="Подгузник" icon="diaper">
+<UiCard title={title} icon="diaper" {onSettings}>
 	{#snippet aside()}
 		<span class="muted">Сегодня: {todayCount}</span>
 	{/snippet}

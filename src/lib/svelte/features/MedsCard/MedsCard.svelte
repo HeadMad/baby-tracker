@@ -6,14 +6,14 @@
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
 	import { fmtT } from '$lib/js/Date/index.js';
 
-	let { owner = 'child' } = $props();
+	let { owner = 'child', title = null, onSettings = null } = $props();
 
 	let sheetOpen = $state(false);
 	let name = $state('');
 	let dose = $state('');
 	let schedule = $state('');
 
-	const isMom = $derived(owner === 'mom');
+	const isParent = $derived(owner === 'parent' || owner === 'mom');
 	const meds = $derived(trackerState.meds(owner));
 	const logs = $derived(trackerState.medLogsToday(owner));
 
@@ -47,7 +47,7 @@
 	}
 </script>
 
-<UiCard title={isMom ? 'Лекарства и витамины мамы' : 'Лекарства / Витамины'} icon="pill">
+<UiCard title={title ?? (isParent ? 'Лекарства' : 'Лекарства / Витамины')} icon="pill" {onSettings}>
 	{#snippet aside()}
 		<span class="muted">Сегодня: {logs.length}</span>
 	{/snippet}
@@ -67,7 +67,7 @@
 					<div class="med-actions">
 						<button class="take" onclick={() => take(med)}>
 							<UiIcon name="check" size={16} />
-							{isMom ? 'Выпила' : 'Принял'}
+							'Принял'
 						</button>
 						<button class="del" onclick={() => remove(med)} aria-label="Удалить препарат">
 							<UiIcon name="trash" size={16} />
@@ -81,16 +81,16 @@
 	{/if}
 
 	<UiButton variant="ghost" icon="plus" block small onclick={() => (sheetOpen = true)}>
-		{isMom ? 'Добавить препарат' : 'Добавить лекарство'}
+		{isParent ? 'Добавить препарат' : 'Добавить лекарство'}
 	</UiButton>
 
 	<p class="hint">
-		Кнопка «{isMom ? 'Выпила' : 'Принял'}» фиксирует точное время приёма. При добавлении можно
+		Кнопка «Принял» фиксирует точное время приёма. При добавлении можно
 		указать дозировку и расписание — оно станет напоминанием в колокольчике.
 	</p>
 </UiCard>
 
-<UiSheet bind:open={sheetOpen} title={isMom ? 'Новый препарат мамы' : 'Новое лекарство ребёнка'}>
+<UiSheet bind:open={sheetOpen} title={isParent ? 'Новый препарат' : 'Новое лекарство ребёнка'}>
 	<label class="field">
 		<span>Название</span>
 		<input class="input" bind:value={name} placeholder="Например, витамин D3" />

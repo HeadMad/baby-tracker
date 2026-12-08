@@ -2,13 +2,13 @@
   "name": "+page (/)",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Маршрут «/». Только композиция: рендерит ChildPage. Вся логика экрана лежит в pages-слое, маршрут остаётся однострочным и не ломает пререндер.",
+  "description": "Маршрут «/» — экран «Дети». Только композиция: рендерит ChildrenPage. Состав карточек определяет раскладка модулей, поэтому маршрут остаётся однострочным и не ломает пререндер.",
   "imports": [
     {
-      "name": "ChildPage",
+      "name": "ChildrenPage",
       "from": "$lib/svelte/pages/index.js"
     }
   ],
   "props": [],
-  "rendered": "<ChildPage />"
+  "rendered": "<ChildrenPage />"
 }
