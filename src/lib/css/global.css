@@ -133,6 +133,11 @@
 	color: var(--text);
 }
 
+.btn-soft {
+	background: var(--accent-soft);
+	color: var(--accent);
+}
+
 .btn-danger {
 	background: transparent;
 	border: 1px solid var(--danger);

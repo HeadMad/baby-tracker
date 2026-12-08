@@ -2,18 +2,23 @@
   "name": "ImageModule",
   "type": "utility",
   "framework": "vanilla-js",
-  "description": "Локальная работа с картинками профиля. Аватарка пока не загружается на сервер: файл превращается в blob-ссылку (URL.createObjectURL), она и сохраняется в профиле. У такой ссылки есть срок жизни — до перезагрузки документа, поэтому UiAvatar по onerror возвращается к иконке вместо битой картинки. Когда появится Supabase Storage, поменяется только источник ссылки. Модуль не знает о Svelte и не трогает базу.",
+  "description": "Локальная работа с картинками профиля. Аватарка не загружается на сервер: файл уменьшается в браузере до 256×256 через canvas и сохраняется в профиле как data-url (JPEG, качество 0.82, 15–40 КБ). Data-url лежит в localStorage вместе с базой, поэтому картинка переживает перезагрузку — в отличие от blob-ссылки, которая умирает вместе с документом. Картинка вписывается по центру (cover), прозрачность заливается белым, потому что JPEG её не хранит. Когда появится Supabase Storage, поменяется только тело toAvatarDataUrl(): оно останется вернуть уже серверный URL. Модуль не знает о Svelte и не трогает базу — только файлы, canvas и ссылки.",
   "constants": [
     {
       "name": "AVATAR_LIMIT",
       "type": "number",
-      "description": "Предел размера файла — 4 МБ."
+      "description": "Предел размера входного файла — 4 МБ. Дальше файл всё равно ужимается, лимит защищает от случайного выбора видео или RAW."
+    },
+    {
+      "name": "AVATAR_SIZE",
+      "type": "number",
+      "description": "Сторона квадрата, в который ужимается аватарка — 256 px."
     }
   ],
   "functions": [
     {
       "name": "toAvatarUrl",
-      "description": "Файл → blob-ссылка. Пустая строка, если файла нет или браузер не выдал ссылку.",
+      "description": "Файл → blob-ссылка. Годится только для мгновенного превью: после перезагрузки ссылка мертва. Пустая строка, если файла нет или браузер не выдал ссылку.",
       "parameters": [
         {
           "name": "file",
@@ -27,7 +32,7 @@
     },
     {
       "name": "releaseAvatarUrl",
-      "description": "Освобождает blob-ссылку, когда аватарку заменили или убрали.",
+      "description": "Освобождает blob-ссылку, когда аватарку заменили или убрали. Data-url и http-ссылки не трогает.",
       "parameters": [
         {
           "name": "url",
@@ -41,7 +46,7 @@
     },
     {
       "name": "isImage",
-      "description": "Похоже ли значение на картинку: blob:, data:image/ или http.",
+      "description": "Похоже ли значение на картинку: blob:, data:image/ или http. Используется для показа, не для хранения.",
       "parameters": [
         {
           "name": "value",
@@ -54,8 +59,22 @@
       }
     },
     {
+      "name": "isStoredImage",
+      "description": "Годится ли значение для хранения в базе: data:image/ или http. Blob-ссылки отбрасываются — после перезагрузки они указывают в никуда.",
+      "parameters": [
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "boolean",
+        "description": "true, если ссылка переживёт перезагрузку"
+      }
+    },
+    {
       "name": "checkAvatarFile",
-      "description": "Проверка перед загрузкой: тип image/* и размер в пределах лимита.",
+      "description": "Проверка перед загрузкой: тип image/* и размер в пределах AVATAR_LIMIT.",
       "parameters": [
         {
           "name": "file",
@@ -65,6 +84,28 @@
       "returns": {
         "type": "object",
         "description": "{ok, error}"
+      }
+    },
+    {
+      "name": "toAvatarDataUrl",
+      "description": "Файл → квадратная миниатюра data-url. Асинхронная: decode через createImageBitmap с откатом на Image + blob-ссылка. Возвращает '' на любой сбой — вызывающий код показывает «Не удалось обработать».",
+      "parameters": [
+        {
+          "name": "file",
+          "type": "File",
+          "required": true
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "required": false,
+          "defaultValue": "AVATAR_SIZE",
+          "description": "Сторона квадрата, зажимается в диапазон 32…1024"
+        }
+      ],
+      "returns": {
+        "type": "Promise<string>",
+        "description": "data:image/jpeg;base64,… или ''"
       }
     }
   ]

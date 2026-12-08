@@ -2,9 +2,13 @@
 	/**
 	 * AvatarPicker — загрузка аватарки из файла.
 	 *
-	 * Аватарка пока локальная: файл не уходит на сервер, из него делается blob-ссылка
-	 * (URL.createObjectURL) и она сохраняется в профиле. Так же будет и дальше до
-	 * Supabase Storage — поменяется только источник ссылки.
+	 * Файл не уходит на сервер и не хранится как есть: он ужимается в браузере до
+	 * 256×256 (ImageModule.toAvatarDataUrl) и в профиль попадает data-url на 15–40 КБ.
+	 * Поэтому картинка переживает перезагрузку, а localStorage не распухает.
+	 *
+	 * Пока идёт сжатие, показываем blob-превью выбранного файла — так нажатие
+	 * отвечает сразу. Превью живёт только до конца обработки и освобождается:
+	 * в базе остаётся data-url, а не ссылка на объект в памяти.
 	 *
 	 * Старую ссылку освобождаем при замене и при «Убрать», чтобы браузер не держал
 	 * в памяти картинки, которыми уже никто не пользуется.
@@ -12,13 +16,14 @@
 	import UiAvatar from '$lib/svelte/ui/UiAvatar/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
 	import { toastState } from '$lib/svelte/state/index.js';
-	import { checkAvatarFile, releaseAvatarUrl, toAvatarUrl } from '$lib/js/Image/index.js';
+	import { checkAvatarFile, releaseAvatarUrl, toAvatarDataUrl, toAvatarUrl } from '$lib/js/Image/index.js';
 
 	let { avatar = $bindable(''), icon = 'baby', tone = 'accent' } = $props();
 
 	let input = $state(null);
+	let busy = $state(false);
 
-	function pick(e) {
+	async function pick(e) {
 		const file = e.currentTarget.files?.[0];
 		e.currentTarget.value = '';
 		if (!file) return;
@@ -29,14 +34,24 @@
 			return;
 		}
 
-		const url = toAvatarUrl(file);
-		if (!url) {
-			toastState.push('Не удалось прочитать файл', 'warn');
+		const previous = avatar;
+		const preview = toAvatarUrl(file);
+		if (preview) avatar = preview; // мгновенный отклик, пока ужимаем
+
+		busy = true;
+		const dataUrl = await toAvatarDataUrl(file);
+		busy = false;
+
+		if (!dataUrl) {
+			releaseAvatarUrl(preview);
+			avatar = previous; // откат: лучше старая картинка, чем пустое место
+			toastState.push('Не удалось обработать картинку', 'warn');
 			return;
 		}
 
-		releaseAvatarUrl(avatar);
-		avatar = url;
+		avatar = dataUrl; // сначала показываем готовую миниатюру
+		releaseAvatarUrl(preview); // и только потом гасим временные ссылки
+		releaseAvatarUrl(previous);
 	}
 
 	function clear() {
@@ -49,15 +64,17 @@
 	<UiAvatar {avatar} size={72} {icon} {tone} />
 
 	<div class="actions">
-		<UiButton variant="soft" icon="image" onclick={() => input?.click()}>
-			{avatar ? 'Заменить' : 'Загрузить фото'}
+		<UiButton variant="soft" icon="image" disabled={busy} onclick={() => input?.click()}>
+			{busy ? 'Обрабатываем…' : avatar ? 'Заменить' : 'Загрузить фото'}
 		</UiButton>
-		{#if avatar}
+		{#if avatar && !busy}
 			<UiButton variant="ghost" icon="x" onclick={clear}>Убрать</UiButton>
 		{/if}
 	</div>
 
-	<p class="hint">Картинка хранится только на этом устройстве. Без фото показывается иконка.</p>
+	<p class="hint">
+		Картинка ужимается до 256 пикселей и хранится только на этом устройстве. Без фото показывается иконка.
+	</p>
 
 	<input bind:this={input} type="file" accept="image/*" onchange={pick} hidden />
 </div>

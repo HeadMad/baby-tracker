@@ -14,7 +14,7 @@
 import { uid } from '../Id/id.js';
 import { addDays, dateToStr, validDate } from '../Date/date.js';
 import { MODULE_TYPES, defaultSettings } from '../Modules/modules.js';
-import { isImage } from '../Image/image.js';
+import { isStoredImage } from '../Image/image.js';
 
 export const DB_KEY = 'baby_tracker_db_v1';
 export const DB_VERSION = 3;
@@ -307,7 +307,7 @@ function cleanChild(x, fallbackId) {
 		id: typeof x.id === 'string' && x.id ? x.id : fallbackId,
 		name,
 		birthDate: validDate(x.birthDate) ? dateToStr(new Date(x.birthDate)) : null,
-		avatar: isImage(x.avatar) ? x.avatar : '',
+		avatar: isStoredImage(x.avatar) ? x.avatar : '',
 		updatedAt: validDate(x.updatedAt) ? new Date(x.updatedAt).toISOString() : new Date().toISOString()
 	};
 }
@@ -332,7 +332,7 @@ function cleanParent(x, fallbackId) {
 		id: typeof x.id === 'string' && x.id ? x.id : fallbackId,
 		name,
 		status: parentStatus(x),
-		avatar: isImage(x.avatar) ? x.avatar : '',
+		avatar: isStoredImage(x.avatar) ? x.avatar : '',
 		updatedAt: validDate(x.updatedAt) ? new Date(x.updatedAt).toISOString() : new Date().toISOString()
 	};
 }
