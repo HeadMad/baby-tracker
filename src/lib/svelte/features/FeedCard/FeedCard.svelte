@@ -7,7 +7,7 @@
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
 	import { fmtT } from '$lib/js/Date/index.js';
 
-	let { title = 'Кормление' } = $props();
+	let { title = 'Кормление', cardId = '' } = $props();
 
 	let mode = $state('breast');
 	let volume = $state(90);
@@ -46,7 +46,7 @@
 	}
 </script>
 
-<UiCard title={title} icon="breast">
+<UiCard title={title} icon="breast" collapsible {cardId}>
 	<UiSegmented
 		bind:value={mode}
 		ariaLabel="Способ кормления"

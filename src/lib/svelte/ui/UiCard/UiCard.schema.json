@@ -2,11 +2,19 @@
   "name": "UiCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Карточка модуля. В правом углу шапки — только стрелка сворачивания тела (hidden, а не {#if}: свёрнутая карточка сохраняет состояние формы). Пункта меню в шапке нет: настройки модулей живут на экране настроек, в одном месте.",
+  "description": "Карточка модуля. Стрелка в правом углу шапки есть только у модулей — карточка должна получить cardId: без него сворачивать нечего и негде запомнить состояние. Сервисные блоки (профили, синхронизация, данные, отчёт для педиатра, лента дня) приходят без cardId и всегда раскрыты. Тело прячется через hidden, а не {#if}: свёрнутая карточка сохраняет состояние формы. Свёрнутость запоминается в js/Fold по id модуля и переживает перезагрузку.",
   "imports": [
     {
       "name": "UiIcon",
       "from": "../UiIcon/index.js"
+    },
+    {
+      "name": "isFolded",
+      "from": "$lib/js/Fold/index.js"
+    },
+    {
+      "name": "setFolded",
+      "from": "$lib/js/Fold/index.js"
     }
   ],
   "props": [
@@ -32,6 +40,20 @@
       "description": "Убрать внутренние отступы у тела карточки — для плотных списков и таблиц."
     },
     {
+      "name": "collapsible",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": false,
+      "description": "Разрешить сворачивание тела. Работает только вместе с cardId: без ключа состояние не запомнить, поэтому стрелка не показывается."
+    },
+    {
+      "name": "cardId",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "id модуля — ключ, по которому свёрнутость хранится в localStorage. Пустая строка означает сервисный блок: стрелки нет."
+    },
+    {
       "name": "children",
       "type": "Snippet",
       "required": true,
@@ -48,5 +70,5 @@
       "description": "Слот слева от стрелки внутри шапки: подпись, счётчик, компактная кнопка."
     }
   ],
-  "rendered": "<section class=\"card\"> → header (UiIcon + title + aside + стрелка сворачивания) + body (children, hidden при свёрнутом виде)"
+  "rendered": "<section class=\"card\"> → header (UiIcon + title + aside + стрелка, только если есть cardId) + body (children, hidden при свёрнутом виде)"
 }

@@ -7,7 +7,7 @@
 	import { DIAPER, CONSISTENCY } from '$lib/js/Db/index.js';
 	import { todayStr, eventDay } from '$lib/js/Date/index.js';
 
-	let { title = 'Подгузник' } = $props();
+	let { title = 'Подгузник', cardId = '' } = $props();
 
 	let pending = $state(null);
 
@@ -29,7 +29,7 @@
 	}
 </script>
 
-<UiCard title={title} icon="diaper">
+<UiCard title={title} icon="diaper" collapsible {cardId}>
 	{#snippet aside()}
 		<span class="muted">Сегодня: {todayCount}</span>
 	{/snippet}

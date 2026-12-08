@@ -98,6 +98,7 @@
 | **Report** | 🩺 Текст отчёта для педиатра | `buildDoctorReport` | [report.schema.json](../src/lib/js/Report/report.schema.json) |
 | **Noise** | 🔊 Web Audio: белый/розовый/коричневый шум | `createNoiseEngine`, `chime` | [noise.schema.json](../src/lib/js/Noise/noise.schema.json) |
 | **Icons** | 🎨 Реестр SVG в стиле Lucide | `ICONS`, `ICON_NAMES` | [icons.schema.json](../src/lib/js/Icons/icons.schema.json) |
+| **Fold** | 🔽 Свёрнутые карточки модулей, память в localStorage | `readFolded`, `isFolded`, `setFolded` | [fold.schema.json](../src/lib/js/Fold/fold.schema.json) |
 | — | [index.js](../src/lib/js/index.js) | Сквозной реэкспорт всех модулей | — |
 
 ## 🧩 Атомы `src/lib/svelte/ui/`
@@ -107,7 +108,7 @@
 | Компонент | Что это | Пропсы | Схема |
 |---|---|---|---|
 | **UiButton** | 🧩 Кнопка | `variant`, `icon`, `block`, `small`, `disabled`, `label`, `onclick`, `children` | [схема](../src/lib/svelte/ui/UiButton/UiButton.schema.json) |
-| **UiCard** | 🧩 Карточка с шапкой | `title`, `icon`, `action`, `flush`, `className`, `children`, `aside` | [схема](../src/lib/svelte/ui/UiCard/UiCard.schema.json) |
+| **UiCard** | 🧩 Карточка с шапкой; сворачивается только с `cardId` | `title`, `icon`, `flush`, `collapsible`, `cardId`, `className`, `children`, `aside` | [схема](../src/lib/svelte/ui/UiCard/UiCard.schema.json) |
 | **UiChip** | 🧩 Кнопка-«таблетка» | `icon`, `label`, `tone`, `active`, `full`, `onclick` | [схема](../src/lib/svelte/ui/UiChip/UiChip.schema.json) |
 | **UiIcon** | 🧩 SVG из реестра | `name`, `size`, `stroke`, `className` | [схема](../src/lib/svelte/ui/UiIcon/UiIcon.schema.json) |
 | **UiSegmented** | 🧩 Сегментированный переключатель | `options`, `value`*, `ariaLabel` | [схема](../src/lib/svelte/ui/UiSegmented/UiSegmented.schema.json) |
@@ -133,7 +134,7 @@
 | **SymptomsCard** | 🧩 Симптомы ребёнка | — | [схема](../src/lib/svelte/features/SymptomsCard/SymptomsCard.schema.json) |
 | **MealsCard** | 🧩 Приёмы пищи мамы | — | [схема](../src/lib/svelte/features/MealsCard/MealsCard.schema.json) |
 | **WaterCard** | 🧩 Вода мамы | — | [схема](../src/lib/svelte/features/WaterCard/WaterCard.schema.json) |
-| **NotesCard** | 🧩 Заметки | — | [схема](../src/lib/svelte/features/NotesCard/NotesCard.schema.json) |
+| **NotesCard** | 🧩 Заметки списком: превью в строку, аккордеон, создание в нижней шторке | `title`, `cardId` | [схема](../src/lib/svelte/features/NotesCard/NotesCard.schema.json) |
 | **BabyHeader** | 🧩 Шапка: имя, возраст, кнопки шума и напоминаний | `name`, `birthDate`, `noiseOn`, `showNoise`, `showBell`, `bellCount`, `onNoise`, `onBell` | [схема](../src/lib/svelte/features/BabyHeader/BabyHeader.schema.json) |
 | **AppTabBar** | 🧩 Нижняя навигация со счётчиками | `badges` | [схема](../src/lib/svelte/features/AppTabBar/AppTabBar.schema.json) |
 

@@ -5,7 +5,7 @@
 	import { trackerState, toastState, clockState } from '$lib/svelte/state/index.js';
 	import { fmtT } from '$lib/js/Date/index.js';
 
-	let { title = 'Сон' } = $props();
+	let { title = 'Сон', cardId = '' } = $props();
 
 	const active = $derived(trackerState.activeSleep);
 
@@ -27,7 +27,7 @@
 	}
 </script>
 
-<UiCard title={title} icon="moon">
+<UiCard title={title} icon="moon" collapsible {cardId}>
 	<div class="sleep-row">
 		<div class="sleep-state">
 			<span class="state-label" class:asleep={!!active}>

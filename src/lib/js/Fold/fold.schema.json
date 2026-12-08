@@ -1,0 +1,62 @@
+{
+  "name": "FoldModule",
+  "type": "utility",
+  "framework": "vanilla-js",
+  "description": "Свёрнутость карточек модулей — вид экрана, который переживает перезагрузку. Хранится в localStorage отдельным ключом baby_tracker_folded_v1, а не в базе: в отчёт для педиатра это попадать не должно. Ключ — id модуля, поэтому перетаскивание и переименование карточки свёрнутость не сбрасывают. Вне браузера все операции no-op через Storage, пререндер не падает.",
+  "imports": [
+    {
+      "name": "readJson",
+      "from": "../Storage/index.js"
+    },
+    {
+      "name": "writeJson",
+      "from": "../Storage/index.js"
+    }
+  ],
+  "functions": [
+    {
+      "name": "readFolded",
+      "description": "Прочитать словарь свёрнутых карточек. Битые данные и не-объект в localStorage превращаются в пустой словарь.",
+      "parameters": [],
+      "returns": {
+        "type": "Record<string, boolean>",
+        "description": "Только свёрнутые: { [id]: true }. Раскрытые — отсутствие ключа."
+      }
+    },
+    {
+      "name": "isFolded",
+      "description": "Свёрнута ли карточка модуля.",
+      "parameters": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "id модуля; пустая строка — всегда false"
+        }
+      ],
+      "returns": {
+        "type": "boolean",
+        "description": "true, если карточка свёрнута"
+      }
+    },
+    {
+      "name": "setFolded",
+      "description": "Запомнить свёрнутость карточки. Запись read-modify-write: остальные ключи словаря не теряются.",
+      "parameters": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "id модуля; пустая строка — no-op"
+        },
+        {
+          "name": "value",
+          "type": "boolean",
+          "description": "true — свернуть, false — раскрыть и удалить ключ"
+        }
+      ],
+      "returns": {
+        "type": "void"
+      }
+    }
+  ],
+  "sideEffects": ["запись в localStorage по ключу baby_tracker_folded_v1"]
+}

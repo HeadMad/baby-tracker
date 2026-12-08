@@ -6,7 +6,7 @@
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
 	import { fmtT } from '$lib/js/Date/index.js';
 
-	let { owner = 'child', title = null } = $props();
+	let { owner = 'child', title = null, cardId = '' } = $props();
 
 	let sheetOpen = $state(false);
 	let name = $state('');
@@ -47,7 +47,7 @@
 	}
 </script>
 
-<UiCard title={title ?? (isParent ? 'Лекарства' : 'Лекарства / Витамины')} icon="pill">
+<UiCard title={title ?? (isParent ? 'Лекарства' : 'Лекарства / Витамины')} icon="pill" collapsible {cardId}>
 	{#snippet aside()}
 		<span class="muted">Сегодня: {logs.length}</span>
 	{/snippet}

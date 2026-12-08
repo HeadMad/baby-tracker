@@ -2,10 +2,14 @@
   "name": "NotesCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Карточка заметок мамы. Свободный текст с редактированием и удалением. Заметки не привязаны к событию — это отдельная лента.",
+  "description": "Заметки мамы списком. В строке списка — только первая строка заметки; нажатие раскрывает её аккордеоном (открыта всегда одна, анимация slide из svelte/transition). Внизу карточки — кнопка «Создать»: открывает UiSheet с полем и парой кнопок «Отменить» / «Сохранить» в одну строку. Заметки не привязаны к событию — это отдельная лента.",
   "imports": [
     {
       "name": "UiCard",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiSheet",
       "from": "$lib/svelte/ui/index.js"
     },
     {
@@ -25,11 +29,38 @@
       "from": "$lib/svelte/state/index.js"
     },
     {
-      "name": "fmtT",
+      "name": "fmtDateHuman",
       "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "eventDay",
+      "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "todayStr",
+      "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "slide",
+      "from": "svelte/transition"
     }
   ],
-  "props": [],
+  "props": [
+    {
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Заметки",
+      "description": "Заголовок карточки. Приходит из настроек модуля."
+    },
+    {
+      "name": "cardId",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "id модуля для UiCard: по нему запоминается свёрнутость карточки."
+    }
+  ],
   "reads": [
     "trackerState.db.notes"
   ],
@@ -38,5 +69,5 @@
     "trackerState.updateNote(id, text)",
     "trackerState.removeNote(id)"
   ],
-  "rendered": "UiCard(\"Заметки\") → textarea + список заметок с edit/trash"
+  "rendered": "UiCard(\"Заметки\") → список заметок (превью в одну строку, аккордеон с текстом и кнопками «Редактировать» / «Удалить») + кнопка «Создать» → UiSheet с textarea и строкой кнопок"
 }

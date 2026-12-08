@@ -29,25 +29,25 @@
 </script>
 
 {#if instance.type === 'sleep'}
-	<SleepCard {title} />
+	<SleepCard {title} cardId={instance.id} />
 {:else if instance.type === 'feed'}
-	<FeedCard {title} />
+	<FeedCard {title} cardId={instance.id} />
 {:else if instance.type === 'diaper'}
-	<DiaperCard {title} />
+	<DiaperCard {title} cardId={instance.id} />
 {:else if instance.type === 'bath'}
-	<BathCard {title} />
+	<BathCard {title} cardId={instance.id} />
 {:else if instance.type === 'meds'}
-	<MedsCard owner={settings.owner || 'child'} {title} />
+	<MedsCard owner={settings.owner || 'child'} {title} cardId={instance.id} />
 {:else if instance.type === 'symptoms'}
-	<SymptomsCard {title} />
+	<SymptomsCard {title} cardId={instance.id} />
 {:else if instance.type === 'meals'}
-	<MealsCard {title} />
+	<MealsCard {title} cardId={instance.id} />
 {:else if instance.type === 'water'}
-	<WaterCard {title} />
+	<WaterCard {title} cardId={instance.id} />
 {:else if instance.type === 'notes'}
-	<NotesCard {title} />
+	<NotesCard {title} cardId={instance.id} />
 {:else if instance.type === 'reminders'}
-	<RemindersCard {instance} {title} />
+	<RemindersCard {instance} {title} cardId={instance.id} />
 {:else}
-	<GenericCard {instance} {title} />
+	<GenericCard {instance} {title} cardId={instance.id} />
 {/if}

@@ -2,26 +2,51 @@
 	/**
 	 * UiCard — карточка модуля.
 	 *
-	 * В правом углу шапки — стрелка: сворачивает тело карточки, чтобы длинный
-	 * список модулей не занимал весь экран. Тело прячется через hidden, а не
-	 * через `{#if}`: свёрнутая карточка сохраняет состояние формы — набранный
-	 * объём бутылочки и выбранный сегмент не теряются.
+	 * Сворачиваются только модули: у них есть id, и они бывают длинными. Сервисные
+	 * блоки дневника и настроек (профили, синхронизация, данные, лента дня, отчёт)
+	 * приходят без cardId и стрелки не получают — прятать за сворачиванием кнопку
+	 * «Войти» или отчёт для педиатра незачем, это инструменты, а не лента записей.
+	 *
+	 * Стрелка в правом углу шапки прячет тело через hidden, а не через `{#if}`:
+	 * свёрнутая карточка сохраняет состояние формы — набранный объём бутылочки
+	 * и выбранный сегмент не теряются.
+	 *
+	 * Свёрнутость запоминается в js/Fold по id модуля: обновил страницу — карточки
+	 * остались там же, где их оставили. Перетаскивание порядок меняет, id — нет.
 	 *
 	 * Настроек в шапке больше нет: они живут в одном месте — на экране настроек,
 	 * где виден весь список модулей, их порядок и включённость.
 	 */
 	import UiIcon from '../UiIcon/index.js';
+	import { isFolded, setFolded } from '$lib/js/Fold/index.js';
 
 	let {
 		title = '',
 		icon = '',
 		flush = false,
 		class: className = '',
+		collapsible = false,
+		cardId = '',
 		children,
 		aside
 	} = $props();
 
-	let collapsed = $state(false);
+	/* Без id сворачивать нечего: карточка не сможет вспомнить, что была свёрнута */
+	const foldable = $derived(collapsible && !!cardId);
+
+	/* Свёрнутость читается один раз при монтировании: дальше источник правды —
+	   клик. Функция, а не выражение в теле, иначе svelte-check справедливо
+	   предупредит, что пропс прочитан мимо реактивности. */
+	function initialFold() {
+		return collapsible && cardId ? isFolded(cardId) : false;
+	}
+
+	let collapsed = $state(initialFold());
+
+	function toggleFold() {
+		collapsed = !collapsed;
+		setFolded(cardId, collapsed);
+	}
 </script>
 
 <section class="card {flush ? 'card-flush' : ''} {className}" class:collapsed>
@@ -32,16 +57,18 @@
 		</h2>
 		<div class="head-right">
 			{#if aside}{@render aside()}{/if}
-			<button
-				class="fold"
-				onclick={() => (collapsed = !collapsed)}
-				aria-expanded={!collapsed}
-				aria-label={collapsed ? 'Развернуть блок' : 'Свернуть блок'}
-				title={collapsed ? 'Развернуть блок' : 'Свернуть блок'}
-				type="button"
-			>
-				<UiIcon name="chevronDown" size={18} />
-			</button>
+			{#if foldable}
+				<button
+					class="fold"
+					onclick={toggleFold}
+					aria-expanded={!collapsed}
+					aria-label={collapsed ? 'Развернуть блок' : 'Свернуть блок'}
+					title={collapsed ? 'Развернуть блок' : 'Свернуть блок'}
+					type="button"
+				>
+					<UiIcon name="chevronDown" size={18} />
+				</button>
+			{/if}
 		</div>
 	</div>
 	<div class="card-body" hidden={collapsed}>
