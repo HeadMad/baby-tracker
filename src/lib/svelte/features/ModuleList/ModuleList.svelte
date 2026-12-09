@@ -31,6 +31,7 @@
 		const from = modules.findIndex((m) => m.id === id);
 		if (from < 0 || nodes.length !== modules.length) return;
 		e.preventDefault();
+		rowRefs.forEach((r) => r?.collapse?.());
 		drag = {
 			id,
 			from,
