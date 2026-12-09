@@ -50,7 +50,7 @@
 </script>
 
 <section class="card {flush ? 'card-flush' : ''} {className}" class:collapsed>
-	<div class="card-head">
+	<div class="card-head" role={foldable ? 'button' : undefined} tabindex={foldable ? 0 : undefined} onclick={foldable ? toggleFold : undefined} onkeydown={foldable ? (e => e.key === 'Enter' && toggleFold()) : undefined} style={foldable ? 'cursor: pointer;' : ''}>
 		<h2>
 			{#if icon}<UiIcon name={icon} />{/if}
 			{title}
@@ -60,7 +60,7 @@
 			{#if foldable}
 				<button
 					class="fold"
-					onclick={toggleFold}
+					onclick={(e) => { e.stopPropagation(); toggleFold(); }}
 					aria-expanded={!collapsed}
 					aria-label={collapsed ? 'Развернуть блок' : 'Свернуть блок'}
 					title={collapsed ? 'Развернуть блок' : 'Свернуть блок'}

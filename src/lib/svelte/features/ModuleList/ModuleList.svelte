@@ -65,12 +65,15 @@
 
 	function commit() {
 		const state = drag;
+		if (!state) return;
 		drag = null;
-		if (!state || state.over === state.from) return;
-		const ids = modules.map((m) => m.id);
-		const [moved] = ids.splice(state.from, 1);
-		ids.splice(state.over, 0, moved);
-		trackerState.reorderModules(block, ids);
+		setTimeout(() => {
+			if (state.over === state.from) return;
+			const ids = modules.map((m) => m.id);
+			const [moved] = ids.splice(state.from, 1);
+			ids.splice(state.over, 0, moved);
+			trackerState.reorderModules(block, ids);
+		}, 160);
 	}
 
 	$effect(() => {

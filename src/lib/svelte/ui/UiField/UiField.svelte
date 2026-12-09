@@ -1,7 +1,7 @@
 <script>
 	/**
 	 * UiField — поле формы с подписью.
-	 * Один компонент на все текстовые вводы: имя ребёнка, дата рождения, почта, код.
+	 * Лейбл слева, контрол справа.
 	 */
 	let {
 		label = '',
@@ -21,32 +21,48 @@
 
 <label class="field">
 	{#if label}<span class="lbl">{label}</span>{/if}
-	<input
-		class="input"
-		{type}
-		{placeholder}
-		{maxlength}
-		{max}
-		{min}
-		{inputmode}
-		{autocomplete}
-		{disabled}
-		bind:value
-		oninput={(e) => oninput?.(e.currentTarget.value)}
-	/>
-	{#if hint}<span class="hint">{hint}</span>{/if}
+	<div class="control-wrap">
+		<input
+			class="input"
+			{type}
+			{placeholder}
+			{maxlength}
+			{max}
+			{min}
+			{inputmode}
+			{autocomplete}
+			{disabled}
+			bind:value
+			oninput={(e) => oninput?.(e.currentTarget.value)}
+		/>
+		{#if hint}<span class="hint">{hint}</span>{/if}
+	</div>
 </label>
 
 <style>
 	.field {
-		display: flex;
-		flex-direction: column;
-		gap: var(--sp-1);
-		margin-bottom: var(--sp-4);
+		display: grid;
+		grid-template-columns: 140px 1fr;
+		align-items: center;
+		gap: var(--sp-4);
+		margin-bottom: var(--sp-3);
 	}
 	.lbl {
 		font-size: var(--fs-xs);
 		color: var(--dim);
 		font-weight: 600;
+	}
+	.control-wrap {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+	.input {
+		padding: 5px 8px;
+		font-size: var(--fs-sm);
+	}
+	.hint {
+		font-size: var(--fs-xs);
+		color: var(--dim);
 	}
 </style>
