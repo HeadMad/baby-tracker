@@ -1,11 +1,6 @@
 <script>
 	/**
 	 * ModuleList — блок модулей одного раздела на экране настроек.
-	 *
-	 * Порядок строк — это порядок карточек на странице: перетащили здесь, поменялось там.
-	 * Справа у каждого блока есть иконка меню («три точки»): по нажатию открывается поповер
-	 * с пунктами «Включить сортировку» и «Добавить модуль».
-	 * Пока сортировка выключена (по умолчанию), ручки перетаскивания (grip) скрыты.
 	 */
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import UiMenu from '$lib/svelte/ui/UiMenu/index.js';
@@ -22,8 +17,7 @@
 	let sortingEnabled = $state(false);
 	let rowRefs = $state([]);
 
-	/** { id, from, startY, dy, over, heights } — null, когда ничего не тащат */
-	let drag = $state(null);
+	let drag = $state(null); // { id, from, startY, dy, over, heights }
 
 	function grab(e, id) {
 		if (!sortingEnabled) return;
@@ -56,15 +50,6 @@
 		return Math.max(0, Math.min(state.heights.length - 1, idx));
 	}
 
-	function offsetFor(i) {
-		if (!drag) return 0;
-		if (i === drag.from) return drag.dy;
-		const h = drag.heights[drag.from];
-		if (drag.from < drag.over && i > drag.from && i <= drag.over) return -h;
-		if (drag.over < drag.from && i >= drag.over && i < drag.from) return h;
-		return 0;
-	}
-
 	function commit() {
 		const state = drag;
 		if (!state) return;
@@ -83,7 +68,19 @@
 
 		const move = (ev) => {
 			state.dy = ev.clientY - state.startY;
-			state.over = targetFor(state, state.dy);
+			const newOver = targetFor(state, state.dy);
+			if (newOver !== state.over) {
+				// Immediate reorder without CSS offset jump: swap in state array directly during drag preview
+				state.over = newOver;
+				const ids = modules.map((m) => m.id);
+				const [moved] = ids.splice(state.from, 1);
+				ids.splice(newOver, 0, moved);
+				// Update startY and from so index tracking stays perfectly anchored without jumps
+				state.from = newOver;
+				state.startY = ev.clientY;
+				state.dy = 0;
+				trackerState.reorderModules(block, ids);
+			}
 		};
 		const finish = () => commit();
 
@@ -110,6 +107,19 @@
 
 <section class="block">
 	<header class="block-head">
+		{#if sortingEnabled}
+			<button
+				class="sort-toggle-btn active"
+				onclick={() => {
+					sortingEnabled = false;
+				}}
+				aria-label="Завершить сортировку"
+				type="button"
+				title="Завершить сортировку"
+			>
+				<UiIcon name="check" size={16} />
+			</button>
+		{/if}
 		<span class="block-icon"><UiIcon name={meta.icon} size={18} /></span>
 		<div class="head-txt">
 			<h3>{meta.label}</h3>
@@ -168,7 +178,6 @@
 					onRemove={modules.length > 1 ? (id) => trackerState.removeModule(id) : null}
 					onGrab={grab}
 					dragging={drag?.id === instance.id}
-					offset={offsetFor(i)}
 					canRemove={modules.length > 1}
 					{sortingEnabled}
 				/>
@@ -193,6 +202,22 @@
 		display: flex;
 		align-items: center;
 		gap: var(--sp-4);
+	}
+	.sort-toggle-btn {
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		background: var(--card2);
+		border: none;
+		color: var(--primary);
+		cursor: pointer;
+		flex-shrink: 0;
+		transition: background var(--dur-fast) ease;
+	}
+	.sort-toggle-btn:hover {
+		background: var(--border);
 	}
 	.block-icon {
 		width: 36px;
@@ -223,6 +248,11 @@
 		font-style: normal;
 		font-size: var(--fs-xs);
 		font-weight: 600;
+		background: var(--card2);
+		color: var(--dim);
+		padding: 2px 8px;
+		border-radius: 999px;
+		flex-shrink: 0;
 	}
 	.menu-btn {
 		width: 32px;
