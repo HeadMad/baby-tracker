@@ -106,6 +106,19 @@
 
 <section class="block">
 	<header class="block-head">
+		{#if sortingEnabled}
+			<button
+				class="sort-toggle-btn active"
+				onclick={() => {
+					sortingEnabled = false;
+				}}
+				aria-label="Завершить сортировку"
+				type="button"
+				title="Завершить сортировку"
+			>
+				<UiIcon name="check" size={16} />
+			</button>
+		{/if}
 		<span class="block-icon"><UiIcon name={meta.icon} size={18} /></span>
 		<div class="head-txt">
 			<h3>{meta.label}</h3>
@@ -248,10 +261,11 @@
 		color: var(--primary);
 		cursor: pointer;
 		border-radius: var(--r-sm);
+		flex-shrink: 0;
 	}
 	.sort-toggle-btn:hover {
-		background: var(--primary);
-		color: var(--bg);
+		background: var(--card2);
+		color: var(--text);
 	}
 	.menu-btn {
 		width: 32px;
