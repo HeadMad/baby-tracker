@@ -1,9 +1,6 @@
 <script>
 	/**
 	 * ModuleRow — строка модуля на экране настроек.
-	 *
-	 * Слева ручка перетаскивания (если включена сортировка), затем иконка, название и
-	 * спойлер настроек, а справа — переключатель вкл/выкл.
 	 */
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import UiSwitch from '$lib/svelte/ui/UiSwitch/index.js';
@@ -99,7 +96,6 @@
 		border-bottom: 1px solid var(--border);
 		background: var(--card);
 		transform: translateY(var(--off, 0));
-		transition: transform 160ms ease;
 		position: relative;
 	}
 	/* пока строку тащат, она идёт за пальцем без анимации — иначе «отстаёт» */
@@ -107,7 +103,10 @@
 		transition: none;
 	}
 	.mod.shifted {
-		transition: transform 160ms ease;
+		transition: transform 220ms cubic-bezier(0.2, 0, 0, 1);
+	}
+	.mod:not(.dragging):not(.shifted) {
+		transition: transform 220ms cubic-bezier(0.2, 0, 0, 1);
 	}
 	.mod:last-child {
 		border-bottom: none;
@@ -191,7 +190,7 @@
 		height: 32px;
 		display: grid;
 		place-items: center;
-		border: none;
+		badge: none;
 		background: transparent;
 		color: var(--dim);
 		cursor: pointer;
