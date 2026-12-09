@@ -41,11 +41,11 @@
 	.field {
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-3);
-		margin-bottom: var(--sp-6);
+		gap: var(--sp-1);
+		margin-bottom: var(--sp-4);
 	}
 	.lbl {
-		font-size: var(--fs-sm);
+		font-size: var(--fs-xs);
 		color: var(--dim);
 		font-weight: 600;
 	}
