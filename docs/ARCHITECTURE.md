@@ -200,3 +200,11 @@ Conventional Commits: `тип(область): описание в импера�
 - Карта всех файлов `src/` — [`.ai/MAP.md`](./.ai/MAP.md).
 - Текущее состояние, активная задача и следующий шаг — [`.ai/STATE.md`](./.ai/STATE.md).
 - Документация по зонам — `docs/` (открывать только свою зону, см. `MAP.md`).
+
+
+## Context & AI Sync Tool
+To keep the AI context footprint minimal and verify the atomic architecture integrity across layers, run:
+```bash
+npm run ai:sync
+```
+This script automatically audits all atomic modules (checking for `index.js` and `*.schema.json`), extracts component descriptions, and regenerates the compact `.ai/MAP.md` index file.

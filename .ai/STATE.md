@@ -1,7 +1,7 @@
 # AI State (.ai/STATE.md)
-- Last Commit: Optimize AI context files and schema-first protocol structure
-- Active Task: Reorganize repository documentation and context economy setup
+- Last Commit: Add scripts/ai-sync.js and automate MAP.md generation & module auditing
+- Active Task: Finalizing context economy tooling and atomic architecture protocol
 - Next Steps:
-  1. Verify git status and check references in README.md
-  2. Commit and push changes to main branch
-- Constraints: Do not modify source code in src/; keep state under 30 lines; use schema-first approach.
+  1. Run npm run ai:sync before every commit
+  2. Maintain strict schema-first and atomic layering rules
+- Constraints: Do not modify source code in src/; keep state under 20 lines.
