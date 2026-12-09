@@ -2,119 +2,123 @@ import fs from 'fs';
 import path from 'path';
 
 const layers = [
-  { path: 'src/lib/js', name: 'Core JS / Utilities' },
-  { path: 'src/lib/svelte/state', name: 'Svelte State' },
-  { path: 'src/lib/svelte/ui', name: 'Atomic UI Components' },
-  { path: 'src/lib/svelte/features', name: 'Features' },
-  { path: 'src/lib/svelte/widgets', name: 'Widgets' },
-  { path: 'src/lib/svelte/pages', name: 'Pages' },
+  { path: 'src/lib/js', name: 'js' },
+  { path: 'src/lib/svelte/state', name: 'state' },
+  { path: 'src/lib/svelte/ui', name: 'ui' },
+  { path: 'src/lib/svelte/features', name: 'features' },
+  { path: 'src/lib/svelte/widgets', name: 'widgets' },
+  { path: 'src/lib/svelte/pages', name: 'pages' },
 ];
 
+const MAX_DESC = 50; // символов в описании
+const LINE_BUDGET = 68; // байт на строку MAP (имя + тире + описание)
 const warnings = [];
 
-function getModuleDescription(modPath, modName) {
-  // 1. Try *.schema.json description
+/**
+ * Краткое описание: первое предложение, обрезка по границе слова
+ * под байтовый бюджет строки MAP (кириллица = 2 байта на символ).
+ */
+function shortText(raw, nameLength = 0) {
+  if (!raw) return '';
+  const whole = String(raw).replace(/\s+/g, ' ').trim();
+  const stop = whole.search(/[.!?](\s|$)/);
+  const sentence = (stop > 0 ? whole.slice(0, stop) : whole).trim();
+  const prefix = 2 + 3 + nameLength + 1 + 3; // "- `name` — "
+  const charBudget = Math.max(8, Math.min(MAX_DESC, Math.floor((LINE_BUDGET - prefix) / 2)));
+
+  const words = sentence.split(' ');
+  const out = [];
+  let len = 0;
+  for (const w of words) {
+    const add = len ? w.length + 1 : w.length;
+    if (len + add > charBudget) break;
+    out.push(w);
+    len += add;
+  }
+  const DANGLING = /^(?:и|в|во|на|по|из|за|от|до|с|со|к|ко|о|об|для|при|как|что|или|а|но)$/i;
+  while (out.length > 1 && DANGLING.test(out[out.length - 1])) out.pop();
+  const text = out.length ? out.join(' ') : words[0].slice(0, charBudget);
+  return text.replace(/[\s,;:—–-]+$/, '').trim();
+}
+
+function commentFirstLine(content) {
+  const block = content.match(/^\s*\/\*\*\s*\n\s*\*\s*(.+)/);
+  if (block) return block[1];
+  const line = content.match(/^\s*\/\/\s*(.+)/m);
+  return line ? line[1] : '';
+}
+
+function describe(modPath, modName) {
+  let files = [];
   try {
-    const files = fs.readdirSync(modPath);
-    for (const file of files) {
-      if (file.endsWith('.schema.json')) {
-        const content = fs.readFileSync(path.join(modPath, file), 'utf8');
-        const json = JSON.parse(content);
-        if (json.description && typeof json.description === 'string') {
-          return json.description.slice(0, 65);
-        }
-      }
+    files = fs.readdirSync(modPath);
+  } catch {
+    return modName;
+  }
+  for (const file of files) {
+    if (!file.endsWith('.schema.json')) continue;
+    try {
+      const json = JSON.parse(fs.readFileSync(path.join(modPath, file), 'utf8'));
+      const text = shortText(json.description, modName.length);
+      if (text) return text;
+    } catch {
+      /* битый schema — идём дальше */
     }
-    // 2. Try code comments in js/svelte files
-    for (const file of files) {
-      if (file.endsWith('.js') || file.endsWith('.svelte')) {
-        const content = fs.readFileSync(path.join(modPath, file), 'utf8');
-        const match = content.match(/\/\/\s*(.+)|\/\*\*\s*\n\s*\*\s*(.+)/);
-        if (match) {
-          const desc = match[1] || match[2];
-          if (desc) return desc.trim().slice(0, 65);
-        }
-      }
-    }
-  } catch (e) {
-    // ignore
+  }
+  for (const file of files) {
+    if (file === 'index.js' || (!file.endsWith('.js') && !file.endsWith('.svelte'))) continue;
+    const text = shortText(commentFirstLine(fs.readFileSync(path.join(modPath, file), 'utf8')), modName.length);
+    if (text) return text;
   }
   return modName;
 }
 
-// 1. Audit modules & collect map data
-const mapSections = [];
+// 1. Аудит атомарных модулей + сбор строк MAP
+const lines = [];
 
 for (const layer of layers) {
   if (!fs.existsSync(layer.path)) continue;
-  const items = fs.readdirSync(layer.path, { withFileTypes: true });
   const modules = [];
+  const entries = fs
+    .readdirSync(layer.path, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .sort((a, b) => a.name.localeCompare(b.name));
 
-  for (const item of items) {
-    if (item.isDirectory()) {
-      const modPath = path.join(layer.path, item.name);
-      const modFiles = fs.readdirSync(modPath);
-      
-      const hasIndex = modFiles.includes('index.js');
-      const hasSchema = modFiles.some(f => f.endsWith('.schema.json'));
-
-      if (!hasIndex || !hasSchema) {
-        warnings.push(`⚠️ [AI-SYNC] Missing index.js or *.schema.json in: ${modPath}`);
-      }
-
-      const desc = getModuleDescription(modPath, item.name);
-      modules.push({ name: item.name, path: `${layer.path}/${item.name}/`, desc });
-    }
-  }
-
-  if (modules.length > 0) {
-    mapSections.push({ name: layer.name, items: modules });
-  }
-}
-
-// Scan src/routes
-const routesPath = 'src/routes';
-const routesList = [];
-function scanRoutes(dir, prefix = '') {
-  if (!fs.existsSync(dir)) return;
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
   for (const entry of entries) {
-    const fullPath = path.join(dir, entry.name);
+    const modPath = `${layer.path}/${entry.name}`;
+    const modFiles = fs.readdirSync(modPath);
+    const hasIndex = modFiles.includes('index.js');
+    const hasSchema = modFiles.some((f) => f.endsWith('.schema.json'));
+    if (!hasIndex || !hasSchema) warnings.push(modPath);
+
+    const desc = describe(modPath, entry.name);
+    modules.push(`- \`${entry.name}\` — ${desc}`);
+  }
+  if (modules.length) lines.push(`**${layer.name}**`, ...modules);
+}
+
+// 2. Роуты
+const routeLines = [];
+(function walk(dir, prefix) {
+  if (!fs.existsSync(dir)) return;
+  const entries = fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+  for (const entry of entries) {
+    const rel = `${prefix}/${entry.name}`;
     if (entry.isDirectory()) {
-      scanRoutes(fullPath, `${prefix}/${entry.name}`);
+      walk(path.join(dir, entry.name), rel);
     } else if (entry.name === '+page.svelte' || entry.name === '+layout.svelte') {
-      routesList.push(`${routesPath}${prefix}/${entry.name}`);
+      routeLines.push(`- \`${rel.replace(/^\//, '')}\``);
     }
   }
-}
-scanRoutes(routesPath);
+})('src/routes', '');
+if (routeLines.length) lines.push('**routes**', ...routeLines);
 
-// Print warnings
-if (warnings.length > 0) {
-  warnings.forEach(w => console.warn(w));
-} else {
-  console.log('✅ [AI-SYNC] All atomic modules verified successfully.');
-}
-
-// 2. Generate .ai/MAP.md
-let mapContent = '<!-- Auto-generated by npm run ai:sync. Do not edit manually. -->\n\n# Project Map (.ai/MAP.md)\n\n';
-
-for (const section of mapSections) {
-  mapContent += `## ${section.name}\n`;
-  for (const mod of section.items) {
-    mapContent += `- \`${mod.path}\` — ${mod.desc}\n`;
-  }
-  mapContent += '\n';
-}
-
-if (routesList.length > 0) {
-  mapContent += '## Routes (`src/routes`)\n';
-  for (const route of routesList) {
-    mapContent += `- \`${route}\`\n`;
-  }
-  mapContent += '\n';
-}
+// 3. Запись .ai/MAP.md (компактно без пустых строк между разделами)
+const mapContent = `<!-- Auto-generated by npm run ai:sync. Do not edit manually. -->\n\n${lines.join('\n')}\n`;
 
 fs.mkdirSync('.ai', { recursive: true });
 fs.writeFileSync('.ai/MAP.md', mapContent, 'utf8');
-console.log('✨ [AI-SYNC] .ai/MAP.md successfully generated.');
+
+if (warnings.length) warnings.forEach((p) => console.warn(`⚠️ [AI-SYNC] Missing index.js or *.schema.json in: ${p}`));
+else console.log('✅ [AI-SYNC] All atomic modules verified.');
+console.log(`✨ [AI-SYNC] .ai/MAP.md generated: ${Buffer.byteLength(mapContent, 'utf8')} bytes`);

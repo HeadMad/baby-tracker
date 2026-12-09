@@ -1,7 +1,8 @@
 # AI State (.ai/STATE.md)
-- Last Commit: Add scripts/ai-sync.js and automate MAP.md generation & module auditing
-- Active Task: Finalizing context economy tooling and atomic architecture protocol
+- Last Commit: Optimize ai-sync.js, remove empty lines, verify modules Diary & Stats
+- Active Task: Code review & compression of context files complete
 - Next Steps:
-  1. Run npm run ai:sync before every commit
-  2. Maintain strict schema-first and atomic layering rules
-- Constraints: Do not modify source code in src/; keep state under 20 lines.
+  1. Run `npm run ai:sync && npm run check` before every commit
+  2. Maintain atomic module structure with index.js and *.schema.json
+  3. Keep .ai/MAP.md under 4KB via UTF-8 (kyr: 2 bytes/char)
+- Constraints: .env not in .gitignore index; no source code changes; state ≤20 lines.

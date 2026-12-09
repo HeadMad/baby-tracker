@@ -1,0 +1,39 @@
+{
+  "name": "StatsModule",
+  "type": "utility",
+  "framework": "vanilla-js",
+  "description": "Ряды чисел для диаграмм вкладки «Отчёты»: подётный подсчёт по типам модулей",
+  "imports": [
+    "../Date/date.js",
+    "../Format/format.js",
+    "../Modules/modules.js"
+  ],
+  "functions": [
+    {
+      "name": "reportCharts",
+      "description": "Готовые столбики для диаграмм отчётов за N дней",
+      "parameters": [
+        {
+          "name": "db",
+          "type": "object",
+          "description": "Хранилище: записи всех модулей и activeChildId"
+        },
+        {
+          "name": "modules",
+          "type": "Array<object>",
+          "description": "Установленные модули в нужном порядке"
+        },
+        {
+          "name": "days",
+          "type": "number",
+          "description": "Сколько дней показывать (по умолчанию 7)"
+        }
+      ],
+      "returns": {
+        "type": "Array<{key:string,title:string,icon:string,tone:string,unit:string,points:Array<{date:string,label:string,value:number}>,total:number,totalLabel:string}>",
+        "description": "Массив описаний диаграмм с точками по дням"
+      }
+    }
+  ],
+  "exports": ["reportCharts"]
+}
