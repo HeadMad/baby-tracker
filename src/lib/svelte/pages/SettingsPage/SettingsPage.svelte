@@ -7,11 +7,8 @@
 	 * то, что не относится к модулям: профили, синхронизация, бэкап, сброс.
 	 *
 	 * Тема переехала из карточки «Данные» в шапку страницы: одна иконка, клик по ней
-	 * переключает тёмная → светлая → системная. Это настройка на один тап, держать её
-	 * в списке кнопок было незачем.
-	 *
-	 * Настроек ребёнка здесь больше нет: имя, дата рождения и аватарка живут
-	 * в поповере на шапке экрана детей.
+	 * переключает тёмная → светлая → системная. Это настройка на один тап, держать
+	 * её в списке кнопок было незачем.
 	 */
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
@@ -77,9 +74,11 @@
 		порядке — так они и встанут на страницах.
 	</p>
 
-	{#each BLOCK_ORDER as block (block)}
-		<ModuleList {block} />
-	{/each}
+	<div class="blocks-stack">
+		{#each BLOCK_ORDER as block (block)}
+			<ModuleList {block} />
+		{/each}
+	</div>
 
 	<UiCard title="Профили" icon="mom">
 		<div class="people">
@@ -127,34 +126,64 @@
 			</UiButton>
 		{/if}
 		<p class="hint">
-			Общая база для родственников появится на Supabase: вход, приглашение по ссылке и
-			сшивка записей по id. Форма входа уже готова — менять придётся только проверку кода.
+			Общая база для родственников появится на Supabase: вход, приглашение по
+			ссылке, синхронизация в реальном времени.
 		</p>
 	</UiCard>
 
 	<UiCard title="Данные" icon="download">
-		<UiButton variant="ghost" icon="download" block onclick={() => trackerState.exportBackup()}>
-			Скачать бэкап
-		</UiButton>
-		<UiButton variant="ghost" icon="upload" block onclick={() => fileInput?.click()}>
-			Восстановить из файла
-		</UiButton>
-		<input bind:this={fileInput} type="file" accept="application/json" onchange={importFile} hidden />
-		<UiButton variant="danger" icon="trash" block onclick={reset}>Удалить все данные</UiButton>
+		<div class="data-actions">
+			<UiButton
+				variant="secondary"
+				icon="download"
+				block
+				onclick={() => trackerState.exportBackup()}
+			>
+				Скачать бэкап (JSON)
+			</UiButton>
+			<UiButton
+				variant="secondary"
+				icon="upload"
+				block
+				onclick={() => fileInput?.click()}
+			>
+				Восстановить из файла
+			</UiButton>
+			<input
+				bind:this={fileInput}
+				type="file"
+				accept=".json"
+				style="display: none"
+				onchange={importFile}
+			/>
+			<UiButton variant="danger" icon="trash" block onclick={reset}>
+				Удалить все данные
+			</UiButton>
+		</div>
 	</UiCard>
 </div>
 
 <style>
+	.page-enter {
+		display: flex;
+		flex-direction: column;
+		gap: var(--sp-6);
+		padding-bottom: var(--sp-12);
+	}
 	.page-head {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--sp-4);
-		margin-bottom: var(--sp-2);
+	}
+	.page-title {
+		font-size: var(--fs-2xl);
+		font-weight: 700;
+		color: var(--text);
+		margin: 0;
 	}
 	.theme-btn {
-		width: 44px;
-		height: 44px;
+		width: 40px;
+		height: 40px;
 		border-radius: 50%;
 		display: grid;
 		place-items: center;
@@ -162,62 +191,87 @@
 		border: none;
 		color: var(--text);
 		cursor: pointer;
-		flex-shrink: 0;
 	}
 	.theme-btn:active {
 		transform: scale(0.95);
 	}
 	.lead {
-		margin: calc(var(--sp-1) * -1) var(--sp-1) var(--sp-6);
-		line-height: 1.5;
+		font-size: var(--fs-md);
+		line-height: var(--lh-relaxed);
+		margin: 0;
+	}
+	.blocks-stack {
+		display: flex;
+		flex-direction: column;
+		gap: var(--sp-6);
+		margin-bottom: var(--sp-6);
 	}
 	.people {
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-3);
+		gap: var(--sp-2);
 	}
 	.person {
+		width: 100%;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--sp-4);
-		padding: var(--sp-5);
-		border-radius: var(--r-md);
+		padding: var(--sp-4);
 		background: var(--card2);
 		border: none;
+		border-radius: var(--r-md);
 		color: var(--text);
-		text-align: left;
 		cursor: pointer;
+		text-align: left;
 	}
-	.person strong {
-		display: block;
-		font-size: var(--fs-md);
-	}
-	.person .muted {
-		display: block;
-		margin-top: 2px;
+	.person:active {
+		filter: brightness(0.95);
 	}
 	.p-txt {
-		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+	.p-txt strong {
+		font-size: var(--fs-md);
+		font-weight: 600;
+	}
+	.p-txt .muted {
+		font-size: var(--fs-sm);
 	}
 	.auth-row {
 		display: flex;
 		align-items: center;
-		gap: var(--sp-5);
-		padding: var(--sp-5);
-		border-radius: var(--r-md);
-		background: var(--card2);
-		margin-bottom: var(--sp-5);
+		gap: var(--sp-4);
+		padding: var(--sp-3) 0 var(--sp-5);
 	}
 	.dot {
-		width: 10px;
-		height: 10px;
+		width: 12px;
+		height: 12px;
 		border-radius: 50%;
 		background: var(--dim);
-		flex-shrink: 0;
 	}
 	.dot.on {
-		background: var(--mint);
-		box-shadow: 0 0 0 4px color-mix(in srgb, var(--mint) 20%, transparent);
+		background: var(--ok);
+		box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 20%, transparent);
+	}
+	.auth-row strong {
+		font-size: var(--fs-md);
+		color: var(--text);
+	}
+	.auth-row .muted {
+		font-size: var(--fs-sm);
+		margin-top: 2px;
+	}
+	.data-actions {
+		display: flex;
+		flex-direction: column;
+		gap: var(--sp-4);
+	}
+	.hint {
+		font-size: var(--fs-sm);
+		line-height: var(--lh-relaxed);
+		color: var(--dim);
+		margin: var(--sp-4) 0 0;
 	}
 </style>

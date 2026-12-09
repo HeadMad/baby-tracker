@@ -20,7 +20,6 @@
 
 	let listEl = $state(null);
 	let sortingEnabled = $state(false);
-	let menuOpen = $state(false);
 
 	/** { id, from, startY, dy, over, heights } — null, когда ничего не тащат */
 	let drag = $state(null);
@@ -114,42 +113,45 @@
 		</div>
 		<em class="count">{modules.length}</em>
 
-		<div class="menu-wrap">
-			<button
-				class="menu-btn"
-				onclick={() => (menuOpen = !menuOpen)}
-				aria-label="Меню блока"
-				aria-expanded={menuOpen}
-				type="button"
-			>
-				<UiIcon name="more" size={18} />
-			</button>
+		<UiMenu align="end" wide>
+			{#snippet trigger({ toggle })}
+				<button
+					class="menu-btn"
+					onclick={toggle}
+					aria-label="Меню блока"
+					type="button"
+				>
+					<UiIcon name="more" size={18} />
+				</button>
+			{/snippet}
 
-			<UiMenu bind:open={menuOpen}>
-				<button
-					class="menu-item"
-					onclick={() => {
-						sortingEnabled = !sortingEnabled;
-						menuOpen = false;
-					}}
-					type="button"
-				>
-					<UiIcon name={sortingEnabled ? 'check' : 'chevron'} size={15} />
-					{sortingEnabled ? 'Выключить сортировку' : 'Включить сортировку'}
-				</button>
-				<button
-					class="menu-item"
-					onclick={() => {
-						addModule();
-						menuOpen = false;
-					}}
-					type="button"
-				>
-					<UiIcon name="plus" size={15} />
-					Добавить модуль
-				</button>
-			</UiMenu>
-		</div>
+			{#snippet content({ close })}
+				<div class="menu-items">
+					<button
+						class="menu-item"
+						onclick={() => {
+							sortingEnabled = !sortingEnabled;
+							close();
+						}}
+						type="button"
+					>
+						<UiIcon name={sortingEnabled ? 'check' : 'chevron'} size={15} />
+						<span>{sortingEnabled ? 'Выключить сортировку' : 'Включить сортировку'}</span>
+					</button>
+					<button
+						class="menu-item"
+						onclick={() => {
+							addModule();
+							close();
+						}}
+						type="button"
+					>
+						<UiIcon name="plus" size={15} />
+						<span>Добавить модуль</span>
+					</button>
+				</div>
+			{/snippet}
+		</UiMenu>
 	</header>
 
 	{#if modules.length}
@@ -222,11 +224,6 @@
 		border-radius: 999px;
 		flex-shrink: 0;
 	}
-	.menu-wrap {
-		position: relative;
-		display: flex;
-		align-items: center;
-	}
 	.menu-btn {
 		width: 32px;
 		height: 32px;
@@ -238,10 +235,14 @@
 		cursor: pointer;
 		border-radius: var(--r-sm);
 	}
-	.menu-btn:hover,
-	.menu-btn[aria-expanded="true"] {
+	.menu-btn:hover {
 		background: var(--card2);
 		color: var(--text);
+	}
+	.menu-items {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
 	}
 	.menu-item {
 		width: 100%;
@@ -257,6 +258,7 @@
 		cursor: pointer;
 		text-align: left;
 		white-space: nowrap;
+		border-radius: var(--r-sm);
 	}
 	.menu-item:hover {
 		background: var(--card2);
