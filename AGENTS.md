@@ -1,3 +1,2 @@
-Все правила работы, протокол коммитов и архитектура проекта находятся в файле `CLAUDE.md` в корне репозитория.
-Начни работу с его чтения.
-Не сканируй репозиторий целиком — карта файлов лежит в `.ai/MAP.md`, состояние — в `.ai/STATE.md`.
+# AI Agents Guide
+Read [CLAUDE.md](./CLAUDE.md) for strict agent protocols, atomic architecture layering rules, and context economy guidelines.

@@ -1,26 +1,7 @@
-# STATE.md — оперативная память
-
-- **Проект:** «Малыш» — офлайн-трекер новорождённого. SvelteKit 2 + Svelte 5 (руны), `adapter-static`, PWA.
-- **Статус:** итерация v8 закрыта. Сборка и `npm run check` проходят (0 ошибок, 2 старых a11y-предупреждения в `UiModal`).
-- **Прод:** <https://baby-tracker.headmad.ru>, деплой автоматический из `main` через `.github/workflows/deploy.yml`.
-
-## Последнее сделано
-- `chore(ai)`: `CLAUDE.md` — единая точка входа, `AGENTS.md` — мост для других моделей, старый `AGENT.md` удалён.
-- `.ai/` сжата до двух файлов: `MAP.md` (карта всех файлов `src/`) и `STATE.md`. Каталог, конвенции и роутер задач перенесены сюда и в `CLAUDE.md`.
-- До этого: типовой модуль «Напоминания» — список + шторка из трёх строк (`RemindersCard`), тип `reminders` переведён из `generic` в `repeatable`.
-
-## Активная задача
-Из `docs/TASKS.md`, секция «Дальше — ближайшее (без сервера)»:
-**экран выбора ребёнка в дневнике** — сейчас дневник всегда показывает активного ребёнка.
-
-## Следующий шаг
-1. Прочитать `docs/TASKS.md` (секция «Дальше») и `src/lib/svelte/pages/DiaryPage/DiaryPage.svelte`.
-2. Состояние ребёнка уже есть: `trackerState.activeChildId` + переключатель в `AppHeader` — переиспользовать, а не заводить второй.
-3. После правки: `npm run check` → `git commit` → `git push`, обновив этот файл.
-
-## Критичные ограничения
-- Данные только в `localStorage` (`baby_tracker_db_v1`); бэкенда нет, Supabase опционален и выключен.
-- Пути — только через `base` из `$app/paths`; домен задаётся в `static/CNAME`.
-- Изменение `sw.js` требует подъёма версии `CACHE`.
-- `.env` не коммитится; в репозитории только `.env.example`.
-- Ветка одна — `main`; пуш в неё сразу публикует сайт.
+# AI State (.ai/STATE.md)
+- Last Commit: Optimize AI context files and schema-first protocol structure
+- Active Task: Reorganize repository documentation and context economy setup
+- Next Steps:
+  1. Verify git status and check references in README.md
+  2. Commit and push changes to main branch
+- Constraints: Do not modify source code in src/; keep state under 30 lines; use schema-first approach.
