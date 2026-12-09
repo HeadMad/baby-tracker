@@ -29,8 +29,8 @@
 		margin-bottom: var(--sp-3);
 	}
 	.lbl {
-		font-size: var(--fs-xs);
-		color: var(--dim);
+		font-size: var(--fs-sm);
+		color: var(--text);
 		font-weight: 600;
 	}
 	.control-wrap {
@@ -44,9 +44,10 @@
 	.sel {
 		appearance: none;
 		width: 100%;
-		padding: 5px 8px;
+		padding: 3px 8px;
 		padding-right: var(--sp-10);
 		font-size: var(--fs-sm);
+		height: 30px;
 	}
 	.sel-wrap::after {
 		content: '';

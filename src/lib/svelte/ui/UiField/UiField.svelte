@@ -48,8 +48,8 @@
 		margin-bottom: var(--sp-3);
 	}
 	.lbl {
-		font-size: var(--fs-xs);
-		color: var(--dim);
+		font-size: var(--fs-sm);
+		color: var(--text);
 		font-weight: 600;
 	}
 	.control-wrap {
@@ -58,8 +58,9 @@
 		gap: 2px;
 	}
 	.input {
-		padding: 5px 8px;
+		padding: 3px 8px;
 		font-size: var(--fs-sm);
+		height: 30px;
 	}
 	.hint {
 		font-size: var(--fs-xs);

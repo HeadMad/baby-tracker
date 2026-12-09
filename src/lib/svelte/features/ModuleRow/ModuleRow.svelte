@@ -23,6 +23,10 @@
 
 	let expanded = $state(false);
 
+	export function collapse() {
+		expanded = false;
+	}
+
 	const meta = $derived(MODULE_TYPES[instance.type]);
 	const label = $derived(instance.settings?.title || instance.title || meta?.label || instance.type);
 	const icon = $derived(instance.settings?.icon || instance.icon || meta?.icon || 'settings');
@@ -205,11 +209,11 @@
 	   и читается как вложенная карточка. Фон --bg, а не --card2: у .input в global.css
 	   заливка --card2, на такой подложке поля остались бы с одной рамкой. */
 	.acc {
-		margin: var(--sp-1) 0 var(--sp-4);
-		padding: var(--sp-4);
+		margin: var(--sp-2) 0 var(--sp-5);
+		padding: var(--sp-6) var(--sp-6);
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-3);
+		gap: var(--sp-4);
 		background: var(--card2);
 		border-radius: var(--r-md);
 		animation: acc-in var(--dur-base) var(--ease);
