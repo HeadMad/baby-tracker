@@ -3,15 +3,12 @@
 	 * ModuleList — блок модулей одного раздела на экране настроек.
 	 *
 	 * Порядок строк — это порядок карточек на странице: перетащили здесь, поменялось там.
-	 * Перетаскивание своё, на Pointer Events, и оно видимое: строка поднимается
-	 * с тенью и едет за пальцем, остальные расходятся, освобождая место. Системный
-	 * HTML5-DnD так не умеет (нет теней, нет промежуточного положения), а на тач-экранах
-	 * его просто нет — поэтому свои обработчики, а не draggable.
-	 *
-	 * Ширина блока фиксирована, высоты строк измеряются при старте — пересчёт позиций
-	 * идёт по ним, а не по индексам, поэтому строки разной высоты не ломают расстановку.
+	 * Справа у каждого блока есть иконка меню («три точки»): по нажатию открывается поповер
+	 * с пунктами «Включить сортировку» и «Добавить модуль».
+	 * Пока сортировка выключена (по умолчанию), ручки перетаскивания (grip) скрыты.
 	 */
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
+	import UiMenu from '$lib/svelte/ui/UiMenu/index.js';
 	import ModuleRow from '../ModuleRow/index.js';
 	import { trackerState, uiState } from '$lib/svelte/state/index.js';
 	import { BLOCKS, typesFor } from '$lib/js/Modules/index.js';
@@ -22,11 +19,14 @@
 	const modules = $derived(trackerState.allModules(block));
 
 	let listEl = $state(null);
+	let sortingEnabled = $state(false);
+	let menuOpen = $state(false);
 
 	/** { id, from, startY, dy, over, heights } — null, когда ничего не тащат */
 	let drag = $state(null);
 
 	function grab(e, id) {
+		if (!sortingEnabled) return;
 		if (e.pointerType === 'mouse' && e.button !== 0) return;
 		const nodes = Array.from(listEl?.querySelectorAll('li.mod') ?? []);
 		const from = modules.findIndex((m) => m.id === id);
@@ -42,7 +42,6 @@
 		};
 	}
 
-	/** Куда встанет строка, если отпустить сейчас: по центру перетаскиваемой */
 	function targetFor(state, dy) {
 		const tops = [];
 		let y = 0;
@@ -56,7 +55,6 @@
 		return Math.max(0, Math.min(state.heights.length - 1, idx));
 	}
 
-	/** Смещение строки в пикселях: приподнимаем всё, что между «откуда» и «куда» */
 	function offsetFor(i) {
 		if (!drag) return 0;
 		if (i === drag.from) return drag.dy;
@@ -96,13 +94,8 @@
 		};
 	});
 
-	function add() {
-		/* Сначала предлагаем то, чего в блоке ещё нет. Если все готовые модули уже стоят —
-		   добавляем типовой: название и иконка задаются в настройках, поэтому кнопка
-		   никогда не бывает бесполезной. */
+	function addModule() {
 		const used = new Set(modules.map((m) => m.type));
-		/* Типовой модуль («Напоминания») не добавляем автоматом вместо незанятых:
-		   он работает только как запасной вариант, когда готовые уже стоят. */
 		const free = typesFor(block).filter(
 			(t) => t.block === block && !t.generic && !t.repeatable && !used.has(t.id)
 		);
@@ -120,6 +113,43 @@
 			<span class="muted">{meta.hint}</span>
 		</div>
 		<em class="count">{modules.length}</em>
+
+		<div class="menu-wrap">
+			<button
+				class="menu-btn"
+				onclick={() => (menuOpen = !menuOpen)}
+				aria-label="Меню блока"
+				aria-expanded={menuOpen}
+				type="button"
+			>
+				<UiIcon name="more" size={18} />
+			</button>
+
+			<UiMenu bind:open={menuOpen}>
+				<button
+					class="menu-item"
+					onclick={() => {
+						sortingEnabled = !sortingEnabled;
+						menuOpen = false;
+					}}
+					type="button"
+				>
+					<UiIcon name={sortingEnabled ? 'check' : 'chevron'} size={15} />
+					{sortingEnabled ? 'Выключить сортировку' : 'Включить сортировку'}
+				</button>
+				<button
+					class="menu-item"
+					onclick={() => {
+						addModule();
+						menuOpen = false;
+					}}
+					type="button"
+				>
+					<UiIcon name="plus" size={15} />
+					Добавить модуль
+				</button>
+			</UiMenu>
+		</div>
 	</header>
 
 	{#if modules.length}
@@ -133,90 +163,114 @@
 					dragging={drag?.id === instance.id}
 					offset={offsetFor(i)}
 					canRemove={modules.length > 1}
+					{sortingEnabled}
 				/>
 			{/each}
 		</ul>
 	{:else}
 		<p class="empty muted">Пока пусто — добавьте первый модуль.</p>
 	{/if}
-
-	<button class="add" onclick={add} type="button">
-		<UiIcon name="plus" size={16} />
-		Добавить модуль
-	</button>
 </section>
 
 <style>
 	.block {
 		background: var(--card);
 		border: 1px solid var(--border);
-		border-radius: var(--r-xl);
-		padding: 0 var(--sp-6) var(--sp-5);
-		margin-bottom: var(--sp-7);
+		border-radius: var(--r-lg);
+		padding: var(--sp-5) var(--sp-6);
+		display: flex;
+		flex-direction: column;
+		gap: var(--sp-4);
 	}
 	.block-head {
 		display: flex;
 		align-items: center;
 		gap: var(--sp-4);
-		padding: var(--sp-5) 0;
-		border-bottom: 1px solid var(--border);
-	}
-	.head-txt {
-		min-width: 0;
-	}
-	.block-head h3 {
-		font-size: var(--fs-base);
-		font-weight: 700;
-	}
-	.block-head .muted {
-		display: block;
-		font-size: var(--fs-xs);
-		margin-top: 2px;
 	}
 	.block-icon {
 		width: 36px;
 		height: 36px;
-		border-radius: var(--r-sm);
+		border-radius: var(--r-md);
 		display: grid;
 		place-items: center;
-		background: var(--accent-soft);
-		color: var(--accent);
+		background: var(--card2);
+		color: var(--primary);
 		flex-shrink: 0;
 	}
+	.head-txt {
+		flex: 1;
+		min-width: 0;
+	}
+	.head-txt h3 {
+		font-size: var(--fs-md);
+		font-weight: 600;
+		color: var(--text);
+		margin: 0;
+	}
+	.head-txt .muted {
+		font-size: var(--fs-xs);
+		display: block;
+		margin-top: 2px;
+	}
 	.count {
-		margin-left: auto;
 		font-style: normal;
-		font-size: var(--fs-sm);
+		font-size: var(--fs-xs);
+		font-weight: 600;
+		background: var(--card2);
 		color: var(--dim);
-		font-variant-numeric: tabular-nums;
+		padding: 2px 8px;
+		border-radius: 999px;
+		flex-shrink: 0;
 	}
-	.mods {
-		list-style: none;
+	.menu-wrap {
 		position: relative;
+		display: flex;
+		align-items: center;
 	}
-	.dragging-active {
-		user-select: none;
+	.menu-btn {
+		width: 32px;
+		height: 32px;
+		display: grid;
+		place-items: center;
+		border: none;
+		background: transparent;
+		color: var(--dim);
+		cursor: pointer;
+		border-radius: var(--r-sm);
 	}
-	.empty {
-		padding: var(--sp-6) 0;
+	.menu-btn:hover,
+	.menu-btn[aria-expanded="true"] {
+		background: var(--card2);
+		color: var(--text);
 	}
-	.add {
-		margin-top: var(--sp-4);
+	.menu-item {
 		width: 100%;
 		display: flex;
 		align-items: center;
-		justify-content: center;
 		gap: var(--sp-3);
-		min-height: var(--tap);
-		border: 1px dashed var(--border);
-		border-radius: var(--r-md);
+		padding: var(--sp-3) var(--sp-4);
 		background: transparent;
-		color: var(--dim);
+		border: none;
+		color: var(--text);
 		font-size: var(--fs-sm);
-		font-weight: 600;
+		font-weight: 500;
 		cursor: pointer;
+		text-align: left;
+		white-space: nowrap;
 	}
-	.add:active {
+	.menu-item:hover {
 		background: var(--card2);
+	}
+	.mods {
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+	}
+	.empty {
+		margin: 0;
+		padding: var(--sp-4) 0;
+		text-align: center;
+		font-size: var(--fs-sm);
 	}
 </style>

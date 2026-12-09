@@ -1,6 +1,7 @@
 # AI State (.ai/STATE.md)
-- Last commit: Move drag grip to the right side of ModuleRow in settings
-- Active task: UI adjustment for module row drag handles complete
+- Last commit: Translate schema descriptions to English for token economy
+- Active task: Block header menu with sorting toggle and add module implemented
 - Next steps:
-  1. Run `npm run ai:sync && npm run check` before commit
-- Constraints: src/ untouched except ModuleRow and Icons; .env ignored; state ≤ 20 lines.
+  1. Commit and push changes
+- Constraints: .env ignored; state ≤ 20 lines.
+EOF

@@ -2,12 +2,8 @@
 	/**
 	 * ModuleRow — строка модуля на экране настроек.
 	 *
-	 * Слева ручка перетаскивания, затем иконка, название и — одним касанием —
-	 * спойлер настроек. Название и стрелка делают одно и то же: раскрывают форму
-	 * под строкой. Стрелок «выше/ниже» больше нет: порядок меняется перетаскиванием,
-	 * а на телефоне — тем же жестом (Pointer Events).
-	 *
-	 * Сама форма — ModuleSettingsForm, та же, что открывается с карточки на странице.
+	 * Слева ручка перетаскивания (если включена сортировка), затем иконка, название и
+	 * спойлер настроек, а справа — переключатель вкл/выкл.
 	 */
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import UiSwitch from '$lib/svelte/ui/UiSwitch/index.js';
@@ -21,7 +17,8 @@
 		onGrab = null,
 		dragging = false,
 		offset = 0,
-		canRemove = true
+		canRemove = true,
+		sortingEnabled = false
 	} = $props();
 
 	let expanded = $state(false);
@@ -45,6 +42,17 @@
 	style="--off:{offset}px"
 >
 	<div class="row">
+		{#if sortingEnabled}
+			<button
+				class="grip"
+				onpointerdown={(e) => onGrab?.(e, instance.id)}
+				aria-label="Перетащить модуль"
+				type="button"
+			>
+				<UiIcon name="grip" size={16} />
+			</button>
+		{/if}
+
 		<span class="mod-icon"><UiIcon name={icon} size={17} /></span>
 
 		<button class="mod-label" onclick={toggleSpoiler} aria-expanded={expanded} type="button">
@@ -66,15 +74,6 @@
 		{/if}
 
 		<UiSwitch checked={instance.enabled} label="" onChange={() => onToggle?.(instance.id)} />
-
-		<button
-			class="grip"
-			onpointerdown={(e) => onGrab?.(e, instance.id)}
-			aria-label="Перетащить модуль"
-			type="button"
-		>
-			<UiIcon name="grip" size={16} />
-		</button>
 	</div>
 
 	{#if expanded && configurable}

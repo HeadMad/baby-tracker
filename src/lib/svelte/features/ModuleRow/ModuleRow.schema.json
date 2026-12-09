@@ -73,6 +73,13 @@
       "required": false,
       "description": "Module row item component for settings drag and drop",
       "defaultValue": true
+    },
+    {
+      "name": "sortingEnabled",
+      "type": "boolean",
+      "required": false,
+      "description": "Enable sorting drag handles",
+      "defaultValue": false
     }
   ]
 }

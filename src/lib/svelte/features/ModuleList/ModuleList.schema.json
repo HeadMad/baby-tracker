@@ -9,6 +9,10 @@
       "from": "$lib/svelte/ui/UiIcon/index.js"
     },
     {
+      "name": "UiMenu",
+      "from": "$lib/svelte/ui/UiMenu/index.js"
+    },
+    {
       "name": "ModuleRow",
       "from": "$lib/svelte/features/ModuleRow/index.js"
     },
