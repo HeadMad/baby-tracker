@@ -20,6 +20,7 @@
 
 	let listEl = $state(null);
 	let sortingEnabled = $state(false);
+	let rowRefs = $state([]);
 
 	/** { id, from, startY, dy, over, heights } — null, когда ничего не тащат */
 	let drag = $state(null);
@@ -68,13 +69,12 @@
 		const state = drag;
 		if (!state) return;
 		drag = null;
-		setTimeout(() => {
-			if (state.over === state.from) return;
-			const ids = modules.map((m) => m.id);
-			const [moved] = ids.splice(state.from, 1);
-			ids.splice(state.over, 0, moved);
-			trackerState.reorderModules(block, ids);
-		}, 160);
+		const { from, over } = state;
+		if (over === from) return;
+		const ids = modules.map((m) => m.id);
+		const [moved] = ids.splice(from, 1);
+		ids.splice(over, 0, moved);
+		trackerState.reorderModules(block, ids);
 	}
 
 	$effect(() => {
@@ -110,39 +110,12 @@
 
 <section class="block">
 	<header class="block-head">
-		{#if sortingEnabled}
-			<button
-				class="sort-toggle-btn active"
-				onclick={() => {
-					sortingEnabled = false;
-				}}
-				aria-label="Завершить сортировку"
-				type="button"
-				title="Завершить сортировку"
-			>
-				<UiIcon name="check" size={16} />
-			</button>
-		{/if}
 		<span class="block-icon"><UiIcon name={meta.icon} size={18} /></span>
 		<div class="head-txt">
 			<h3>{meta.label}</h3>
 			<span class="muted">{meta.hint}</span>
 		</div>
 		<em class="count">{modules.length}</em>
-
-		{#if sortingEnabled}
-			<button
-				class="sort-toggle-btn active"
-				onclick={() => {
-					sortingEnabled = false;
-				}}
-				aria-label="Завершить сортировку"
-				type="button"
-				title="Завершить сортировку"
-			>
-				<UiIcon name="check" size={16} />
-			</button>
-		{/if}
 
 		<UiMenu align="end" wide>
 			{#snippet trigger({ toggle })}
@@ -189,6 +162,7 @@
 		<ul class="mods" bind:this={listEl} class:dragging-active={!!drag}>
 			{#each modules as instance, i (instance.id)}
 				<ModuleRow
+					bind:this={rowRefs[i]}
 					{instance}
 					onToggle={(id) => trackerState.toggleModule(id)}
 					onRemove={modules.length > 1 ? (id) => trackerState.removeModule(id) : null}
@@ -249,38 +223,18 @@
 		font-style: normal;
 		font-size: var(--fs-xs);
 		font-weight: 600;
-		background: var(--card2);
-		color: var(--dim);
-		padding: 2px 8px;
-		border-radius: 999px;
-		flex-shrink: 0;
-	}
-	.sort-toggle-btn {
-		width: 32px;
-		height: 32px;
-		display: grid;
-		place-items: center;
-		border: none;
-		background: var(--card2);
-		color: var(--primary);
-		cursor: pointer;
-		border-radius: var(--r-sm);
-		flex-shrink: 0;
-	}
-	.sort-toggle-btn:hover {
-		background: var(--card2);
-		color: var(--text);
 	}
 	.menu-btn {
 		width: 32px;
 		height: 32px;
+		border-radius: 50%;
 		display: grid;
 		place-items: center;
-		border: none;
 		background: transparent;
+		border: none;
 		color: var(--dim);
 		cursor: pointer;
-		border-radius: var(--r-sm);
+		transition: background var(--dur-fast) ease;
 	}
 	.menu-btn:hover {
 		background: var(--card2);
@@ -289,37 +243,37 @@
 	.menu-items {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		padding: var(--sp-1);
 	}
 	.menu-item {
-		width: 100%;
 		display: flex;
 		align-items: center;
 		gap: var(--sp-3);
-		padding: var(--sp-3) var(--sp-4);
+		padding: var(--sp-2) var(--sp-3);
 		background: transparent;
 		border: none;
+		border-radius: var(--r-sm);
 		color: var(--text);
 		font-size: var(--fs-sm);
-		font-weight: 500;
 		cursor: pointer;
 		text-align: left;
 		white-space: nowrap;
-		border-radius: var(--r-sm);
 	}
 	.menu-item:hover {
 		background: var(--card2);
 	}
 	.mods {
-		margin: 0;
+		list-style: none;
 		padding: 0;
+		margin: 0;
 		display: flex;
 		flex-direction: column;
+		position: relative;
 	}
 	.empty {
-		margin: 0;
-		padding: var(--sp-4) 0;
-		text-align: center;
 		font-size: var(--fs-sm);
+		text-align: center;
+		padding: var(--sp-4) 0;
+		margin: 0;
 	}
 </style>
