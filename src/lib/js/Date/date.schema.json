@@ -2,350 +2,350 @@
   "name": "DateModule",
   "type": "utility",
   "framework": "vanilla-js",
-  "description": "Чистые функции работы с датами. Все без побочных эффектов: одна и та же дата на входе — один и тот же результат. Работают в локальной зоне, потому что приложение ведёт календарные дни, а не моменты времени. Ни одного импорта — модуль запускается в Node и безопасен при пререндере.",
+  "description": "Pure date and time utility functions",
   "imports": [],
   "functions": [
     {
       "name": "dateToStr",
-      "description": "Дата в локальное «YYYY-MM-DD». Месяц и день дополняются нулём. Локальная зона, а не UTC — иначе вечерние записи уезжали бы на следующий день.",
+      "description": "Pure date and time utility functions",
       "parameters": [
         {
           "name": "d",
           "type": "Date",
-          "description": "Дата для форматирования"
+          "description": "Pure date and time utility functions"
         }
       ],
       "returns": {
         "type": "string",
-        "description": "Строка вида 2026-12-08"
+        "description": "Pure date and time utility functions"
       }
     },
     {
       "name": "parseDate",
-      "description": "Разобрать «YYYY-MM-DD» в Date на локальную полночь. Часовой пояс не учитывается: это календарный день, а не момент времени.",
+      "description": "Pure date and time utility functions",
       "parameters": [
         {
           "name": "s",
           "type": "string",
-          "description": "Строка YYYY-MM-DD"
+          "description": "Pure date and time utility functions"
         }
       ],
       "returns": {
         "type": "Date",
-        "description": "Дата на 00:00:00 локального времени"
+        "description": "Pure date and time utility functions"
       }
     },
     {
       "name": "addDays",
-      "description": "Сдвинуть дату на n календарных дней, сохранив время суток. Переход через границу месяца и года — на совести Date.",
+      "description": "Pure date and time utility functions",
       "parameters": [
         {
           "name": "d",
           "type": "Date",
-          "description": "Исходная дата"
+          "description": "Pure date and time utility functions"
         },
         {
           "name": "n",
           "type": "number",
-          "description": "Сдвиг в днях; отрицательный — назад"
+          "description": "Pure date and time utility functions"
         }
       ],
       "returns": {
         "type": "Date",
-        "description": "Новая дата"
+        "description": "Pure date and time utility functions"
       }
     },
     {
       "name": "startOfDay",
-      "description": "Начало дня: 00:00:00.000 локального времени.",
+      "description": "Pure date and time utility functions",
       "parameters": [
         {
           "name": "d",
           "type": "Date",
-          "description": "Любая дата"
+          "description": "Pure date and time utility functions"
         }
       ],
       "returns": {
         "type": "Date",
-        "description": "Полночь того же дня"
+        "description": "Pure date and time utility functions"
       }
     },
     {
       "name": "endOfDay",
-      "description": "Конец дня: 23:59:59.999 локального времени. Верхняя граница интервала выборки.",
+      "description": "Pure date and time utility functions",
       "parameters": [
         {
           "name": "d",
           "type": "Date",
-          "description": "Любая дата"
+          "description": "Pure date and time utility functions"
         }
       ],
       "returns": {
         "type": "Date",
-        "description": "Последняя миллисекунда дня"
+        "description": "Pure date and time utility functions"
       }
     },
     {
       "name": "todayStr",
-      "description": "Сегодняшний день как «YYYY-MM-DD». Используется как ключ в коллекциях и words.",
+      "description": "Pure date and time utility functions",
       "parameters": [],
       "returns": {
         "type": "string",
-        "description": "YYYY-MM-DD текущего дня"
+        "description": "Pure date and time utility functions"
       }
     },
     {
       "name": "eventDay",
-      "description": "ISO-метка события → календарный день «YYYY-MM-DD». Так событие попадает в дневник нужного дня.",
+      "description": "Pure date and time utility functions",
       "parameters": [
         {
           "name": "iso",
           "type": "string",
-          "description": "ISO-метка события"
+          "description": "Pure date and time utility functions"
         }
       ],
       "returns": {
         "type": "string",
-        "description": "YYYY-MM-DD дня события"
+        "description": "Pure date and time utility functions"
       }
     },
     {
       "name": "isDateStr",
-      "description": "Проверить, что значение — строка формата «YYYY-MM-DD». Регулярка, без разбора в Date.",
+      "description": "Pure date and time utility functions",
       "parameters": [
         {
           "name": "v",
           "type": "any",
-          "description": "Проверяемое значение"
+          "description": "Pure date and time utility functions"
         }
       ],
       "returns": {
         "type": "boolean",
-        "description": "true, если строка соответствует формату"
+        "description": "Pure date and time utility functions"
       }
     },
     {
       "name": "validDate",
-      "description": "Проверить, что из значения получается валидная дата (не NaN). null и undefined — невалидны.",
+      "description": "Pure date and time utility functions",
       "parameters": [
         {
           "name": "v",
           "type": "any",
-          "description": "Проверяемое значение"
+          "description": "Pure date and time utility functions"
         }
       ],
       "returns": {
         "type": "boolean",
-        "description": "true, если дата парсится"
+        "description": "Pure date and time utility functions"
       }
     },
     {
       "name": "clockStr",
-      "description": "Время как «HH:MM» по локальной зоне.",
+      "description": "Pure date and time utility functions",
       "parameters": [
         {
           "name": "d",
           "type": "Date",
-          "description": "Дата со временем"
+          "description": "Pure date and time utility functions"
         }
       ],
       "returns": {
         "type": "string",
-        "description": "HH:MM"
+        "description": "Pure date and time utility functions"
       }
     },
     {
       "name": "fmtT",
-      "description": "ISO-метка → «HH:MM» для показа в лентах событий.",
+      "description": "Pure date and time utility functions",
       "parameters": [
         {
           "name": "iso",
           "type": "string",
-          "description": "ISO-метка"
+          "description": "Pure date and time utility functions"
         }
       ],
       "returns": {
         "type": "string",
-        "description": "HH:MM"
+        "description": "Pure date and time utility functions"
       }
     },
     {
       "name": "dateRu",
-      "description": "ISO или «YYYY-MM-DD» → «дд.мм.гггг». При ошибке разбора возвращает вход как есть, не бросает.",
+      "description": "Pure date and time utility functions",
       "parameters": [
         {
           "name": "s",
           "type": "string",
-          "description": "Дата в ISO или YYYY-MM-DD"
+          "description": "Pure date and time utility functions"
         }
       ],
       "returns": {
         "type": "string",
-        "description": "Дата в русском формате"
+        "description": "Pure date and time utility functions"
       }
     },
     {
       "name": "dayLab",
-      "description": "«YYYY-MM-DD» → сокращённое название дня недели: пн, вт, … Подпись на переключателе дней в дневнике.",
+      "description": "Pure date and time utility functions",
       "parameters": [
         {
           "name": "s",
           "type": "string",
-          "description": "День YYYY-MM-DD"
+          "description": "Pure date and time utility functions"
         }
       ],
       "returns": {
         "type": "string",
-        "description": "Две буквы дня недели"
+        "description": "Pure date and time utility functions"
       }
     },
     {
       "name": "fmtDateHuman",
-      "description": "«YYYY-MM-DD» → «8 декабря, понедельник». Заголовок дня в дневнике.",
+      "description": "Pure date and time utility functions",
       "parameters": [
         {
           "name": "s",
           "type": "string",
-          "description": "День YYYY-MM-DD"
+          "description": "Pure date and time utility functions"
         }
       ],
       "returns": {
         "type": "string",
-        "description": "Человекочитаемая дата"
+        "description": "Pure date and time utility functions"
       }
     },
     {
       "name": "daysBetween",
-      "description": "Разница в целых днях между двумя «YYYY-MM-DD». Округляется, поэтому переход на летнее время не даёт 23 часа за день.",
+      "description": "Pure date and time utility functions",
       "parameters": [
         {
           "name": "a",
           "type": "string",
-          "description": "Начальный день"
+          "description": "Pure date and time utility functions"
         },
         {
           "name": "b",
           "type": "string",
-          "description": "Конечный день"
+          "description": "Pure date and time utility functions"
         }
       ],
       "returns": {
         "type": "number",
-        "description": "Число дней; отрицательное, если b раньше a"
+        "description": "Pure date and time utility functions"
       }
     },
     {
       "name": "lastDays",
-      "description": "Список из n последних дней, включая сегодня, от старого к новому. Наполнение переключателя дней в дневнике.",
+      "description": "Pure date and time utility functions",
       "parameters": [
         {
           "name": "n",
           "type": "number",
-          "description": "Сколько дней вернуть"
+          "description": "Pure date and time utility functions"
         }
       ],
       "returns": {
         "type": "array",
-        "description": "Массив строк YYYY-MM-DD длиной n"
+        "description": "Pure date and time utility functions"
       }
     },
     {
       "name": "toMs",
-      "description": "ISO-метка → миллисекунды. Для сравнения и сортировки событий.",
+      "description": "Pure date and time utility functions",
       "parameters": [
         {
           "name": "iso",
           "type": "string",
-          "description": "ISO-метка"
+          "description": "Pure date and time utility functions"
         }
       ],
       "returns": {
         "type": "number",
-        "description": "Миллисекунды с эпохи"
+        "description": "Pure date and time utility functions"
       }
     },
     {
       "name": "toIso",
-      "description": "Собирает ISO из полей формы: дата 'YYYY-MM-DD' плюс время 'HH:MM' в локальной зоне устройства. Время без минут считается 09:00, битая дата даёт null — форма показывает ошибку вместо «сейчас».",
+      "description": "Pure date and time utility functions",
       "parameters": [
         {
           "name": "dateStr",
           "type": "string",
-          "description": "Дата 'YYYY-MM-DD'"
+          "description": "Pure date and time utility functions"
         },
         {
           "name": "timeStr",
           "type": "string",
-          "description": "Время 'HH:MM'"
+          "description": "Pure date and time utility functions"
         }
       ],
       "returns": {
         "type": "string|null",
-        "description": "ISO-метка или null, если дата не разобралась"
+        "description": "Pure date and time utility functions"
       }
     },
     {
       "name": "repeatFrom",
-      "description": "Первая точка серии не раньше now: то же локальное время, но не в прошлом. Нужна на сохранении — серия отсчитывается от указанной даты, а не от «сейчас».",
+      "description": "Pure date and time utility functions",
       "parameters": [
         {
           "name": "timeIso",
           "type": "string",
-          "description": "Запланированная ISO-метка"
+          "description": "Pure date and time utility functions"
         },
         {
           "name": "now",
           "type": "number",
-          "description": "Текущее время в мс",
+          "description": "Pure date and time utility functions",
           "defaultValue": "Date.now()"
         }
       ],
       "returns": {
         "type": "string|null",
-        "description": "ISO-метка следующего наступления или null для битой даты"
+        "description": "Pure date and time utility functions"
       }
     },
     {
       "name": "repeatNext",
-      "description": "Следующее наступление после указанного: всегда на сутки вперёд, даже если текущее ещё не наступило, и дальше сутками, пока не окажется в будущем. Нужна на отметке «сделано» у повторяющегося напоминания.",
+      "description": "Pure date and time utility functions",
       "parameters": [
         {
           "name": "timeIso",
           "type": "string",
-          "description": "Текущая запланированная ISO-метка"
+          "description": "Pure date and time utility functions"
         },
         {
           "name": "now",
           "type": "number",
-          "description": "Текущее время в мс",
+          "description": "Pure date and time utility functions",
           "defaultValue": "Date.now()"
         }
       ],
       "returns": {
         "type": "string|null",
-        "description": "ISO-метка следующего наступления или null для битой даты"
+        "description": "Pure date and time utility functions"
       }
     },
     {
       "name": "upcomingSlot",
-      "description": "Значение по умолчанию для новой формы: now + stepMin, секунды срезаны, минуты подняты до ближайших пяти. Возвращает обе строки, которыми заполняются поля даты и времени.",
+      "description": "Pure date and time utility functions",
       "parameters": [
         {
           "name": "stepMin",
           "type": "number",
-          "description": "На сколько минут вперёд отсчитывать",
+          "description": "Pure date and time utility functions",
           "defaultValue": 30
         },
         {
           "name": "now",
           "type": "number",
-          "description": "Текущее время в мс",
+          "description": "Pure date and time utility functions",
           "defaultValue": "Date.now()"
         }
       ],
       "returns": {
         "type": "object",
-        "description": "{date: 'YYYY-MM-DD', time: 'HH:MM'}"
+        "description": "Pure date and time utility functions"
       }
     }
   ]

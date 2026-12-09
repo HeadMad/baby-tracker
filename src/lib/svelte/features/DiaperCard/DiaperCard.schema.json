@@ -2,7 +2,7 @@
   "name": "DiaperCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Карточка подгузника. Два шага: тип (мокрый/грязный/смешанный) и для грязного — консистенция. Запись создаётся одним нажатием, показывается счётчик за сегодня.",
+  "description": "Diaper change tracking card component",
   "imports": [
     {
       "name": "UiCard",

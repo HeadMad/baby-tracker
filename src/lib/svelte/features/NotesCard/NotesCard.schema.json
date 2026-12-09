@@ -2,7 +2,7 @@
   "name": "NotesCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Заметки мамы списком. В строке списка — только первая строка заметки; нажатие раскрывает её аккордеоном (открыта всегда одна, анимация slide из svelte/transition). Внизу карточки — кнопка «Создать»: открывает UiSheet с полем и парой кнопок «Отменить» / «Сохранить» в одну строку. Заметки не привязаны к событию — это отдельная лента.",
+  "description": "Mom notes list tracking card component",
   "imports": [
     {
       "name": "UiCard",
@@ -51,14 +51,14 @@
       "type": "string",
       "required": false,
       "defaultValue": "Заметки",
-      "description": "Заголовок карточки. Приходит из настроек модуля."
+      "description": "Mom notes list tracking card component"
     },
     {
       "name": "cardId",
       "type": "string",
       "required": false,
       "defaultValue": "",
-      "description": "id модуля для UiCard: по нему запоминается свёрнутость карточки."
+      "description": "Mom notes list tracking card component"
     }
   ],
   "reads": [

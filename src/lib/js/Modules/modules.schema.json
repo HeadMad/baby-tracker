@@ -2,33 +2,33 @@
   "name": "ModulesModule",
   "type": "utility",
   "framework": "vanilla-js",
-  "description": "Реестр подключаемых модулей. Модуль — единица сборки: строка в настройках со свитчером, порядком и настройками, и один пункт интерфейса — карточка на странице либо пункт меню «три точки» в шапке. Блоки: header (общие модули шапки), child, parent, stats. Колокольчик уведомлений модулем не является — он часть шапки и не выключается. Типы полей настроек: text, number, select, toggle, icons (сетка SVG, без эмодзи). Типовой модуль: reminders — конструктор напоминаний (title, icon), из него собираются «Витамины», «Процедуры», «Приём врача»; старый reminder помечен deprecated. Модуль не знает о Svelte.",
+  "description": "Pluggable modules registry",
   "constants": [
     {
       "name": "BLOCKS",
       "type": "object",
-      "description": "Блоки: header — общие модули шапки, child, parent, stats — с label, icon и hint."
+      "description": "Pluggable modules registry"
     },
     {
       "name": "BLOCK_ORDER",
       "type": "string[]",
-      "description": "Порядок блоков в настройках: ['header','child','parent','stats']."
+      "description": "Pluggable modules registry"
     },
     {
       "name": "MODULE_TYPES",
       "type": "object",
-      "description": "Типы модулей по id: id, block, label, title, icon, description, view (что открывает модуль шапки), generic (конструктор), deprecated (устаревший тип: новые экземпляры не создаются), repeatable (типовой модуль: собирается несколько раз и сохраняет своё имя) и settings — схема полей. Типовой конструктор один — reminders: блок '*', название и иконка в настройках, у каждого экземпляра свой список напоминаний."
+      "description": "Pluggable modules registry"
     },
     {
       "name": "ICON_OPTIONS",
       "type": "object[]",
-      "description": "Иконки для универсального модуля: {value, label} из реестра SVG."
+      "description": "Pluggable modules registry"
     }
   ],
   "functions": [
     {
       "name": "typeOf",
-      "description": "Тип модуля по id или null.",
+      "description": "Pluggable modules registry",
       "parameters": [
         {
           "name": "type",
@@ -37,12 +37,12 @@
       ],
       "returns": {
         "type": "object|null",
-        "description": "Запись из MODULE_TYPES"
+        "description": "Pluggable modules registry"
       }
     },
     {
       "name": "typesFor",
-      "description": "Все типы блока, включая универсальный (block: '*').",
+      "description": "Pluggable modules registry",
       "parameters": [
         {
           "name": "block",
@@ -51,12 +51,12 @@
       ],
       "returns": {
         "type": "object[]",
-        "description": "Типы модулей блока"
+        "description": "Pluggable modules registry"
       }
     },
     {
       "name": "defaultSettings",
-      "description": "Значения настроек по умолчанию из схемы типа.",
+      "description": "Pluggable modules registry",
       "parameters": [
         {
           "name": "type",
@@ -65,12 +65,12 @@
       ],
       "returns": {
         "type": "object",
-        "description": "{ключ: default}"
+        "description": "Pluggable modules registry"
       }
     },
     {
       "name": "labelOf",
-      "description": "Подпись: settings.title перекрывает title типа, затем label.",
+      "description": "Pluggable modules registry",
       "parameters": [
         {
           "name": "instance",
@@ -79,12 +79,12 @@
       ],
       "returns": {
         "type": "string",
-        "description": "Название модуля"
+        "description": "Pluggable modules registry"
       }
     },
     {
       "name": "iconOf",
-      "description": "Иконка: settings.icon → instance.icon → иконка типа.",
+      "description": "Pluggable modules registry",
       "parameters": [
         {
           "name": "instance",
@@ -93,12 +93,12 @@
       ],
       "returns": {
         "type": "string",
-        "description": "Имя иконки из js/Icons"
+        "description": "Pluggable modules registry"
       }
     },
     {
       "name": "hasSettings",
-      "description": "Есть ли что настраивать — от этого зависит стрелка в строке и «три точки» на карточке.",
+      "description": "Pluggable modules registry",
       "parameters": [
         {
           "name": "instance",
@@ -107,12 +107,12 @@
       ],
       "returns": {
         "type": "boolean",
-        "description": "true, если в схеме есть поля"
+        "description": "Pluggable modules registry"
       }
     },
     {
       "name": "isGeneric",
-      "description": "Универсальный ли модуль (конструктор).",
+      "description": "Pluggable modules registry",
       "parameters": [
         {
           "name": "instance",
@@ -121,12 +121,12 @@
       ],
       "returns": {
         "type": "boolean",
-        "description": "true для reminder"
+        "description": "Pluggable modules registry"
       }
     },
     {
       "name": "viewOf",
-      "description": "Что открывает модуль шапки: 'noise' — шторка шума, иначе null (покажем настройки).",
+      "description": "Pluggable modules registry",
       "parameters": [
         {
           "name": "instance",
@@ -135,12 +135,12 @@
       ],
       "returns": {
         "type": "string|null",
-        "description": "Имя представления"
+        "description": "Pluggable modules registry"
       }
     },
     {
       "name": "newModuleTitle",
-      "description": "Заголовок по умолчанию для нового модуля блока.",
+      "description": "Pluggable modules registry",
       "parameters": [
         {
           "name": "type",
@@ -153,7 +153,7 @@
       ],
       "returns": {
         "type": "string",
-        "description": "Название без учёта настроек"
+        "description": "Pluggable modules registry"
       }
     }
   ]

@@ -2,7 +2,7 @@
   "name": "GenericCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Универсальный модуль-конструктор. Один компонент рисует и «Таблетки ребёнка», и «Процедуры», и «Приём врача»: различие только в настройках. Режим list ведёт отметки, meds переиспользует аптечку, note — длинные записи.",
+  "description": "Generic wrapper card for tracker modules",
   "imports": [
     {
       "name": "UiCard",
@@ -34,7 +34,7 @@
       "name": "instance",
       "type": "object",
       "required": true,
-      "description": "Экземпляр универсального модуля: settings.title, settings.icon, settings.mode."
+      "description": "Generic wrapper card for tracker modules"
     }
   ]
 }

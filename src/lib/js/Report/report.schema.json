@@ -2,7 +2,7 @@
   "name": "ReportModule",
   "type": "utility",
   "framework": "vanilla-js",
-  "description": "Текстовый отчёт для педиатра за N дней: готовый к вставке текст, а не JSON. Формат рассчитан на то, чтобы его прочитали на приёме вслух или переслали в мессенджере, поэтому это обычные строки с человеческими подписями.",
+  "description": "Plain text pediatrician report generator for N days",
   "imports": [
     {
       "name": "addDays",
@@ -44,24 +44,24 @@
   "functions": [
     {
       "name": "buildDoctorReport",
-      "description": "Собрать отчёт за последние days дней: сон по дням, кормления, подгузники, симптомы, лекарства и питание мамы.",
+      "description": "Plain text pediatrician report generator for N days",
       "parameters": [
         {
           "name": "db",
           "type": "object",
-          "description": "База целиком"
+          "description": "Plain text pediatrician report generator for N days"
         },
         {
           "name": "days",
           "type": "number",
-          "description": "Глубина отчёта в днях",
+          "description": "Plain text pediatrician report generator for N days",
           "optional": true,
           "default": 3
         }
       ],
       "returns": {
         "type": "string",
-        "description": "Готовый к вставке многострочный текст"
+        "description": "Plain text pediatrician report generator for N days"
       }
     }
   ]

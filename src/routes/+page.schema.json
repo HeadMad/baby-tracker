@@ -2,7 +2,7 @@
   "name": "+page (/)",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Маршрут «/» — экран «Дети». Только композиция: рендерит ChildrenPage. Состав карточек определяет раскладка модулей, поэтому маршрут остаётся однострочным и не ломает пререндер.",
+  "description": "/  screen and.  andand: and ChildrenPage. in    ,     and   .",
   "imports": [
     {
       "name": "ChildrenPage",

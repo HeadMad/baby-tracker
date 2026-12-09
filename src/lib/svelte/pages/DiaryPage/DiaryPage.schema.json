@@ -2,7 +2,7 @@
   "name": "DiaryPage",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Экран дневника «/diary/». Две вкладки: «Лента» — сводка за выбранный день и хронологическая лента событий из всех коллекций; «Отчёты» — столбики по дням для каждого установленного модуля и текст отчёта для педиатра с иконкой копирования. Вся тяжёлая логика — в чистых модулях Diary, Report и Stats, экран только отображает.",
+  "description": "Diary screen for viewing and filtering events",
   "imports": [
     {
       "name": "UiCard",

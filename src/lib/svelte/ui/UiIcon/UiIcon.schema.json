@@ -2,7 +2,7 @@
   "name": "UiIcon",
   "type": "component",
   "svelteVersion": 5,
-  "description": "SVG-иконка из реестра ICONS. Единственная точка вывода иконок в проекте: инлайновый <svg> со stroke=currentColor, поэтому наследует цвет текста.",
+  "description": "Registry SVG icon component",
   "imports": [
     {
       "name": "ICONS",
@@ -15,21 +15,21 @@
       "type": "string",
       "required": false,
       "defaultValue": "baby",
-      "description": "Ключ иконки в ICONS. Неизвестное имя молча откатывается к baby — компонент не падает."
+      "description": "Registry SVG icon component"
     },
     {
       "name": "size",
       "type": "number",
       "required": false,
       "defaultValue": 18,
-      "description": "Ширина и высота в пикселях (viewBox всегда 24×24, масштабируется атрибутами)."
+      "description": "Registry SVG icon component"
     },
     {
       "name": "stroke",
       "type": "number",
       "required": false,
       "defaultValue": 2,
-      "description": "Толщина обводки в единицах viewBox."
+      "description": "Registry SVG icon component"
     }
   ],
   "rendered": "<svg viewBox=\"0 0 24 24\" width={size} height={size} stroke-width={stroke}> → innerHTML из ICONS[name]"

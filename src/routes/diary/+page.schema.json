@@ -2,7 +2,7 @@
   "name": "+page (/diary/)",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Маршрут «/diary/». Только композиция: рендерит DiaryPage.",
+  "description": "/diary/.  andand: and DiaryPage.",
   "imports": [
     {
       "name": "DiaryPage",

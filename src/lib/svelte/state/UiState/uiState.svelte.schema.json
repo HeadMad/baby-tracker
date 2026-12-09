@@ -2,7 +2,7 @@
   "name": "UiState",
   "type": "state-utility",
   "svelteVersion": 5,
-  "description": "Транзиентное состояние интерфейса: что открыто поверх страницы. Не данные пользователя — в localStorage ничего не пишется. Одна точка правды для всех оверлеев: профили, вход, настройки модуля и модуль, открытый из меню шапки. Благодаря этому карточка на странице, стрелка в настройках и пункт меню из трёх точек открывают одни и те же формы.",
+  "description": "Transient UI state for open menus, active tabs, and modals",
   "imports": [],
   "parameters": [],
   "returns": {
@@ -10,51 +10,51 @@
     "properties": {
       "moduleSettingsId": {
         "type": "string|null",
-        "description": "id модуля, чьи настройки открыты в модалке; null — закрыто"
+        "description": "Transient UI state for open menus, active tabs, and modals"
       },
       "openModuleSettings": {
         "type": "function",
-        "description": "Открыть модалку настроек модуля по id"
+        "description": "Transient UI state for open menus, active tabs, and modals"
       },
       "closeModuleSettings": {
         "type": "function",
-        "description": "Закрыть модалку настроек модуля"
+        "description": "Transient UI state for open menus, active tabs, and modals"
       },
       "modal": {
         "type": "'child'|'parent'|'auth'|null",
-        "description": "Какая модалка смонтирована в layout"
+        "description": "Transient UI state for open menus, active tabs, and modals"
       },
       "editingId": {
         "type": "string|null",
-        "description": "Кого редактируем; null — создание нового профиля"
+        "description": "Transient UI state for open menus, active tabs, and modals"
       },
       "openChild": {
         "type": "function",
-        "description": "Открыть профиль ребёнка: openChild(id) или openChild(null) для нового"
+        "description": "Transient UI state for open menus, active tabs, and modals"
       },
       "openParent": {
         "type": "function",
-        "description": "Открыть профиль родителя: openParent(id) или openParent(null) для нового"
+        "description": "Transient UI state for open menus, active tabs, and modals"
       },
       "openAuth": {
         "type": "function",
-        "description": "Открыть форму входа"
+        "description": "Transient UI state for open menus, active tabs, and modals"
       },
       "close": {
         "type": "function",
-        "description": "Закрыть любую модалку и сбросить editingId"
+        "description": "Transient UI state for open menus, active tabs, and modals"
       },
       "headerModuleId": {
         "type": "string|null",
-        "description": "id модуля шапки, открытого шторкой; null — закрыто"
+        "description": "Transient UI state for open menus, active tabs, and modals"
       },
       "openHeaderModule": {
         "type": "function",
-        "description": "Открыть модуль шапки по id"
+        "description": "Transient UI state for open menus, active tabs, and modals"
       },
       "closeHeaderModule": {
         "type": "function",
-        "description": "Закрыть модуль шапки"
+        "description": "Transient UI state for open menus, active tabs, and modals"
       }
     }
   },

@@ -2,7 +2,7 @@
   "name": "WaterCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Карточка воды мамы. Кнопки быстрого добавления объёма и прогресс к дневной цели из настроек.",
+  "description": "Mom water intake tracking card component",
   "imports": [
     {
       "name": "UiCard",

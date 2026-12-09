@@ -2,7 +2,7 @@
   "name": "SleepCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Карточка сна. Управляет интервалом сна целиком: кнопка старт/стоп, живой таймер текущего сна и время последнего пробуждения с длительностью бодрствования. Собственного состояния не имеет — читает и пишет trackerState.",
+  "description": "Sleep tracking card component with active timer",
   "imports": [
     {
       "name": "UiCard",

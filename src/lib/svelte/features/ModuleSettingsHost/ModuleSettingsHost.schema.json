@@ -2,7 +2,7 @@
   "name": "ModuleSettingsHost",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Один хост модалки настроек на всё приложение. Карточка вызывает uiState.openModuleSettings(id), хост находит модуль по id и открывает форму. Так «три точки» на карточке и стрелка в списке ведут к одной форме.",
+  "description": "Host container for module settings modal",
   "imports": [
     {
       "name": "UiModal",

@@ -2,7 +2,7 @@
   "name": "UiStepper",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Числовой степпер с кнопками − и +. Используется для объёма смеси и цели по воде.",
+  "description": "Number stepper component with increment/decrement actions",
   "imports": [
     {
       "name": "UiIcon",
@@ -16,35 +16,35 @@
       "required": false,
       "defaultValue": 0,
       "isBindable": true,
-      "description": "Текущее значение. $bindable: кнопки пишут новое значение обратно в родителя."
+      "description": "Number stepper component with increment/decrement actions"
     },
     {
       "name": "min",
       "type": "number",
       "required": false,
       "defaultValue": 0,
-      "description": "Нижняя граница. Значение зажимается."
+      "description": "Number stepper component with increment/decrement actions"
     },
     {
       "name": "max",
       "type": "number",
       "required": false,
       "defaultValue": 2000,
-      "description": "Верхняя граница. Значение зажимается."
+      "description": "Number stepper component with increment/decrement actions"
     },
     {
       "name": "step",
       "type": "number",
       "required": false,
       "defaultValue": 10,
-      "description": "Шаг изменения за одно нажатие."
+      "description": "Number stepper component with increment/decrement actions"
     },
     {
       "name": "unit",
       "type": "string",
       "required": false,
       "defaultValue": "мл",
-      "description": "Единица рядом с числом."
+      "description": "Number stepper component with increment/decrement actions"
     },
     {
       "name": "onChange",
@@ -56,10 +56,10 @@
         {
           "name": "value",
           "type": "number",
-          "description": "Новое значение после зажатия в границы"
+          "description": "Number stepper component with increment/decrement actions"
         }
       ],
-      "description": "Уведомление об изменении. Дополняет $bindable, когда нужен побочный эффект."
+      "description": "Number stepper component with increment/decrement actions"
     }
   ],
   "rendered": "<div class=\"stepper\"> → button(−) + output({value} {unit}) + button(+)"

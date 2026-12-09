@@ -2,7 +2,7 @@
   "name": "SymptomsCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Быстрые отметки симптомов из справочника плюс поле для своего симптома. Свой сохраняется с type: 'custom' и названием в label (до 40 символов) — его понимают лента и отчёт врачу через symptomMeta. Пустое название не записывается: кнопка «＋» ждёт текста.",
+  "description": "Symptoms and mood quick logging card",
   "imports": [
     {
       "name": "UiCard",

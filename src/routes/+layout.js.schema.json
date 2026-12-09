@@ -2,26 +2,26 @@
   "name": "rootLayoutConfig",
   "type": "utility",
   "framework": "sveltekit",
-  "description": "Конфигурация всего дерева маршрутов. Приложение статическое: серверного рендера нет, все данные в localStorage, поэтому ssr выключён, а страницы пререндерятся в HTML-оболочки. trailingSlash обязателен для GitHub Pages — без него /mom/ отдаст 404 вместо /mom/index.html.",
+  "description": "andand in in in. andand and: in  , in  in localStorage,  ssr in,  and  in HTML-and. trailingSlash  for GitHub Pages    /mom/  404 in /mom/index.html.",
   "imports": [],
   "constants": [
     {
       "name": "prerender",
       "type": "boolean",
       "value": true,
-      "description": "Все маршруты пререндерятся в статический HTML на этапе сборки."
+      "description": "in andand HTML on  and."
     },
     {
       "name": "ssr",
       "type": "boolean",
       "value": false,
-      "description": "Серверный рендер выключен: данные живут только в браузере, при пререндере их нет."
+      "description": "in  in:  andin  in , and  and ."
     },
     {
       "name": "trailingSlash",
       "type": "string",
       "value": "always",
-      "description": "Все URL с завершающим слэшем. Требование adapter-static на GitHub Pages: файл mom/index.html должен открываться по /mom/."
+      "description": "URL  inand . inand adapter-static on GitHub Pages:  mom/index.html  in  /mom/."
     }
   ]
 }

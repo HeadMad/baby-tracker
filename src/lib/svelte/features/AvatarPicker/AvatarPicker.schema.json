@@ -2,7 +2,7 @@
   "name": "AvatarPicker",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Загрузка аватарки из файла. Файл не уходит на сервер: он ужимается в браузере до 256×256 и в профиль попадает data-url на 15–40 КБ, поэтому картинка переживает перезагрузку. Пока идёт сжатие, показывается blob-превью выбранного файла, а кнопка блокируется на время обработки; если сжать не удалось, возвращается прежняя картинка и выходит предупреждение. Старая ссылка освобождается при замене и при «Убрать». Никаких наборов эмодзи — либо фото, либо иконка по умолчанию.",
+  "description": "Avatar picker component with preview and selection",
   "imports": [
     {
       "name": "UiAvatar",
@@ -38,7 +38,7 @@
       "name": "avatar",
       "type": "string",
       "required": false,
-      "description": "Ссылка на картинку (data-url после обработки). $bindable: выбор файла пишет сюда.",
+      "description": "Avatar picker component with preview and selection",
       "defaultValue": "''",
       "isBindable": true
     },
@@ -46,14 +46,14 @@
       "name": "icon",
       "type": "string",
       "required": false,
-      "description": "Иконка-заглушка, когда фото нет.",
+      "description": "Avatar picker component with preview and selection",
       "defaultValue": "'baby'"
     },
     {
       "name": "tone",
       "type": "'accent'|'mint'",
       "required": false,
-      "description": "Палитра подложки заглушки.",
+      "description": "Avatar picker component with preview and selection",
       "defaultValue": "'accent'"
     }
   ],
@@ -61,7 +61,7 @@
     {
       "name": "busy",
       "type": "boolean",
-      "description": "Идёт сжатие файла: кнопка подписана «Обрабатываем…» и заблокирована."
+      "description": "Avatar picker component with preview and selection"
     }
   ]
 }

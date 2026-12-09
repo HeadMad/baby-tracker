@@ -2,7 +2,7 @@
   "name": "ParentEditModal",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Модалка профиля взрослого: имя, статус и аватарка-картинка. Статус — поле ввода, а не список: «Мама», «Папа», «Бабушка», «Крёстная» перечислением не угадать. Пустой статус — нормальное состояние, тогда под именем в шапке ничего не подписывается. Прав статус не даёт.",
+  "description": "Parent profile edit modal component",
   "imports": [
     {
       "name": "UiModal",
@@ -38,7 +38,7 @@
       "name": "onclose",
       "type": "function|null",
       "required": false,
-      "description": "Вызывается перед закрытием модалки.",
+      "description": "Parent profile edit modal component",
       "isEvent": true
     }
   ]

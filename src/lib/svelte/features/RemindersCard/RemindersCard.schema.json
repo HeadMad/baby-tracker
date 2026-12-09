@@ -2,7 +2,7 @@
   "name": "RemindersCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Типовой модуль «Напоминания»: тот же компонент рисует «Витамины», «Процедуры», «Приём врача» — различие только в названии и иконке экземпляра. Внутри карточки — только список: сверху «Предстоят» (по возрастанию времени), затем «Прошли» (по убыванию): отмеченные зачёркнуты, просроченные выделены акцентом. У каждого модуля свой список: записи привязаны к экземпляру через moduleId, записи без него достаются первому модулю напоминаний в раскладке. Внизу карточки — кнопка «Добавить напоминания»: она открывает UiSheet из трёх строк — текст, затем дата и время с переключателем «Регулярно», затем кнопки «Отмена» и «Создать». Если регулярность включена, серия отсчитывается от указанной даты, а не от момента создания. Повтор — серия, а не копии: отметка «сделано» переносит единственное «следующее наступление» на ближайшие сутки вперёд от указанного часа.",
+  "description": "Reminders module card component",
   "imports": [
     {
       "name": "UiCard",
@@ -71,27 +71,27 @@
       "type": "object|null",
       "required": false,
       "defaultValue": "null",
-      "description": "Экземпляр модуля: id задаёт границы списка (moduleId), из settings берутся название и иконка."
+      "description": "Reminders module card component"
     },
     {
       "name": "title",
       "type": "string|undefined",
       "required": false,
-      "description": "Заголовок из раскладки; undefined — берём settings.title, затем «Напоминания»."
+      "description": "Reminders module card component"
     },
     {
       "name": "icon",
       "type": "string",
       "required": false,
       "defaultValue": "",
-      "description": "Иконка из настроек модуля; пусто — settings.icon, затем «bell»."
+      "description": "Reminders module card component"
     },
     {
       "name": "cardId",
       "type": "string",
       "required": false,
       "defaultValue": "",
-      "description": "id модуля для UiCard: по нему запоминается свёрнутость карточки."
+      "description": "Reminders module card component"
     }
   ],
   "reads": [

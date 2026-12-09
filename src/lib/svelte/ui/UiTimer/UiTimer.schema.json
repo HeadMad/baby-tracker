@@ -2,7 +2,7 @@
   "name": "UiTimer",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Живой таймер от абсолютной метки старта. Считает прошедшее время от start и общего clockState.now, поэтому переживает сон устройства и не накапливает дрейф.",
+  "description": "Live elapsed time counter from absolute timestamp",
   "imports": [
     {
       "name": "fmtClock",
@@ -19,21 +19,21 @@
       "type": "string",
       "required": false,
       "defaultValue": null,
-      "description": "ISO-метка начала. null — таймер не идёт и показывает 0:00."
+      "description": "Live elapsed time counter from absolute timestamp"
     },
     {
       "name": "size",
       "type": "number",
       "required": false,
       "defaultValue": 34,
-      "description": "Размер шрифта в пикселях."
+      "description": "Live elapsed time counter from absolute timestamp"
     },
     {
       "name": "muted",
       "type": "boolean",
       "required": false,
       "defaultValue": false,
-      "description": "Приглушённый цвет — для второстепенных таймеров."
+      "description": "Live elapsed time counter from absolute timestamp"
     }
   ],
   "rendered": "<span class=\"timer\"> → fmtClock(clockState.now − Date.parse(start))"

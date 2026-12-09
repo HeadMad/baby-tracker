@@ -2,7 +2,7 @@
   "name": "ModuleSettingsForm",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Форма настроек модуля из settings-схемы его типа: текст, число, список, переключатель и сетка иконок. Одна на два места — спойлер в списке и модалка с карточки. Сетка иконок заменила выбор эмодзи: универсальный модуль берёт SVG-иконку из реестра, название у неё человеческое.",
+  "description": "Module configuration settings form component",
   "imports": [
     {
       "name": "UiField",
@@ -34,7 +34,7 @@
       "name": "instance",
       "type": "object",
       "required": true,
-      "description": "Экземпляр модуля: по type берётся схема полей, по settings — текущие значения."
+      "description": "Module configuration settings form component"
     }
   ],
   "fieldTypes": [

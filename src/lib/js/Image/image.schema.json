@@ -2,23 +2,23 @@
   "name": "ImageModule",
   "type": "utility",
   "framework": "vanilla-js",
-  "description": "Локальная работа с картинками профиля. Аватарка не загружается на сервер: файл уменьшается в браузере до 256×256 через canvas и сохраняется в профиле как data-url (JPEG, качество 0.82, 15–40 КБ). Data-url лежит в localStorage вместе с базой, поэтому картинка переживает перезагрузку — в отличие от blob-ссылки, которая умирает вместе с документом. Картинка вписывается по центру (cover), прозрачность заливается белым, потому что JPEG её не хранит. Когда появится Supabase Storage, поменяется только тело toAvatarDataUrl(): оно останется вернуть уже серверный URL. Модуль не знает о Svelte и не трогает базу — только файлы, canvas и ссылки.",
+  "description": "Local profile image processor: canvas compression and data URL",
   "constants": [
     {
       "name": "AVATAR_LIMIT",
       "type": "number",
-      "description": "Предел размера входного файла — 4 МБ. Дальше файл всё равно ужимается, лимит защищает от случайного выбора видео или RAW."
+      "description": "Local profile image processor: canvas compression and data URL"
     },
     {
       "name": "AVATAR_SIZE",
       "type": "number",
-      "description": "Сторона квадрата, в который ужимается аватарка — 256 px."
+      "description": "Local profile image processor: canvas compression and data URL"
     }
   ],
   "functions": [
     {
       "name": "toAvatarUrl",
-      "description": "Файл → blob-ссылка. Годится только для мгновенного превью: после перезагрузки ссылка мертва. Пустая строка, если файла нет или браузер не выдал ссылку.",
+      "description": "Local profile image processor: canvas compression and data URL",
       "parameters": [
         {
           "name": "file",
@@ -27,12 +27,12 @@
       ],
       "returns": {
         "type": "string",
-        "description": "blob:… или ''"
+        "description": "Local profile image processor: canvas compression and data URL"
       }
     },
     {
       "name": "releaseAvatarUrl",
-      "description": "Освобождает blob-ссылку, когда аватарку заменили или убрали. Data-url и http-ссылки не трогает.",
+      "description": "Local profile image processor: canvas compression and data URL",
       "parameters": [
         {
           "name": "url",
@@ -41,12 +41,12 @@
       ],
       "returns": {
         "type": "void",
-        "description": "Ничего"
+        "description": "Local profile image processor: canvas compression and data URL"
       }
     },
     {
       "name": "isImage",
-      "description": "Похоже ли значение на картинку: blob:, data:image/ или http. Используется для показа, не для хранения.",
+      "description": "Local profile image processor: canvas compression and data URL",
       "parameters": [
         {
           "name": "value",
@@ -55,12 +55,12 @@
       ],
       "returns": {
         "type": "boolean",
-        "description": "true для ссылки на изображение"
+        "description": "Local profile image processor: canvas compression and data URL"
       }
     },
     {
       "name": "isStoredImage",
-      "description": "Годится ли значение для хранения в базе: data:image/ или http. Blob-ссылки отбрасываются — после перезагрузки они указывают в никуда.",
+      "description": "Local profile image processor: canvas compression and data URL",
       "parameters": [
         {
           "name": "value",
@@ -69,12 +69,12 @@
       ],
       "returns": {
         "type": "boolean",
-        "description": "true, если ссылка переживёт перезагрузку"
+        "description": "Local profile image processor: canvas compression and data URL"
       }
     },
     {
       "name": "checkAvatarFile",
-      "description": "Проверка перед загрузкой: тип image/* и размер в пределах AVATAR_LIMIT.",
+      "description": "Local profile image processor: canvas compression and data URL",
       "parameters": [
         {
           "name": "file",
@@ -83,12 +83,12 @@
       ],
       "returns": {
         "type": "object",
-        "description": "{ok, error}"
+        "description": "Local profile image processor: canvas compression and data URL"
       }
     },
     {
       "name": "toAvatarDataUrl",
-      "description": "Файл → квадратная миниатюра data-url. Асинхронная: decode через createImageBitmap с откатом на Image + blob-ссылка. Возвращает '' на любой сбой — вызывающий код показывает «Не удалось обработать».",
+      "description": "Local profile image processor: canvas compression and data URL",
       "parameters": [
         {
           "name": "file",
@@ -100,12 +100,12 @@
           "type": "number",
           "required": false,
           "defaultValue": "AVATAR_SIZE",
-          "description": "Сторона квадрата, зажимается в диапазон 32…1024"
+          "description": "Local profile image processor: canvas compression and data URL"
         }
       ],
       "returns": {
         "type": "Promise<string>",
-        "description": "data:image/jpeg;base64,… или ''"
+        "description": "Local profile image processor: canvas compression and data URL"
       }
     }
   ]

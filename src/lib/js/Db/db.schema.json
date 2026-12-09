@@ -2,27 +2,27 @@
   "name": "DbModule",
   "type": "utility",
   "framework": "vanilla-js",
-  "description": "Контракт хранилища v3: справочники, дефолтная база, санитайзер записей, мигратор и раскладка модулей. Что изменилось относительно v2: у взрослого вместо справочника ролей — свободный статус («Мама», «Бабушка», «Няня»), который можно оставить пустым; аватарки — ссылки на картинки (blob, data, http), а не эмодзи, причём чужие значения отсеиваются проверкой isImage; появился блок модулей header — общие модули шапки; типа bell больше нет, потому что колокольчик не выключается. Старые роли и эмодзи поднимаются миграцией. Ключ в localStorage не менялся. Каждая запись имеет id и updatedAt (ISO) — задел под синхронизацию. Модуль не знает о Svelte.",
+  "description": "Storage contract v3: records, default DB, sanitizers, and migrators",
   "constants": [
     {
       "name": "DB_KEY",
       "type": "string",
-      "description": "Ключ localStorage; тот же, что в v1, чтобы не терять данные."
+      "description": "Storage contract v3: records, default DB, sanitizers, and migrators"
     },
     {
       "name": "DB_VERSION",
       "type": "number",
-      "description": "Версия структуры базы. Сейчас 4: у напоминания есть moduleId — список принадлежит модулю, а не странице."
+      "description": "Storage contract v3: records, default DB, sanitizers, and migrators"
     },
     {
       "name": "COLL",
       "type": "object",
-      "description": "Имена коллекций событий: sleep, feedings, diapers, meal, symptom, medChild, medParent, medLog, bath, note, reminder, generic."
+      "description": "Storage contract v3: records, default DB, sanitizers, and migrators"
     },
     {
       "name": "LEGACY_ROLES",
       "type": "object",
-      "description": "Старые роли ('mom', 'dad', …) → человеческие подписи. Нужны только миграции."
+      "description": "Storage contract v3: records, default DB, sanitizers, and migrators"
     }
   ],
   "imports": [
@@ -58,43 +58,43 @@
   "functions": [
     {
       "name": "defaultLayout",
-      "description": "Начальная раскладка: четыре блока. header содержит белый шум, parent — напоминания. Колокольчика и кнопок «выше/ниже» больше нет.",
+      "description": "Storage contract v3: records, default DB, sanitizers, and migrators",
       "parameters": [],
       "returns": {
         "type": "object",
-        "description": "{header, child, parent, stats}"
+        "description": "Storage contract v3: records, default DB, sanitizers, and migrators"
       }
     },
     {
       "name": "defaultChild",
-      "description": "Ребёнок по умолчанию: «Малыш», аватарка пустая — рисуется иконка.",
+      "description": "Storage contract v3: records, default DB, sanitizers, and migrators",
       "parameters": [],
       "returns": {
         "type": "object",
-        "description": "{id, name, birthDate, avatar, updatedAt}"
+        "description": "Storage contract v3: records, default DB, sanitizers, and migrators"
       }
     },
     {
       "name": "defaultParent",
-      "description": "Взрослый по умолчанию: роль не навязана, статус пустой — подпись появится, только когда её введут.",
+      "description": "Storage contract v3: records, default DB, sanitizers, and migrators",
       "parameters": [],
       "returns": {
         "type": "object",
-        "description": "{id, name, status, avatar, updatedAt}"
+        "description": "Storage contract v3: records, default DB, sanitizers, and migrators"
       }
     },
     {
       "name": "defaultDb",
-      "description": "Пустая база v4: ребёнок, взрослый, гостевая авторизация, тема dark, пустые коллекции и раскладка по умолчанию.",
+      "description": "Storage contract v3: records, default DB, sanitizers, and migrators",
       "parameters": [],
       "returns": {
         "type": "object",
-        "description": "Новая база с version = DB_VERSION"
+        "description": "Storage contract v3: records, default DB, sanitizers, and migrators"
       }
     },
     {
       "name": "parentStatus",
-      "description": "Статус взрослого: свободный текст до 24 символов; старые роли ('mom') поднимаются в подписи. Пустая строка допустима.",
+      "description": "Storage contract v3: records, default DB, sanitizers, and migrators",
       "parameters": [
         {
           "name": "x",
@@ -103,12 +103,12 @@
       ],
       "returns": {
         "type": "string",
-        "description": "Статус для профиля"
+        "description": "Storage contract v3: records, default DB, sanitizers, and migrators"
       }
     },
     {
       "name": "cleanEvent",
-      "description": "Санитайзер записи по имени коллекции: обрезает строки, проверяет даты, чинит перечисления. Записи ребёнка получают childId.",
+      "description": "Storage contract v3: records, default DB, sanitizers, and migrators",
       "parameters": [
         {
           "name": "x",
@@ -125,12 +125,12 @@
       ],
       "returns": {
         "type": "object|null",
-        "description": "Очищенная запись или null"
+        "description": "Storage contract v3: records, default DB, sanitizers, and migrators"
       }
     },
     {
       "name": "migrate",
-      "description": "Приводит любую входную структуру к валидной базе v3: v1 поднимается в детей и родителей, v2 — в статусы и раскладку. Белый шум переносится из блока детей в header, записи типа bell отсеиваются, эмодзи-аватарки заменяются на пустые, тема принимает system.",
+      "description": "Storage contract v3: records, default DB, sanitizers, and migrators",
       "parameters": [
         {
           "name": "raw",
@@ -139,7 +139,7 @@
       ],
       "returns": {
         "type": "object",
-        "description": "Валидная база v3"
+        "description": "Storage contract v3: records, default DB, sanitizers, and migrators"
       }
     }
   ]

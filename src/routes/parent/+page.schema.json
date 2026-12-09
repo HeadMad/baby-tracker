@@ -2,7 +2,7 @@
   "name": "+page (/parent/)",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Маршрут «/parent/» — экран «Родители». Появился взамен «/mom/»: взрослый в приложении не один, роль выбирается в профиле. Только композиция: рендерит ParentsPage.",
+  "description": "/parent/  screen andand. inand in /mom/: in in andandand  and,  inand in and.  andand: and ParentsPage.",
   "imports": [
     {
       "name": "ParentsPage",

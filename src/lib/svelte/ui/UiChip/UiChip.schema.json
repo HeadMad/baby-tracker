@@ -2,7 +2,7 @@
   "name": "UiChip",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Кнопка-«таблетка» для выбора из набора: типы подгузника, вид шума, быстрые действия. Несёт тон и состояние выбора.",
+  "description": "Chip/pill selection button component for tags and options",
   "imports": [
     {
       "name": "UiIcon",
@@ -15,35 +15,35 @@
       "type": "string",
       "required": false,
       "defaultValue": "",
-      "description": "Имя иконки из реестра ICONS."
+      "description": "Chip/pill selection button component for tags and options"
     },
     {
       "name": "label",
       "type": "string",
       "required": false,
       "defaultValue": "",
-      "description": "Текст внутри чипа."
+      "description": "Chip/pill selection button component for tags and options"
     },
     {
       "name": "tone",
       "type": "string",
       "required": false,
       "defaultValue": "default",
-      "description": "Смысловой тон из themes.css: default, info, mint, lav, accent, danger, dim."
+      "description": "Chip/pill selection button component for tags and options"
     },
     {
       "name": "active",
       "type": "boolean",
       "required": false,
       "defaultValue": false,
-      "description": "Состояние выбора: подсвечивает чип как выбранный."
+      "description": "Chip/pill selection button component for tags and options"
     },
     {
       "name": "full",
       "type": "boolean",
       "required": false,
       "defaultValue": false,
-      "description": "Растянуть на всю ширину контейнера."
+      "description": "Chip/pill selection button component for tags and options"
     },
     {
       "name": "onclick",
@@ -54,10 +54,10 @@
         {
           "name": "event",
           "type": "MouseEvent",
-          "description": "Событие клика"
+          "description": "Chip/pill selection button component for tags and options"
         }
       ],
-      "description": "Обработчик выбора. Значение по умолчанию — пустая функция, поэтому пропс необязателен."
+      "description": "Chip/pill selection button component for tags and options"
     }
   ],
   "rendered": "<button class=\"chip tone-{tone} is-active\"> → UiIcon + label"

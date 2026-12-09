@@ -2,7 +2,7 @@
   "name": "NoiseSheet",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Шторка белого шума: выбор вида (белый/розовый/коричневый), громкость и таймер автоотключения. Состояние звука живёт в noiseState, компонент только отображает и командует.",
+  "description": "Noise generator bottom sheet with volume and sleep timer",
   "imports": [
     {
       "name": "UiSheet",
@@ -32,7 +32,7 @@
       "required": false,
       "defaultValue": false,
       "isBindable": true,
-      "description": "Открыта ли шторка. $bindable — закрытие пишется обратно в родителя."
+      "description": "Noise generator bottom sheet with volume and sleep timer"
     }
   ],
   "reads": [

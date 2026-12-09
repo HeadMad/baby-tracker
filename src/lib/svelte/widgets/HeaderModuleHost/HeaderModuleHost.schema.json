@@ -2,7 +2,7 @@
   "name": "HeaderModuleHost",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Один хост на приложение: показывает модуль, выбранный в меню «три точки». У модуля есть view — открывается соответствующая шторка (шум); нет view — шторка с его настройками. Лежит в widgets, потому что собирает и шторки, и форму настроек.",
+  "description": "Header module settings modal host container",
   "imports": [
     {
       "name": "UiSheet",

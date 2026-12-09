@@ -2,7 +2,7 @@
   "name": "ModuleRow",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Строка модуля в настройках: ручка перетаскивания, иконка, название, стрелка вниз и свитчер. Название и стрелка раскрывают спойлер с той же формой, что и модалка с карточки. Кнопок «выше/ниже» и шестерёнки нет — порядок меняется перетаскиванием, а настройки открываются спойлером. Строка сама перемещается по offset: значение приходит от ModuleList, поэтому анимация общая на весь список.",
+  "description": "Module row item component for settings drag and drop",
   "imports": [
     {
       "name": "UiIcon",
@@ -30,48 +30,48 @@
       "name": "instance",
       "type": "object",
       "required": true,
-      "description": "Экземпляр модуля из раскладки: id, type, enabled, slot, settings."
+      "description": "Module row item component for settings drag and drop"
     },
     {
       "name": "onToggle",
       "type": "function|null",
       "required": false,
-      "description": "Свитчер включённости.",
+      "description": "Module row item component for settings drag and drop",
       "isEvent": true
     },
     {
       "name": "onRemove",
       "type": "function|null",
       "required": false,
-      "description": "Удаление модуля из блока (null — удалять нельзя, остался последний).",
+      "description": "Module row item component for settings drag and drop",
       "isEvent": true
     },
     {
       "name": "onGrab",
       "type": "function|null",
       "required": false,
-      "description": "Старт перетаскивания за ручку: (pointerEvent, id).",
+      "description": "Module row item component for settings drag and drop",
       "isEvent": true
     },
     {
       "name": "dragging",
       "type": "boolean",
       "required": false,
-      "description": "Строку тащат: без анимации, с тенью и поверх остальных.",
+      "description": "Module row item component for settings drag and drop",
       "defaultValue": false
     },
     {
       "name": "offset",
       "type": "number",
       "required": false,
-      "description": "Смещение по Y в пикселях: тащат саму строку или освобождают место под неё.",
+      "description": "Module row item component for settings drag and drop",
       "defaultValue": 0
     },
     {
       "name": "canRemove",
       "type": "boolean",
       "required": false,
-      "description": "Разрешить удаление (в блоке больше одного модуля).",
+      "description": "Module row item component for settings drag and drop",
       "defaultValue": true
     }
   ]

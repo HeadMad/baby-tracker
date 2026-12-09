@@ -2,7 +2,7 @@
   "name": "createClockState",
   "type": "state-utility",
   "svelteVersion": 5,
-  "description": "Единые тикающие «сейчас» для всех таймеров приложения. Один setInterval(1000) вместо интервала в каждом виджете: любое число таймеров на экране стоит один тик. При возврате из фона время синхронизируется мгновенно по visibilitychange, поэтому после сна устройства счётчики не отстают.",
+  "description": "Unified ticking timestamp for active timers",
   "imports": [],
   "parameters": [],
   "returns": {
@@ -10,15 +10,15 @@
     "properties": {
       "now": {
         "type": "number",
-        "description": "Текущее время в мс, реактивный геттер. Обновляется раз в секунду, пока стейт запущен."
+        "description": "Unified ticking timestamp for active timers"
       },
       "start": {
         "type": "function",
-        "description": "Запустить тик. Идемпотентно: повторный вызов при уже запущенном тике ничего не делает. Вне браузера (пререндер) — no-op."
+        "description": "Unified ticking timestamp for active timers"
       },
       "stop": {
         "type": "function",
-        "description": "Остановить тик и очистить интервал."
+        "description": "Unified ticking timestamp for active timers"
       }
     }
   },

@@ -2,7 +2,7 @@
   "name": "FeedCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Карточка кормления. Ведёт грудь по сторонам (слева/справа с независимыми таймерами) и смесь с объёмом. Каждая сторона — отдельная незакрытая запись, поэтому можно кормить с перерывом.",
+  "description": "Feeding event tracking card component",
   "imports": [
     {
       "name": "UiCard",

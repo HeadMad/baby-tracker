@@ -2,28 +2,28 @@
   "name": "UiField",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Поле формы с подписью: имя ребёнка, дата рождения, почта, код из письма. Появился вместе с профилями — раньше разметка поля дублировалась в каждой форме.",
+  "description": "Form field component with label, error state, and input wrapper",
   "imports": [],
   "props": [
     {
       "name": "label",
       "type": "string",
       "required": false,
-      "description": "Подпись над полем.",
+      "description": "Form field component with label, error state, and input wrapper",
       "defaultValue": "''"
     },
     {
       "name": "type",
       "type": "string",
       "required": false,
-      "description": "Тип input: text, date, email, number, password.",
+      "description": "Form field component with label, error state, and input wrapper",
       "defaultValue": "'text'"
     },
     {
       "name": "value",
       "type": "string",
       "required": false,
-      "description": "Значение. $bindable.",
+      "description": "Form field component with label, error state, and input wrapper",
       "defaultValue": "''",
       "isBindable": true
     },
@@ -31,58 +31,58 @@
       "name": "placeholder",
       "type": "string",
       "required": false,
-      "description": "Подсказка внутри поля.",
+      "description": "Form field component with label, error state, and input wrapper",
       "defaultValue": "''"
     },
     {
       "name": "hint",
       "type": "string",
       "required": false,
-      "description": "Пояснение под полем.",
+      "description": "Form field component with label, error state, and input wrapper",
       "defaultValue": "''"
     },
     {
       "name": "maxlength",
       "type": "number|undefined",
       "required": false,
-      "description": "Ограничение длины ввода."
+      "description": "Form field component with label, error state, and input wrapper"
     },
     {
       "name": "max",
       "type": "string|number|undefined",
       "required": false,
-      "description": "Верхняя граница (для дат — не позже сегодня)."
+      "description": "Form field component with label, error state, and input wrapper"
     },
     {
       "name": "min",
       "type": "string|number|undefined",
       "required": false,
-      "description": "Нижняя граница (для чисел — цели по воде)."
+      "description": "Form field component with label, error state, and input wrapper"
     },
     {
       "name": "inputmode",
       "type": "string|undefined",
       "required": false,
-      "description": "Мобильная клавиатура: numeric, email."
+      "description": "Form field component with label, error state, and input wrapper"
     },
     {
       "name": "autocomplete",
       "type": "string|undefined",
       "required": false,
-      "description": "Подсказки браузера: email, one-time-code."
+      "description": "Form field component with label, error state, and input wrapper"
     },
     {
       "name": "disabled",
       "type": "boolean",
       "required": false,
-      "description": "Блокирует ввод.",
+      "description": "Form field component with label, error state, and input wrapper",
       "defaultValue": false
     },
     {
       "name": "oninput",
       "type": "function|null",
       "required": false,
-      "description": "Хук на каждый ввод — нужен формам настроек, которые не держат локальный стейт."
+      "description": "Form field component with label, error state, and input wrapper"
     }
   ]
 }

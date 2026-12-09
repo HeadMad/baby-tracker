@@ -2,7 +2,7 @@
   "name": "ChildEditModal",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Модалка профиля ребёнка: одна форма на создание и редактирование. Имя, дата рождения (из неё считается возраст) и аватарка-картинка через AvatarPicker. Эмодзи больше не выбираются. Кого редактируем, берём из uiState.editingId.",
+  "description": "Child profile edit modal component",
   "imports": [
     {
       "name": "UiModal",
@@ -38,7 +38,7 @@
       "name": "onclose",
       "type": "function|null",
       "required": false,
-      "description": "Вызывается перед закрытием — родитель убирает модалку из разметки.",
+      "description": "Child profile edit modal component",
       "isEvent": true
     }
   ]

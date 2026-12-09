@@ -2,7 +2,7 @@
   "name": "UiAvatar",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Круглая аватарка ребёнка или родителя. Принимает только картинку: blob-ссылку (загрузка файла, пока локально), data-url или http. Эмодзи как аватарки больше не используются — без картинки рисуется SVG-иконка. Если ссылка не открылась (blob умер после перезагрузки), onerror переключает на иконку, а не показывает битую картинку.",
+  "description": "Circular avatar component for child or parent",
   "imports": [
     {
       "name": "UiIcon",
@@ -18,35 +18,35 @@
       "name": "avatar",
       "type": "string",
       "required": false,
-      "description": "Ссылка на картинку. Пустая строка или не-ссылка — показывается иконка.",
+      "description": "Circular avatar component for child or parent",
       "defaultValue": "''"
     },
     {
       "name": "size",
       "type": "number",
       "required": false,
-      "description": "Диаметр в пикселях.",
+      "description": "Circular avatar component for child or parent",
       "defaultValue": 44
     },
     {
       "name": "icon",
       "type": "string",
       "required": false,
-      "description": "Иконка-заглушка из реестра js/Icons.",
+      "description": "Circular avatar component for child or parent",
       "defaultValue": "'baby'"
     },
     {
       "name": "tone",
       "type": "'accent'|'mint'|'lav'|'neutral'",
       "required": false,
-      "description": "Палитра подложки: у ребёнка accent, у родителя mint.",
+      "description": "Circular avatar component for child or parent",
       "defaultValue": "'accent'"
     },
     {
       "name": "onclick",
       "type": "function|null",
       "required": false,
-      "description": "Если передан — рендерится кнопкой."
+      "description": "Circular avatar component for child or parent"
     }
   ]
 }

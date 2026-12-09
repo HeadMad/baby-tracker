@@ -2,92 +2,92 @@
   "name": "StorageModule",
   "type": "utility",
   "framework": "vanilla-js",
-  "description": "Безопасная обёртка над localStorage. Вне браузера (SSR, пререндер, Node) все операции становятся no-op, поэтому модули можно импортировать откуда угодно и пререндер не падает. Ошибки квоты и приватного режима проглатываются — приложение продолжает работать без сохранения.",
+  "description": "Safe localStorage wrapper with quota handling",
   "imports": [],
   "functions": [
     {
       "name": "readJson",
-      "description": "Прочитать и разобрать JSON по ключу.",
+      "description": "Safe localStorage wrapper with quota handling",
       "parameters": [
         {
           "name": "key",
           "type": "string",
-          "description": "Ключ localStorage"
+          "description": "Safe localStorage wrapper with quota handling"
         }
       ],
       "returns": {
         "type": "any",
-        "description": "Разобранное значение или null при отсутствии/ошибке разбора"
+        "description": "Safe localStorage wrapper with quota handling"
       }
     },
     {
       "name": "writeJson",
-      "description": "Сериализовать и записать значение по ключу.",
+      "description": "Safe localStorage wrapper with quota handling",
       "parameters": [
         {
           "name": "key",
           "type": "string",
-          "description": "Ключ localStorage"
+          "description": "Safe localStorage wrapper with quota handling"
         },
         {
           "name": "value",
           "type": "any",
-          "description": "Значение; сериализуется через JSON.stringify"
+          "description": "Safe localStorage wrapper with quota handling"
         }
       ],
       "returns": {
         "type": "boolean",
-        "description": "true при успешной записи, false при ошибке или вне браузера"
+        "description": "Safe localStorage wrapper with quota handling"
       }
     },
     {
       "name": "readText",
-      "description": "Прочитать строку как есть, без разбора.",
+      "description": "Safe localStorage wrapper with quota handling",
       "parameters": [
         {
           "name": "key",
           "type": "string",
-          "description": "Ключ localStorage"
+          "description": "Safe localStorage wrapper with quota handling"
         }
       ],
       "returns": {
         "type": "string",
-        "description": "Строка или null"
+        "description": "Safe localStorage wrapper with quota handling"
       }
     },
     {
       "name": "writeText",
-      "description": "Записать строку без сериализации.",
+      "description": "Safe localStorage wrapper with quota handling",
       "parameters": [
         {
           "name": "key",
           "type": "string",
-          "description": "Ключ localStorage"
+          "description": "Safe localStorage wrapper with quota handling"
         },
         {
           "name": "value",
           "type": "string",
-          "description": "Строка для записи"
+          "description": "Safe localStorage wrapper with quota handling"
         }
       ],
       "returns": {
         "type": "boolean",
-        "description": "true при успехе"
+        "description": "Safe localStorage wrapper with quota handling"
       }
     },
     {
       "name": "removeKey",
-      "description": "Удалить ключ.",
+      "description": "Safe localStorage wrapper with quota handling",
       "parameters": [
         {
           "name": "key",
           "type": "string",
-          "description": "Ключ localStorage"
+          "description": "Safe localStorage wrapper with quota handling"
         }
       ],
       "returns": {
         "type": "void",
-        "description": "Ничего не возвращает"
+        "description": "Safe localStorage wrapper with quota handling"
       }
     }
   ]

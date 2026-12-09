@@ -2,7 +2,7 @@
   "name": "AppTabBar",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Нижняя навигация из четырёх вкладок. Активный раздел определяется по текущему пути через $app/state, поэтому вкладка подсвечивается сама. Ссылки строятся от base — работает и на кастомном домене, и на github.io/repo/.",
+  "description": "Bottom navigation bar for main app sections",
   "imports": [
     {
       "name": "page",
@@ -23,7 +23,7 @@
       "type": "object",
       "required": false,
       "defaultValue": {},
-      "description": "Счётчики на вкладках: { child?: number, mom?: number, diary?: number, settings?: number }."
+      "description": "Bottom navigation bar for main app sections"
     }
   ],
   "reads": [

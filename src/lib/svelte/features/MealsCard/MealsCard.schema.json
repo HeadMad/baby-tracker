@@ -2,7 +2,7 @@
   "name": "MealsCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Карточка питания мамы. Приём пищи с типом, перечнем продуктов и отметкой «новый продукт» — чтобы отслеживать реакцию ребёнка на введение в рацион. Реакция ставится после и меняется отдельно.",
+  "description": "Mom nutrition tracking card component",
   "imports": [
     {
       "name": "UiCard",

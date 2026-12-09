@@ -2,7 +2,7 @@
   "name": "+page (/mom/)",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Старый маршрут «/mom/». Оставлен ради закладок и ссылок из прошлых версий: на монтировании делает goto(\"/parent/\", {replaceState: true}) и дублирует это мета-редиректом в head — так переход срабатывает даже без гидрации.",
+  "description": "/mom/. in and  and  and  inand: on andinandand  goto(\"/parent/\", {replaceState: true}) and and  -and in head    in   andandand.",
   "imports": [
     {
       "name": "onMount",

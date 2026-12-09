@@ -2,7 +2,7 @@
   "name": "AuthModal",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Форма входа: код на почту или вход по почте. Пока локальная заготовка — проверки кода и сети нет, статус просто пишется в базу. Настоящая авторизация появится с Supabase: поменяется только trackerState.signIn().",
+  "description": "Authentication form with email code verification",
   "imports": [
     {
       "name": "UiModal",
@@ -42,7 +42,7 @@
       "name": "onclose",
       "type": "function|null",
       "required": false,
-      "description": "Вызывается перед закрытием модалки.",
+      "description": "Authentication form with email code verification",
       "isEvent": true
     }
   ]

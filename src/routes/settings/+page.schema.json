@@ -2,7 +2,7 @@
   "name": "+page (/settings/)",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Маршрут «/settings/». Только композиция: рендерит SettingsPage.",
+  "description": "/settings/.  andand: and SettingsPage.",
   "imports": [
     {
       "name": "SettingsPage",

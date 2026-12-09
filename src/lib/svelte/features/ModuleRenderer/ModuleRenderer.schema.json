@@ -2,7 +2,7 @@
   "name": "ModuleRenderer",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Таблица «тип модуля → компонент карточки» и единственное место, где она живёт. Страницы не знают про конкретные карточки: идут по раскладке и просят отрисовать модуль. reminders — типовой модуль: получает instance (по его id берётся свой список напоминаний) и иконку из настроек. Модули без своего компонента попадают в GenericCard.",
+  "description": "Module type to card component mapper",
   "imports": [
     {
       "name": "SleepCard",
@@ -62,7 +62,7 @@
       "name": "instance",
       "type": "object",
       "required": true,
-      "description": "Экземпляр модуля: type выбирает карточку, settings — заголовок, чья аптечка, иконка."
+      "description": "Module type to card component mapper"
     }
   ]
 }

@@ -2,23 +2,23 @@
   "name": "ThemeModule",
   "type": "utility",
   "framework": "vanilla-js",
-  "description": "Тема оформления: тёмная, светлая и системная. Значение хранится в настройках строкой, а на <html> выставляется data-theme с уже развёрнутой палитрой: на атрибуте завязаны все CSS-переменные, поэтому браузеру не нужно знать про «системную». Переключение — по клику на одну иконку в шапке экрана настроек: луна → солнышко → монитор. Модуль чистый: document и matchMedia, без зависимостей от Svelte.",
+  "description": "Theme manager: dark, light, and system mode persistence",
   "constants": [
     {
       "name": "THEME_ORDER",
       "type": "string[]",
-      "description": "Порядок переключения: ['dark','light','system']"
+      "description": "Theme manager: dark, light, and system mode persistence"
     },
     {
       "name": "THEMES",
       "type": "object",
-      "description": "Подписи и иконки: dark → moon, light → sun, system → monitor"
+      "description": "Theme manager: dark, light, and system mode persistence"
     }
   ],
   "functions": [
     {
       "name": "nextTheme",
-      "description": "Следующая тема по кругу.",
+      "description": "Theme manager: dark, light, and system mode persistence",
       "parameters": [
         {
           "name": "theme",
@@ -27,12 +27,12 @@
       ],
       "returns": {
         "type": "string",
-        "description": "dark | light | system"
+        "description": "Theme manager: dark, light, and system mode persistence"
       }
     },
     {
       "name": "resolveTheme",
-      "description": "Разворачивает 'system' в конкретную палитру по prefers-color-scheme.",
+      "description": "Theme manager: dark, light, and system mode persistence",
       "parameters": [
         {
           "name": "theme",
@@ -41,12 +41,12 @@
       ],
       "returns": {
         "type": "string",
-        "description": "dark | light"
+        "description": "Theme manager: dark, light, and system mode persistence"
       }
     },
     {
       "name": "themeIcon",
-      "description": "Иконка темы: moon, sun или monitor.",
+      "description": "Theme manager: dark, light, and system mode persistence",
       "parameters": [
         {
           "name": "theme",
@@ -55,12 +55,12 @@
       ],
       "returns": {
         "type": "string",
-        "description": "Имя иконки из js/Icons"
+        "description": "Theme manager: dark, light, and system mode persistence"
       }
     },
     {
       "name": "applyTheme",
-      "description": "Ставит data-theme на <html>. Вне браузера возвращает развёрнутую тему и ничего не трогает.",
+      "description": "Theme manager: dark, light, and system mode persistence",
       "parameters": [
         {
           "name": "theme",
@@ -69,12 +69,12 @@
       ],
       "returns": {
         "type": "string",
-        "description": "Применённая палитра"
+        "description": "Theme manager: dark, light, and system mode persistence"
       }
     },
     {
       "name": "watchSystem",
-      "description": "Подписка на смену системной темы; возвращает функцию отписки. Реагирует только когда выбрана system.",
+      "description": "Theme manager: dark, light, and system mode persistence",
       "parameters": [
         {
           "name": "theme",
@@ -87,7 +87,7 @@
       ],
       "returns": {
         "type": "function",
-        "description": "Отписка"
+        "description": "Theme manager: dark, light, and system mode persistence"
       }
     }
   ]

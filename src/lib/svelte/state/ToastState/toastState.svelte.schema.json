@@ -2,7 +2,7 @@
   "name": "createToastState",
   "type": "state-utility",
   "svelteVersion": 5,
-  "description": "Очередь коротких всплывающих подтверждений. Единственная точка показа уведомлений: любые действия приложения говорят через неё, а не рисуют свой тост. Сообщение гаснет само через 2600 мс.",
+  "description": "Toast notification queue manager",
   "imports": [
     {
       "name": "uid",
@@ -15,34 +15,34 @@
     "properties": {
       "items": {
         "type": "array",
-        "description": "Реактивный массив активных тостов: [{ id: string, message: string, tone: \"info\"|\"ok\"|\"warn\" }]."
+        "description": "Toast notification queue manager"
       },
       "push": {
         "type": "function",
-        "description": "Показать тост. Возвращает id — его можно передать в dismiss, чтобы убрать сообщение досрочно.",
+        "description": "Toast notification queue manager",
         "arguments": [
           {
             "name": "message",
             "type": "string",
-            "description": "Текст сообщения"
+            "description": "Toast notification queue manager"
           },
           {
             "name": "tone",
             "type": "string",
             "optional": true,
             "default": "info",
-            "description": "Тон оформления: info, ok, warn"
+            "description": "Toast notification queue manager"
           }
         ]
       },
       "dismiss": {
         "type": "function",
-        "description": "Убрать тост по id. Вызывается по таймеру через 2600 мс или вручную.",
+        "description": "Toast notification queue manager",
         "arguments": [
           {
             "name": "id",
             "type": "string",
-            "description": "Идентификатор тоста"
+            "description": "Toast notification queue manager"
           }
         ]
       }

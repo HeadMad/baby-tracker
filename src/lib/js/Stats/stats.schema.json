@@ -2,7 +2,7 @@
   "name": "StatsModule",
   "type": "utility",
   "framework": "vanilla-js",
-  "description": "Ряды чисел для диаграмм вкладки «Отчёты»: подётный подсчёт по типам модулей",
+  "description": "Numeric data series for reports charts grouped by module type",
   "imports": [
     "../Date/date.js",
     "../Format/format.js",
@@ -11,29 +11,31 @@
   "functions": [
     {
       "name": "reportCharts",
-      "description": "Готовые столбики для диаграмм отчётов за N дней",
+      "description": "Numeric data series for reports charts grouped by module type",
       "parameters": [
         {
           "name": "db",
           "type": "object",
-          "description": "Хранилище: записи всех модулей и activeChildId"
+          "description": "Numeric data series for reports charts grouped by module type"
         },
         {
           "name": "modules",
           "type": "Array<object>",
-          "description": "Установленные модули в нужном порядке"
+          "description": "Numeric data series for reports charts grouped by module type"
         },
         {
           "name": "days",
           "type": "number",
-          "description": "Сколько дней показывать (по умолчанию 7)"
+          "description": "Numeric data series for reports charts grouped by module type"
         }
       ],
       "returns": {
         "type": "Array<{key:string,title:string,icon:string,tone:string,unit:string,points:Array<{date:string,label:string,value:number}>,total:number,totalLabel:string}>",
-        "description": "Массив описаний диаграмм с точками по дням"
+        "description": "Numeric data series for reports charts grouped by module type"
       }
     }
   ],
-  "exports": ["reportCharts"]
+  "exports": [
+    "reportCharts"
+  ]
 }

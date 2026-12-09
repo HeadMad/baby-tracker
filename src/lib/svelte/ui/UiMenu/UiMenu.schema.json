@@ -2,7 +2,7 @@
   "name": "UiMenu",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Поповер под триггером. Триггер приходит сниппетом и остаётся на месте. Содержимое — либо готовый список пунктов (items), либо произвольный сниппет content: так собраны попап уведомлений и меню общих модулей в шапке. Закрывается по клику вне, по Esc и после выбора.",
+  "description": "Popover menu component anchored to trigger",
   "imports": [
     {
       "name": "UiIcon",
@@ -14,7 +14,7 @@
       "name": "open",
       "type": "boolean",
       "required": false,
-      "description": "Состояние поповера. $bindable: атрибут aria-expanded у триггера читает его же.",
+      "description": "Popover menu component anchored to trigger",
       "defaultValue": false,
       "isBindable": true
     },
@@ -22,35 +22,35 @@
       "name": "items",
       "type": "Array<{label,icon?,meta?,onclick?,danger?,disabled?,separator?}>",
       "required": true,
-      "description": "Пункты меню по порядку. Объект с separator:true рисует разделитель.",
+      "description": "Popover menu component anchored to trigger",
       "defaultValue": "[]"
     },
     {
       "name": "align",
       "type": "'start'|'end'",
       "required": false,
-      "description": "К какому краю триггера прижать меню. У правых кнопок — end.",
+      "description": "Popover menu component anchored to trigger",
       "defaultValue": "'start'"
     },
     {
       "name": "trigger",
       "type": "snippet",
       "required": true,
-      "description": "Содержимое триггера. Получает { toggle, open }.",
+      "description": "Popover menu component anchored to trigger",
       "isSnippet": true
     },
     {
       "name": "content",
       "type": "snippet|null",
       "required": false,
-      "description": "Своё содержимое вместо списка пунктов. Получает { close }.",
+      "description": "Popover menu component anchored to trigger",
       "isSnippet": true
     },
     {
       "name": "wide",
       "type": "boolean",
       "required": false,
-      "description": "Ширина до 268–320px: для попапов с текстом и списками уведомлений.",
+      "description": "Popover menu component anchored to trigger",
       "defaultValue": false
     }
   ]

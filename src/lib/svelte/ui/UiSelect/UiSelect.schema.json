@@ -2,21 +2,21 @@
   "name": "UiSelect",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Выпадающий список с подписью и собственной стрелкой. Используется в настройках модулей (иконка, чей это модуль) и при выборе роли родителя. Варианты приходят массивом {value,label}.",
+  "description": "Custom select dropdown component with label",
   "imports": [],
   "props": [
     {
       "name": "label",
       "type": "string",
       "required": false,
-      "description": "Подпись над списком.",
+      "description": "Custom select dropdown component with label",
       "defaultValue": "''"
     },
     {
       "name": "value",
       "type": "string",
       "required": false,
-      "description": "Выбранное значение. $bindable.",
+      "description": "Custom select dropdown component with label",
       "defaultValue": "''",
       "isBindable": true
     },
@@ -24,21 +24,21 @@
       "name": "options",
       "type": "Array<{value,label}>",
       "required": true,
-      "description": "Варианты выбора по порядку.",
+      "description": "Custom select dropdown component with label",
       "defaultValue": "[]"
     },
     {
       "name": "hint",
       "type": "string",
       "required": false,
-      "description": "Пояснение под списком.",
+      "description": "Custom select dropdown component with label",
       "defaultValue": "''"
     },
     {
       "name": "onchange",
       "type": "function|null",
       "required": false,
-      "description": "Хук на выбор — для форм, которые пишут сразу в базу."
+      "description": "Custom select dropdown component with label"
     }
   ]
 }

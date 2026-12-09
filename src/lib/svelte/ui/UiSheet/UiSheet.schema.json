@@ -2,7 +2,7 @@
   "name": "UiSheet",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Нижняя шторка-оверлей: шум, напоминания, добавление лекарства. Управляется двусторонне через open, закрывается по клику на фон и по onclose.",
+  "description": "Mobile bottom sheet overlay component",
   "imports": [
     {
       "name": "UiIcon",
@@ -16,21 +16,21 @@
       "required": false,
       "defaultValue": false,
       "isBindable": true,
-      "description": "Открыта ли шторка. $bindable: закрытие по фону пишет false обратно в родителя."
+      "description": "Mobile bottom sheet overlay component"
     },
     {
       "name": "title",
       "type": "string",
       "required": false,
       "defaultValue": "",
-      "description": "Заголовок в шапке шторки."
+      "description": "Mobile bottom sheet overlay component"
     },
     {
       "name": "description",
       "type": "string",
       "required": false,
       "defaultValue": "",
-      "description": "Подзаголовок-пояснение под title."
+      "description": "Mobile bottom sheet overlay component"
     },
     {
       "name": "onclose",
@@ -39,7 +39,7 @@
       "defaultValue": null,
       "isEvent": true,
       "arguments": [],
-      "description": "Вызывается после закрытия — для побочных эффектов вроде остановки звука."
+      "description": "Mobile bottom sheet overlay component"
     },
     {
       "name": "children",
@@ -47,7 +47,7 @@
       "required": true,
       "isSnippet": true,
       "arguments": [],
-      "description": "Тело шторки."
+      "description": "Mobile bottom sheet overlay component"
     },
     {
       "name": "footer",
@@ -55,7 +55,7 @@
       "required": true,
       "isSnippet": true,
       "arguments": [],
-      "description": "Закреплённый низ шторки: кнопки подтверждения."
+      "description": "Mobile bottom sheet overlay component"
     }
   ],
   "rendered": "<div class=\"sheet-backdrop\"> → <section class=\"sheet\"> header (title, description, x) + children + footer"

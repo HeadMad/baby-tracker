@@ -2,7 +2,7 @@
   "name": "AppHeader",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Единственная шапка приложения — одинаковая у детей и у родителей. Слева аватарка и имя (без стрелки: она намекала на переход, которого нет), справа колокольчик уведомлений и «три точки» с общими модулями. Колокольчик не выключается, модули — выключаются. Отличие экранов только в профиле и списке, который открывает поповер.",
+  "description": "Main application header with child avatar and quick actions",
   "imports": [
     {
       "name": "UiAvatar",
@@ -42,7 +42,7 @@
       "name": "scope",
       "type": "'child'|'parent'",
       "required": false,
-      "description": "Чей профиль слева и какие действия в поповере. Всё остальное одинаково.",
+      "description": "Main application header with child avatar and quick actions",
       "defaultValue": "'child'"
     }
   ]

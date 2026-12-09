@@ -2,7 +2,7 @@
   "name": "UiCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Карточка модуля. Стрелка в правом углу шапки есть только у модулей — карточка должна получить cardId: без него сворачивать нечего и негде запомнить состояние. Сервисные блоки (профили, синхронизация, данные, отчёт для педиатра, лента дня) приходят без cardId и всегда раскрыты. Тело прячется через hidden, а не {#if}: свёрнутая карточка сохраняет состояние формы. Свёрнутость запоминается в js/Fold по id модуля и переживает перезагрузку.",
+  "description": "Container card component with header and footer",
   "imports": [
     {
       "name": "UiIcon",
@@ -23,35 +23,35 @@
       "type": "string",
       "required": false,
       "defaultValue": "",
-      "description": "Заголовок карточки в шапке."
+      "description": "Container card component with header and footer"
     },
     {
       "name": "icon",
       "type": "string",
       "required": false,
       "defaultValue": "",
-      "description": "Имя иконки слева от заголовка."
+      "description": "Container card component with header and footer"
     },
     {
       "name": "flush",
       "type": "boolean",
       "required": false,
       "defaultValue": false,
-      "description": "Убрать внутренние отступы у тела карточки — для плотных списков и таблиц."
+      "description": "Container card component with header and footer"
     },
     {
       "name": "collapsible",
       "type": "boolean",
       "required": false,
       "defaultValue": false,
-      "description": "Разрешить сворачивание тела. Работает только вместе с cardId: без ключа состояние не запомнить, поэтому стрелка не показывается."
+      "description": "Container card component with header and footer"
     },
     {
       "name": "cardId",
       "type": "string",
       "required": false,
       "defaultValue": "",
-      "description": "id модуля — ключ, по которому свёрнутость хранится в localStorage. Пустая строка означает сервисный блок: стрелки нет."
+      "description": "Container card component with header and footer"
     },
     {
       "name": "children",
@@ -59,7 +59,7 @@
       "required": true,
       "isSnippet": true,
       "arguments": [],
-      "description": "Содержимое карточки. Сворачивается стрелкой в шапке."
+      "description": "Container card component with header and footer"
     },
     {
       "name": "aside",
@@ -67,7 +67,7 @@
       "required": false,
       "isSnippet": true,
       "arguments": [],
-      "description": "Слот слева от стрелки внутри шапки: подпись, счётчик, компактная кнопка."
+      "description": "Container card component with header and footer"
     }
   ],
   "rendered": "<section class=\"card\"> → header (UiIcon + title + aside + стрелка, только если есть cardId) + body (children, hidden при свёрнутом виде)"

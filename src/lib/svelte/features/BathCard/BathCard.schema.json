@@ -2,7 +2,7 @@
   "name": "BathCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Карточка купания. Старт/стоп с таймером и счётчик купаний за сегодня. Модуль отключаемый — при выключенном bath карточка не рендерится экраном.",
+  "description": "Bath event tracking card component",
   "imports": [
     {
       "name": "UiCard",

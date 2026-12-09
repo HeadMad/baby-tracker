@@ -2,7 +2,7 @@
   "name": "UiSegmented",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Сегментированный переключатель из 2–4 вариантов. Двусторонняя привязка выбранного значения.",
+  "description": "Segmented control switch component",
   "imports": [
     {
       "name": "UiIcon",
@@ -15,21 +15,21 @@
       "type": "array",
       "required": false,
       "defaultValue": [],
-      "description": "Варианты: [{ value: string, label: string, icon?: string }]. Иконка необязательна."
+      "description": "Segmented control switch component"
     },
     {
       "name": "value",
       "type": "string",
       "required": true,
       "isBindable": true,
-      "description": "Выбранное значение. Требует $bindable — без привязки переключение не сохранится."
+      "description": "Segmented control switch component"
     },
     {
       "name": "ariaLabel",
       "type": "string",
       "required": false,
       "defaultValue": "Переключатель",
-      "description": "Подпись группы для скринридеров."
+      "description": "Segmented control switch component"
     }
   ],
   "rendered": "<div class=\"segmented\" role=\"group\"> → кнопки {#each options} с aria-pressed"

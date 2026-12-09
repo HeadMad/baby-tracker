@@ -2,7 +2,7 @@
   "name": "ToastHost",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Единственная точка показа всплывающих подтверждений. Подписан на toastState.items, сам гасит сообщения по таймеру из состояния. Стек поверх всего интерфейса, aria-live=polite.",
+  "description": "Toast notifications container host",
   "imports": [
     {
       "name": "toastState",

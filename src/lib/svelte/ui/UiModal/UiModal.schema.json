@@ -2,7 +2,7 @@
   "name": "UiModal",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Модальное окно по центру экрана для форм: профиль ребёнка, профиль родителя, вход, настройки модуля. Отличие от UiSheet: шторка снизу — для выбора, модалка — для ввода данных. Закрывается фоном, крестиком и Esc; блокирует прокрутку страницы.",
+  "description": "Centered modal dialog component with backdrop overlay",
   "imports": [
     {
       "name": "UiIcon",
@@ -14,7 +14,7 @@
       "name": "open",
       "type": "boolean",
       "required": false,
-      "description": "Видимость окна. $bindable — родитель может закрыть программно.",
+      "description": "Centered modal dialog component with backdrop overlay",
       "defaultValue": false,
       "isBindable": true
     },
@@ -22,41 +22,41 @@
       "name": "title",
       "type": "string",
       "required": false,
-      "description": "Заголовок в шапке окна.",
+      "description": "Centered modal dialog component with backdrop overlay",
       "defaultValue": "''"
     },
     {
       "name": "description",
       "type": "string",
       "required": false,
-      "description": "Пояснение под заголовком, мелким шрифтом.",
+      "description": "Centered modal dialog component with backdrop overlay",
       "defaultValue": "''"
     },
     {
       "name": "wide",
       "type": "boolean",
       "required": false,
-      "description": "Расширенная ширина (480px вместо 420px).",
+      "description": "Centered modal dialog component with backdrop overlay",
       "defaultValue": false
     },
     {
       "name": "onclose",
       "type": "function|null",
       "required": false,
-      "description": "Хук после закрытия — чтобы вызывающий сбросил свой стейт."
+      "description": "Centered modal dialog component with backdrop overlay"
     },
     {
       "name": "children",
       "type": "snippet",
       "required": true,
-      "description": "Тело окна: поля формы.",
+      "description": "Centered modal dialog component with backdrop overlay",
       "isSnippet": true
     },
     {
       "name": "footer",
       "type": "snippet|null",
       "required": false,
-      "description": "Кнопки внизу. Если не передан — подвал не рисуется.",
+      "description": "Centered modal dialog component with backdrop overlay",
       "isSnippet": true
     }
   ]

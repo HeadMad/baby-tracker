@@ -2,7 +2,7 @@
   "name": "+layout",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Каркас приложения: область main и нижние вкладки. Шапки живут в самих экранах (AppHeader), потому что у них разные профили. Здесь же все оверлеи — профили ребёнка и родителя, вход, настройки модуля, модуль из меню шапки — и регистрация service worker со scope base: единственное место в проекте, где это делается.",
+  "description": "andand:  main and andand inand. and andin in and screen (AppHeader),    and  andand.   in inand  andand child and parent, in, onand ,  and  and  and andand service worker  scope base: andin  in ,   .",
   "imports": [
     {
       "name": "AppTabBar",
@@ -56,7 +56,7 @@
       "required": true,
       "isSnippet": true,
       "arguments": [],
-      "description": "Разметка текущего маршрута. SvelteKit передаёт её автоматически, вручную не передаётся."
+      "description": ". SvelteKit   inandand, in  ."
     }
   ],
   "reads": [

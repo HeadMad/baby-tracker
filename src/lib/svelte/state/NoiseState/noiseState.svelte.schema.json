@@ -2,7 +2,7 @@
   "name": "createNoiseState",
   "type": "state-utility",
   "svelteVersion": 5,
-  "description": "Состояние звукового модуля поверх Web Audio. Движок создаётся лениво и только в браузере: до первого нажатия «Включить» браузер не даёт запустить AudioContext, а при пререндере window вообще нет. Все операции идемпотентны — повторное включение не плодит источники. Настройки вида и громкости сохраняются в localStorage под ключом baby_tracker_noise_v1.",
+  "description": "Audio generator state management over Web Audio",
   "imports": [
     {
       "name": "createNoiseEngine",
@@ -23,51 +23,51 @@
     "properties": {
       "kind": {
         "type": "string",
-        "description": "Текущий вид шума: white, pink, brown. Реактивный геттер."
+        "description": "Audio generator state management over Web Audio"
       },
       "volume": {
         "type": "number",
-        "description": "Громкость от 0 до 1. Реактивный геттер."
+        "description": "Audio generator state management over Web Audio"
       },
       "playing": {
         "type": "boolean",
-        "description": "Идёт ли воспроизведение сейчас. Реактивный геттер."
+        "description": "Audio generator state management over Web Audio"
       },
       "supported": {
         "type": "boolean",
-        "description": "Поддерживает ли окружение Web Audio. false — модуль показывается как недоступный."
+        "description": "Audio generator state management over Web Audio"
       },
       "play": {
         "type": "function",
-        "description": "Включить шум. Идемпотентно; при первом вызове создаёт AudioContext."
+        "description": "Audio generator state management over Web Audio"
       },
       "stop": {
         "type": "function",
-        "description": "Выключить шум, сохранив выбранные вид и громкость."
+        "description": "Audio generator state management over Web Audio"
       },
       "toggle": {
         "type": "function",
-        "description": "Переключить воспроизведение. Основная точка входа для кнопки в шапке."
+        "description": "Audio generator state management over Web Audio"
       },
       "setKind": {
         "type": "function",
-        "description": "Сменить вид шума и сохранить выбор. Если шум играет — перестраивает источник на лету.",
+        "description": "Audio generator state management over Web Audio",
         "arguments": [
           {
             "name": "next",
             "type": "string",
-            "description": "white | pink | brown"
+            "description": "Audio generator state management over Web Audio"
           }
         ]
       },
       "setVolume": {
         "type": "function",
-        "description": "Установить громкость и сохранить.",
+        "description": "Audio generator state management over Web Audio",
         "arguments": [
           {
             "name": "v",
             "type": "number",
-            "description": "0…1, зажимается в границы"
+            "description": "Audio generator state management over Web Audio"
           }
         ]
       }

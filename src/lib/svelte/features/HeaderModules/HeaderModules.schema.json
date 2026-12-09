@@ -2,7 +2,7 @@
   "name": "HeaderModules",
   "type": "component",
   "svelteVersion": 5,
-  "description": "«Три точки» справа от колокольчика: попап с модулями блока «Общие». Модули приходят из раскладки, поэтому новый пункт в шапке — это строка в реестре, а не правка шапки. Если общих модулей нет, кнопки тоже нет.",
+  "description": "Header modules settings menu popover",
   "imports": [
     {
       "name": "UiIcon",

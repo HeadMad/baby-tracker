@@ -2,7 +2,7 @@
   "name": "IconsModule",
   "type": "utility",
   "framework": "vanilla-js",
-  "description": "Реестр SVG-иконок в стиле Lucide: 24×24, stroke=currentColor, толщина 2. Чистые данные — имя → внутренняя разметка <svg>, без обёртки. Никаких зависимостей от фреймворка, поэтому реестр можно использовать где угодно.",
+  "description": "Lucide-style SVG icon registry (24x24, stroke=currentColor)",
   "imports": [],
   "constants": [
     {
@@ -47,12 +47,12 @@
         "shield",
         "share"
       ],
-      "description": "Имя иконки → строка с внутренней разметкой <svg> (path/circle/line) без самого тега svg. Добавление иконки — новая пара ключ-значение здесь и всё: UiIcon подхватит автоматически."
+      "description": "Lucide-style SVG icon registry (24x24, stroke=currentColor)"
     },
     {
       "name": "ICON_NAMES",
       "type": "array",
-      "description": "Object.keys(ICONS) — список доступных имён для валидации и автодополнения."
+      "description": "Lucide-style SVG icon registry (24x24, stroke=currentColor)"
     }
   ],
   "constantsCount": 37

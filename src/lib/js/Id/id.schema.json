@@ -2,7 +2,7 @@
   "name": "IdModule",
   "type": "utility",
   "framework": "vanilla-js",
-  "description": "Генерация уникальных идентификаторов записей. Без криптографии: важна уникальность в пределах базы одного устройства, а не стойкость.",
+  "description": "Unique record ID generator",
   "imports": [],
   "state": {
     "seq": "number — внутренний счётчик по модулю 1296, чтобы id не совпал при двух вызовах в одну миллисекунду"
@@ -10,11 +10,11 @@
   "functions": [
     {
       "name": "uid",
-      "description": "Короткий уникальный id: время в base36 + счётчик + случайный хвост. Порядок сортировки по времени сохраняется лексикографически.",
+      "description": "Unique record ID generator",
       "parameters": [],
       "returns": {
         "type": "string",
-        "description": "Строка вида lz4k8b01x9f2c"
+        "description": "Unique record ID generator"
       }
     }
   ]

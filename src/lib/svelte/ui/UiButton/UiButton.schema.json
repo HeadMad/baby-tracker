@@ -2,7 +2,7 @@
   "name": "UiButton",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Кнопка интерфейса. Единственный способ инициировать действие: поддерживает иконку, вариант оформления, полноширинный и компактный режимы. Контент — сниппет или текстовый label.",
+  "description": "Base button component with variants and loading states",
   "imports": [
     {
       "name": "UiIcon",
@@ -15,42 +15,42 @@
       "type": "string",
       "required": false,
       "defaultValue": "ghost",
-      "description": "Вариант оформления: класс .btn-{variant}. Значения: primary, ghost, soft, danger."
+      "description": "Base button component with variants and loading states"
     },
     {
       "name": "icon",
       "type": "string",
       "required": false,
       "defaultValue": "",
-      "description": "Имя иконки из реестра ICONS. Пустая строка — без иконки."
+      "description": "Base button component with variants and loading states"
     },
     {
       "name": "block",
       "type": "boolean",
       "required": false,
       "defaultValue": false,
-      "description": "Растянуть кнопку на всю ширину контейнера (.btn-block)."
+      "description": "Base button component with variants and loading states"
     },
     {
       "name": "small",
       "type": "boolean",
       "required": false,
       "defaultValue": false,
-      "description": "Компактный режим: высота по --tap, иконка 16px вместо 18px (.btn-sm)."
+      "description": "Base button component with variants and loading states"
     },
     {
       "name": "disabled",
       "type": "boolean",
       "required": false,
       "defaultValue": false,
-      "description": "Блокирует нажатие, пробрасывается в атрибут disabled."
+      "description": "Base button component with variants and loading states"
     },
     {
       "name": "label",
       "type": "string",
       "required": false,
       "defaultValue": "",
-      "description": "Текст кнопки и одновременно aria-label. Показывается, только если не передан children."
+      "description": "Base button component with variants and loading states"
     },
     {
       "name": "onclick",
@@ -61,10 +61,10 @@
         {
           "name": "event",
           "type": "MouseEvent",
-          "description": "Событие клика"
+          "description": "Base button component with variants and loading states"
         }
       ],
-      "description": "Обработчик нажатия. По умолчанию пустая функция, поэтому onclick можно не передавать. Значение по умолчанию — пустая функция, поэтому пропс необязателен."
+      "description": "Base button component with variants and loading states"
     },
     {
       "name": "children",
@@ -72,7 +72,7 @@
       "required": true,
       "isSnippet": true,
       "arguments": [],
-      "description": "Произвольная разметка внутри кнопки. Если задан — заменяет label в теле, aria-label остаётся."
+      "description": "Base button component with variants and loading states"
     }
   ],
   "rendered": "<button class=\"btn btn-{variant}\"> → UiIcon (если icon) + children либо label"

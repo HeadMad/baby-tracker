@@ -2,7 +2,7 @@
   "name": "createTrackerState",
   "type": "state-utility",
   "svelteVersion": 5,
-  "description": "Единственный источник правды: владеет базой (localStorage, ключ baby_tracker_db_v1), мутациями событий и производными значениями. Каждая мутация заканчивается одним persist(). v3: профили с аватарками-картинками и свободным статусом взрослого, раскладка модулей с блоком header, тема с системным вариантом, напоминания как отдельный модуль. Старая база поднимается через migrate(). v4: напоминания привязаны к модулю (reminders — типовой модуль), повтор — серия, а не копии.",
+  "description": "Single source of truth for tracker state and localStorage sync",
   "imports": [
     {
       "name": "COLL",
@@ -51,275 +51,275 @@
     "properties": {
       "db": {
         "type": "object",
-        "description": "Вся база как реактивный объект: children, parents, auth, layout, settings, water и коллекции событий."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "persist": {
         "type": "function",
-        "description": "Записать снимок базы в localStorage. Вызывается в конце каждой мутации."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "children": {
         "type": "object[]",
-        "description": "Все дети: {id, name, birthDate, avatar, updatedAt}."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "activeChild": {
         "type": "object|null",
-        "description": "Ребёнок, чьи карточки и ленты показаны сейчас."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "addChild": {
         "type": "function",
-        "description": "Добавить ребёнка: ({name, birthDate, avatar}) → id. Аватарка — ссылка на картинку, пустая строка допустима."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "updateChild": {
         "type": "function",
-        "description": "Изменить имя, дату рождения или аватарку: (id, patch)."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "removeChild": {
         "type": "function",
-        "description": "Удалить ребёнка вместе с его событиями. Последнего удалить нельзя: (id) → boolean."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "setActiveChild": {
         "type": "function",
-        "description": "Переключить активного ребёнка: (id)."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "parents": {
         "type": "object[]",
-        "description": "Все взрослые: {id, name, status, avatar, updatedAt}. Статус — подпись («Мама», «Бабушка»), прав не даёт."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "activeParent": {
         "type": "object|null",
-        "description": "Взрослый, от чьего имени ведутся записи."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "addParent": {
         "type": "function",
-        "description": "Добавить взрослого: ({name, status, avatar}) → id. Статус — свободный текст, можно пустой."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "updateParent": {
         "type": "function",
-        "description": "Изменить имя, статус или аватарку: (id, patch)."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "removeParent": {
         "type": "function",
-        "description": "Удалить профиль взрослого. Последнего удалить нельзя: (id) → boolean."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "setActiveParent": {
         "type": "function",
-        "description": "Переключить активного взрослого: (id)."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "auth": {
         "type": "object",
-        "description": "{status: \"guest\"|\"signed\", method: \"code\"|\"email\"|null, email, codeSentAt}."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "requestCode": {
         "type": "function",
-        "description": "Запросить код на почту (локальная заглушка): (email) → {ok, error?}."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "signIn": {
         "type": "function",
-        "description": "Вход по коду или почте: ({method, email, code}) → {ok, error?}. Проверка кода появится с сервером."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "signOut": {
         "type": "function",
-        "description": "Выйти из аккаунта: сбрасывает status и method, почту оставляет."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "layout": {
         "type": "object",
-        "description": "Раскладка по блокам: {header, child, parent, stats}. Порядок массива — порядок карточек и пунктов меню."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "pageModules": {
         "type": "function",
-        "description": "Модули блока, которые рисуются карточками (включены, slot !== \"header\"): (block) → object[]."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "allModules": {
         "type": "function",
-        "description": "Все модули блока, включая выключенные — для экрана настроек: (block) → object[]."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "findModule": {
         "type": "function",
-        "description": "Найти модуль по id в любой раскладке: (id) → object|null."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "toggleModule": {
         "type": "function",
-        "description": "Включить/выключить модуль по id: (id)."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "setModuleSettings": {
         "type": "function",
-        "description": "Слить патч в настройки модуля: (id, patch). Так работает и аккордеон, и модалка."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "addModule": {
         "type": "function",
-        "description": "Добавить модуль в блок: (block, type?) → id. По умолчанию универсальный reminder."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "removeModule": {
         "type": "function",
-        "description": "Удалить модуль из раскладки: (id) → boolean. События остаются в базе."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "reorderModules": {
         "type": "function",
-        "description": "Переставить модули блока по списку id: (block, orderedIds). Меняет порядок карточек на странице."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "settings": {
         "type": "object",
-        "description": "Настройки приложения: theme, waterGoal, waterRemind, waterRemindAt, waterLastAt."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "patchSettings": {
         "type": "function",
-        "description": "Слить патч в настройки: (patch)."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "activeSleep": {
         "type": "object|null",
-        "description": "Открытая запись сна активного ребёнка."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "sleepStart": {
         "type": "function",
-        "description": "Начать сон. Если запись уже открыта — ничего не делает."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "sleepStop": {
         "type": "function",
-        "description": "Закрыть сон текущим временем."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "breastActive": {
         "type": "function",
-        "description": "Активное кормление грудью с этой стороны: (side) → object|null."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "breastToggle": {
         "type": "function",
-        "description": "Старт/стоп кормления грудью: (side)."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "addBottle": {
         "type": "function",
-        "description": "Записать бутылочку: (volume, content)."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "addDiaper": {
         "type": "function",
-        "description": "Записать подгузник: (type, consistency)."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "addSymptom": {
         "type": "function",
-        "description": "Записать симптом: (type)."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "meds": {
         "type": "function",
-        "description": "Аптечка владельца: (owner) → object[]. owner: \"child\" или \"parent\"."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "addMed": {
         "type": "function",
-        "description": "Добавить препарат: (owner, {name, dose, schedule})."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "removeMed": {
         "type": "function",
-        "description": "Удалить препарат: (owner, id)."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "takeMed": {
         "type": "function",
-        "description": "Отметить приём с текущим временем: (owner, medId)."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "medLogsToday": {
         "type": "function",
-        "description": "Приёмы владельца за сегодня: (owner) → object[]."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "activeBath": {
         "type": "object|null",
-        "description": "Открытая запись купания."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "bathStart": {
         "type": "function",
-        "description": "Начать купание."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "bathStop": {
         "type": "function",
-        "description": "Закончить купание."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "addMeal": {
         "type": "function",
-        "description": "Записать приём пищи: ({mealType, products, isNew})."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "setMealReaction": {
         "type": "function",
-        "description": "Проставить реакцию на продукт: (id, reaction)."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "removeMeal": {
         "type": "function",
-        "description": "Удалить приём пищи: (id)."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "waterAdd": {
         "type": "function",
-        "description": "Изменить счётчик воды за сегодня: (delta) → новое значение."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "waterToday": {
         "type": "number",
-        "description": "Сколько стаканов выпито сегодня."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "addNote": {
         "type": "function",
-        "description": "Добавить заметку: (text)."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "updateNote": {
         "type": "function",
-        "description": "Изменить текст заметки: (id, text)."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "removeNote": {
         "type": "function",
-        "description": "Удалить заметку: (id)."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "genericItems": {
         "type": "function",
-        "description": "Отметки универсального модуля, новые сверху: (moduleId) → object[]."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "addGeneric": {
         "type": "function",
-        "description": "Добавить отметку в универсальный модуль: (moduleId, {title, time})."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "toggleGeneric": {
         "type": "function",
-        "description": "Переключить «сделано»: (id)."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "removeGeneric": {
         "type": "function",
-        "description": "Удалить отметку: (id)."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "remindersFor": {
         "type": "function",
-        "description": "Напоминания одного модуля: (moduleId) → object[]. Записи без moduleId (база до v4) достаются первому включённому модулю напоминаний в раскладке, иначе одна и та же запись всплыла бы в каждом списке."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "addReminder": {
         "type": "function",
-        "description": "Создать напоминание: ({moduleId, title, time, repeat}) → id. moduleId привязывает запись к модулю-списку, repeat — 'once' | 'daily' (по умолчанию 'once')."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "setReminderDone": {
         "type": "function",
-        "description": "Отметить выполненным: (id, done) → ISO следующего наступления | null. У повторяющегося серия не заканчивается: текущий раз считается прожитым, время уезжает на ближайшее будущее того же часа через repeatFrom()."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "markReminderNotified": {
         "type": "function",
-        "description": "Запомнить, что уведомление показано: (id)."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "removeReminder": {
         "type": "function",
-        "description": "Удалить напоминание: (id)."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "pendingReminders": {
         "type": "object[]",
-        "description": "Сработавшие и невыполненные напоминания — для бейджа в шапке."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "exportBackup": {
         "type": "function",
-        "description": "Скачать базу файлом JSON."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "importBackup": {
         "type": "function",
-        "description": "Заменить базу из JSON с прогоном через migrate: (text) → {ok, error?}."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "resetAll": {
         "type": "function",
-        "description": "Сбросить всё: дефолтная база, ключ удалён, снимок записан."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "collections": {
         "type": "object",
-        "description": "Справочник COLL — имена коллекций событий."
+        "description": "Single source of truth for tracker state and localStorage sync"
       },
       "headerModules": {
         "type": "function",
-        "description": "Модули блока header — пункты меню «три точки» в шапке, только включённые. Колокольчика здесь нет: уведомления есть всегда."
+        "description": "Single source of truth for tracker state and localStorage sync"
       }
     }
   },

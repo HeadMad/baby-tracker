@@ -2,7 +2,7 @@
   "name": "MedsCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Карточка лекарств для ребёнка или мамы. Список препаратов с дозой и схемой, отметка приёма с точным временем, добавление и удаление. Один компонент обслуживает обе роли через пропс owner.",
+  "description": "Medication and vitamins tracking card component",
   "imports": [
     {
       "name": "UiCard",
@@ -39,7 +39,7 @@
       "type": "string",
       "required": false,
       "defaultValue": "child",
-      "description": "Чья аптечка: child — ребёнок (коллекция medsChild), mom — мама (medsMom)."
+      "description": "Medication and vitamins tracking card component"
     }
   ],
   "reads": [
