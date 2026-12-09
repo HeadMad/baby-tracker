@@ -1,6 +1,11 @@
 <script>
 	/**
 	 * ModuleRow — строка модуля на экране настроек.
+	 *
+	 * Слева ручка перетаскивания (если включена сортировка), затем иконка, название и
+	 * спойлер настроек, а справа — переключатель вкл/выкл.
+	 *
+	 * `lift` — на сколько пикселей строка приподнята над своим местом в списке, пока её тащат.
 	 */
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import UiSwitch from '$lib/svelte/ui/UiSwitch/index.js';
@@ -13,7 +18,7 @@
 		onRemove = null,
 		onGrab = null,
 		dragging = false,
-		offset = 0,
+		lift = 0,
 		canRemove = true,
 		sortingEnabled = false
 	} = $props();
@@ -28,6 +33,7 @@
 	const label = $derived(instance.settings?.title || instance.title || meta?.label || instance.type);
 	const icon = $derived(instance.settings?.icon || instance.icon || meta?.icon || 'settings');
 	const configurable = $derived(hasSettings(instance));
+	const shift = $derived(lift ? `transform: translateY(${lift}px)` : '');
 
 	function toggleSpoiler() {
 		if (!configurable) return;
@@ -35,13 +41,7 @@
 	}
 </script>
 
-<li
-	class="mod"
-	class:off={!instance.enabled}
-	class:dragging
-	class:shifted={!dragging && offset !== 0}
-	style="--off:{offset}px"
->
+<div class="mod" class:off={!instance.enabled} class:dragging style={shift}>
 	<div class="row">
 		{#if sortingEnabled}
 			<button
@@ -88,39 +88,26 @@
 			{/if}
 		</div>
 	{/if}
-</li>
+</div>
 
 <style>
 	.mod {
-		list-style: none;
-		border-bottom: 1px solid var(--border);
 		background: var(--card);
-		transform: translateY(var(--off, 0));
+		/* Переезд строки после отпускания: короткий доводчик до своего места */
+		transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
 		position: relative;
 	}
-	/* пока строку тащат, она идёт за пальцем без анимации — иначе «отстаёт» */
+	/* Пока строку тащат, она идёт за пальцем без анимации — иначе «отстаёт» */
 	.mod.dragging {
 		transition: none;
-	}
-	.mod.shifted {
-		transition: transform 220ms cubic-bezier(0.2, 0, 0, 1);
-	}
-	.mod:not(.dragging):not(.shifted) {
-		transition: transform 220ms cubic-bezier(0.2, 0, 0, 1);
-	}
-	.mod:last-child {
-		border-bottom: none;
+		z-index: 4;
+		border-radius: var(--r-md);
+		box-shadow: 0 12px 28px rgb(0 0 0 / 0.3);
+		background: var(--card2);
 	}
 	.mod.off .mod-label .txt,
 	.mod.off .mod-icon {
 		opacity: 0.45;
-	}
-	.mod.dragging {
-		z-index: 3;
-		border-radius: var(--r-md);
-		box-shadow: 0 12px 28px rgb(0 0 0 / 0.3);
-		border-bottom-color: transparent;
-		background: var(--card2);
 	}
 	.row {
 		display: flex;
@@ -190,7 +177,7 @@
 		height: 32px;
 		display: grid;
 		place-items: center;
-		badge: none;
+		border: none;
 		background: transparent;
 		color: var(--dim);
 		cursor: pointer;
@@ -209,7 +196,7 @@
 	   заливка --card2, на такой подложке поля остались бы с одной рамкой. */
 	.acc {
 		margin: var(--sp-2) 0 var(--sp-5);
-		padding: var(--sp-6) var(--sp-6);
+		padding: var(--sp-6);
 		display: flex;
 		flex-direction: column;
 		gap: var(--sp-4);

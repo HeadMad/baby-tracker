@@ -1,7 +1,18 @@
 <script>
 	/**
 	 * ModuleList — блок модулей одного раздела на экране настроек.
+	 *
+	 * Порядок строк — это порядок карточек на странице: перетащили здесь, поменялось там.
+	 * Справа у каждого блока есть иконка меню («три точки»): по нажатию открывается поповер
+	 * с пунктами «Включить сортировку» и «Добавить модуль».
+	 *
+	 * Сортировка построена на «живой» перестановке массива + FLIP-анимации Svelte:
+	 * строка под пальцем едет отдельным transform'ом, остальные переезжают силами
+	 * `animate:flip`. Никаких ручных смещений через CSS-переменные — поэтому на отпускании
+	 * ничего не «отпрыгивает» и не скачет.
 	 */
+	import { flip } from 'svelte/animate';
+	import { flushSync } from 'svelte';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import UiMenu from '$lib/svelte/ui/UiMenu/index.js';
 	import ModuleRow from '../ModuleRow/index.js';
@@ -17,77 +28,80 @@
 	let sortingEnabled = $state(false);
 	let rowRefs = $state([]);
 
-	let drag = $state(null); // { id, from, startY, dy, over, heights }
+	/** { id, from, lastY, lift } — null, когда ничего не тащат */
+	let drag = $state(null);
+
+	/** Слоты строк в текущем порядке DOM: их offsetTop/offsetHeight — «честная» раскладка,
+	 *  не испорченная transform'ами от FLIP. */
+	function slotEls() {
+		return listEl ? Array.from(listEl.children) : [];
+	}
 
 	function grab(e, id) {
 		if (!sortingEnabled) return;
 		if (e.pointerType === 'mouse' && e.button !== 0) return;
-		const nodes = Array.from(listEl?.querySelectorAll('li.mod') ?? []);
 		const from = modules.findIndex((m) => m.id === id);
-		if (from < 0 || nodes.length !== modules.length) return;
+		if (from < 0) return;
 		e.preventDefault();
+		// Сворачиваем спойлеры и сразу применяем раскладку, иначе меряем ещё старые высоты
 		rowRefs.forEach((r) => r?.collapse?.());
-		drag = {
-			id,
-			from,
-			startY: e.clientY,
-			dy: 0,
-			over: from,
-			heights: nodes.map((n) => n.getBoundingClientRect().height)
-		};
+		flushSync();
+		if (!slotEls()[from]) return;
+		drag = { id, from, lastY: e.clientY, lift: 0 };
 	}
 
-	function targetFor(state, dy) {
-		const tops = [];
-		let y = 0;
-		for (const h of state.heights) {
-			tops.push(y + h / 2);
-			y += h;
-		}
-		const center = tops[state.from] + dy;
+	/** Сколько чужих строк центрируется выше указанной точки — это и есть индекс вставки */
+	function insertIndex(d, centerY) {
+		const els = slotEls();
 		let idx = 0;
-		for (let i = 0; i < tops.length; i++) if (center >= tops[i]) idx = i;
-		return Math.max(0, Math.min(state.heights.length - 1, idx));
+		for (let i = 0; i < els.length; i += 1) {
+			if (i === d.from) continue;
+			const el = els[i];
+			if (el.offsetTop + el.offsetHeight / 2 < centerY) idx += 1;
+		}
+		return idx;
 	}
 
-	function offsetFor(i) {
-		if (!drag) return 0;
-		if (i === drag.from) return drag.dy;
-		const h = drag.heights[drag.from];
-		if (drag.from < drag.over && i > drag.from && i <= drag.over) return -h;
-		if (drag.over < drag.from && i >= drag.over && i < drag.from) return h;
-		return 0;
+	function onMove(ev) {
+		const d = drag;
+		if (!d) return;
+		const els = slotEls();
+		const cur = els[d.from];
+		if (!cur) return;
+
+		// Верх строки «глазами пользователя»: её место в раскладке + текущий подъём
+		const visualTop = cur.offsetTop + d.lift + (ev.clientY - d.lastY);
+		d.lastY = ev.clientY;
+
+		const target = insertIndex(d, visualTop + cur.offsetHeight / 2);
+		if (target !== d.from) {
+			const ids = modules.map((m) => m.id);
+			const [moved] = ids.splice(d.from, 1);
+			ids.splice(target, 0, moved);
+			trackerState.reorderModules(block, ids);
+			d.from = target;
+			// Дожидаемся новой раскладки, чтобы пересчитать подъём без рывка
+			flushSync();
+		}
+
+		const next = slotEls()[d.from];
+		d.lift = next ? visualTop - next.offsetTop : 0;
 	}
 
-	function commit() {
-		const state = drag;
-		if (!state) return;
+	function end() {
+		if (!drag) return;
 		drag = null;
-		const { from, over } = state;
-		if (over === from) return;
-		const ids = modules.map((m) => m.id);
-		const [moved] = ids.splice(from, 1);
-		ids.splice(over, 0, moved);
-		trackerState.reorderModules(block, ids);
 	}
 
 	$effect(() => {
-		const state = drag;
-		if (!state) return;
-
-		const move = (ev) => {
-			state.dy = ev.clientY - state.startY;
-			state.over = targetFor(state, state.dy);
-		};
-		const finish = () => commit();
-
-		window.addEventListener('pointermove', move, { passive: true });
-		window.addEventListener('pointerup', finish);
-		window.addEventListener('pointercancel', finish);
+		if (!drag) return;
+		window.addEventListener('pointermove', onMove, { passive: true });
+		window.addEventListener('pointerup', end);
+		window.addEventListener('pointercancel', end);
 		return () => {
-			window.removeEventListener('pointermove', move);
-			window.removeEventListener('pointerup', finish);
-			window.removeEventListener('pointercancel', finish);
+			window.removeEventListener('pointermove', onMove);
+			window.removeEventListener('pointerup', end);
+			window.removeEventListener('pointercancel', end);
 		};
 	});
 
@@ -109,6 +123,7 @@
 				class="sort-toggle-btn active"
 				onclick={() => {
 					sortingEnabled = false;
+					end();
 				}}
 				aria-label="Завершить сортировку"
 				type="button"
@@ -126,12 +141,7 @@
 
 		<UiMenu align="end" wide>
 			{#snippet trigger({ toggle })}
-				<button
-					class="menu-btn"
-					onclick={toggle}
-					aria-label="Меню блока"
-					type="button"
-				>
+				<button class="menu-btn" onclick={toggle} aria-label="Меню блока" type="button">
 					<UiIcon name="more" size={18} />
 				</button>
 			{/snippet}
@@ -142,6 +152,7 @@
 						class="menu-item"
 						onclick={() => {
 							sortingEnabled = !sortingEnabled;
+							end();
 							close();
 						}}
 						type="button"
@@ -168,17 +179,23 @@
 	{#if modules.length}
 		<ul class="mods" bind:this={listEl} class:dragging-active={!!drag}>
 			{#each modules as instance, i (instance.id)}
-				<ModuleRow
-					bind:this={rowRefs[i]}
-					{instance}
-					onToggle={(id) => trackerState.toggleModule(id)}
-					onRemove={modules.length > 1 ? (id) => trackerState.removeModule(id) : null}
-					onGrab={grab}
-					dragging={drag?.id === instance.id}
-					offset={offsetFor(i)}
-					canRemove={modules.length > 1}
-					{sortingEnabled}
-				/>
+				<li
+					class="slot"
+					class:dragged={drag?.id === instance.id}
+					animate:flip={{ duration: drag?.id === instance.id ? 0 : 180 }}
+				>
+					<ModuleRow
+						bind:this={rowRefs[i]}
+						{instance}
+						onToggle={(id) => trackerState.toggleModule(id)}
+						onRemove={modules.length > 1 ? (id) => trackerState.removeModule(id) : null}
+						onGrab={grab}
+						dragging={drag?.id === instance.id}
+						lift={drag?.id === instance.id ? drag.lift : 0}
+						canRemove={modules.length > 1}
+						{sortingEnabled}
+					/>
+				</li>
 			{/each}
 		</ul>
 	{:else}
@@ -298,8 +315,23 @@
 		flex-direction: column;
 		position: relative;
 	}
-	.mods.dragging-active .mod:not(.dragging) {
-		transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+	.mods.dragging-active {
+		user-select: none;
+		cursor: grabbing;
+	}
+	/* Слот держит разделитель и участвует во FLIP-анимации — сам себя он не двигает,
+	   transform вешает только Svelte на время переезда. */
+	.slot {
+		list-style: none;
+		position: relative;
+		border-bottom: 1px solid var(--border);
+	}
+	.slot:last-child {
+		border-bottom: none;
+	}
+	.slot.dragged {
+		z-index: 5;
+		border-bottom-color: transparent;
 	}
 	.empty {
 		font-size: var(--fs-sm);
