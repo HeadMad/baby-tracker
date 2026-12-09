@@ -1,6 +1,6 @@
 # AI State (.ai/STATE.md)
-- Last commit: Fix popover opening and restore vertical gaps between module blocks
-- Active task: Popover click handling and spacing adjustments complete
+- Last commit: Add quick sorting toggle icon in block header and fix drop jump animation bug
+- Active task: Quick sort toggle and drag drop jump fix completed
 - Next steps:
-  1. Verify build and check before commit
+  1. None
 - Constraints: .env ignored; state ≤ 20 lines.

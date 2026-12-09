@@ -113,6 +113,20 @@
 		</div>
 		<em class="count">{modules.length}</em>
 
+		{#if sortingEnabled}
+			<button
+				class="sort-toggle-btn active"
+				onclick={() => {
+					sortingEnabled = false;
+				}}
+				aria-label="Завершить сортировку"
+				type="button"
+				title="Завершить сортировку"
+			>
+				<UiIcon name="check" size={16} />
+			</button>
+		{/if}
+
 		<UiMenu align="end" wide>
 			{#snippet trigger({ toggle })}
 				<button
@@ -223,6 +237,21 @@
 		padding: 2px 8px;
 		border-radius: 999px;
 		flex-shrink: 0;
+	}
+	.sort-toggle-btn {
+		width: 32px;
+		height: 32px;
+		display: grid;
+		place-items: center;
+		border: none;
+		background: var(--card2);
+		color: var(--primary);
+		cursor: pointer;
+		border-radius: var(--r-sm);
+	}
+	.sort-toggle-btn:hover {
+		background: var(--primary);
+		color: var(--bg);
 	}
 	.menu-btn {
 		width: 32px;
