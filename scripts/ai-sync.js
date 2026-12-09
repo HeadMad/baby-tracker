@@ -1,43 +1,38 @@
 import fs from 'fs';
 import path from 'path';
 
-const layers = [
-  { path: 'src/lib/js', name: 'js' },
-  { path: 'src/lib/svelte/state', name: 'state' },
-  { path: 'src/lib/svelte/ui', name: 'ui' },
-  { path: 'src/lib/svelte/features', name: 'features' },
-  { path: 'src/lib/svelte/widgets', name: 'widgets' },
-  { path: 'src/lib/svelte/pages', name: 'pages' },
+const LAYERS = [
+  'src/lib/js',
+  'src/lib/svelte/state',
+  'src/lib/svelte/ui',
+  'src/lib/svelte/features',
+  'src/lib/svelte/widgets',
+  'src/lib/svelte/pages',
 ];
 
-const MAX_DESC = 50; // символов в описании
-const LINE_BUDGET = 68; // байт на строку MAP (имя + тире + описание)
+const ROUTES = 'src/routes';
+const MAX_DESC = Number(process.env.MAP_DESC_MAX) || 80; // символов в описании (обрезка по последнему пробелу)
 const warnings = [];
 
-/**
- * Краткое описание: первое предложение, обрезка по границе слова
- * под байтовый бюджет строки MAP (кириллица = 2 байта на символ).
- */
-function shortText(raw, nameLength = 0) {
+/** Первое предложение + обрезка по последнему пробелу до MAX_DESC, без «…». */
+function shortText(raw) {
   if (!raw) return '';
   const whole = String(raw).replace(/\s+/g, ' ').trim();
   const stop = whole.search(/[.!?](\s|$)/);
-  const sentence = (stop > 0 ? whole.slice(0, stop) : whole).trim();
-  const prefix = 2 + 3 + nameLength + 1 + 3; // "- `name` — "
-  const charBudget = Math.max(8, Math.min(MAX_DESC, Math.floor((LINE_BUDGET - prefix) / 2)));
+  let text = (stop > 0 ? whole.slice(0, stop) : whole).trim();
 
-  const words = sentence.split(' ');
-  const out = [];
-  let len = 0;
-  for (const w of words) {
-    const add = len ? w.length + 1 : w.length;
-    if (len + add > charBudget) break;
-    out.push(w);
-    len += add;
+  if (text.length > MAX_DESC) {
+    const cut = text.slice(0, MAX_DESC);
+    const space = cut.lastIndexOf(' ');
+    text = space > 20 ? cut.slice(0, space) : cut;
   }
-  const DANGLING = /^(?:и|в|во|на|по|из|за|от|до|с|со|к|ко|о|об|для|при|как|что|или|а|но)$/i;
-  while (out.length > 1 && DANGLING.test(out[out.length - 1])) out.pop();
-  const text = out.length ? out.join(' ') : words[0].slice(0, charBudget);
+
+  // не оставляем висячих предлогов/союзов в конце
+  const DANGLING = /(?:^|\s)(и|в|во|на|по|из|за|от|до|с|со|к|ко|о|об|для|при|как|что|или|а|но)$/i;
+  while (DANGLING.test(text) && text.includes(' ')) {
+    text = text.slice(0, text.lastIndexOf(' ')).trim();
+  }
+
   return text.replace(/[\s,;:—–-]+$/, '').trim();
 }
 
@@ -51,50 +46,79 @@ function commentFirstLine(content) {
 function describe(modPath, modName) {
   let files = [];
   try {
-    files = fs.readdirSync(modPath);
+    files = fs.readdirSync(modPath).sort();
   } catch {
     return modName;
   }
+
   for (const file of files) {
     if (!file.endsWith('.schema.json')) continue;
     try {
       const json = JSON.parse(fs.readFileSync(path.join(modPath, file), 'utf8'));
-      const text = shortText(json.description, modName.length);
+      const text = shortText(json.description);
       if (text) return text;
     } catch {
       /* битый schema — идём дальше */
     }
   }
+
   for (const file of files) {
     if (file === 'index.js' || (!file.endsWith('.js') && !file.endsWith('.svelte'))) continue;
-    const text = shortText(commentFirstLine(fs.readFileSync(path.join(modPath, file), 'utf8')), modName.length);
+    const text = shortText(commentFirstLine(fs.readFileSync(path.join(modPath, file), 'utf8')));
     if (text) return text;
   }
+
   return modName;
 }
 
-// 1. Аудит атомарных модулей + сбор строк MAP
-const lines = [];
+/** Главный файл модуля: <Name>.svelte, иначе <name>.js / <name>.svelte.js. */
+function mainFile(modPath, modName) {
+  let files = [];
+  try {
+    files = fs.readdirSync(modPath).filter((f) => !f.endsWith('.schema.json') && f !== 'index.js');
+  } catch {
+    return '';
+  }
 
-for (const layer of layers) {
-  if (!fs.existsSync(layer.path)) continue;
-  const modules = [];
+  const lower = modName.toLowerCase();
+  const base = (f) => f.replace(/\.svelte$/, '').replace(/\.svelte\.js$/, '').replace(/\.js$/, '').toLowerCase();
+
+  const byName = files.find((f) => base(f) === lower && (f.endsWith('.svelte') || f.endsWith('.js')));
+  if (byName) return byName;
+
+  const svelte = files.filter((f) => f.endsWith('.svelte')).sort();
+  if (svelte.length) return svelte[0];
+
+  const js = files.filter((f) => f.endsWith('.js')).sort((a, b) => a.length - b.length);
+  return js[0] || '';
+}
+
+// 1. Аудит атомарных модулей + сбор строк MAP
+const sections = [];
+
+for (const layer of LAYERS) {
+  if (!fs.existsSync(layer)) continue;
+
   const entries = fs
-    .readdirSync(layer.path, { withFileTypes: true })
+    .readdirSync(layer, { withFileTypes: true })
     .filter((e) => e.isDirectory())
     .sort((a, b) => a.name.localeCompare(b.name));
 
+  const lines = [];
   for (const entry of entries) {
-    const modPath = `${layer.path}/${entry.name}`;
+    const modPath = `${layer}/${entry.name}`;
     const modFiles = fs.readdirSync(modPath);
     const hasIndex = modFiles.includes('index.js');
     const hasSchema = modFiles.some((f) => f.endsWith('.schema.json'));
     if (!hasIndex || !hasSchema) warnings.push(modPath);
 
+    const file = mainFile(modPath, entry.name);
     const desc = describe(modPath, entry.name);
-    modules.push(`- \`${entry.name}\` — ${desc}`);
+    const filePart = file ? ` (\`${file}\`)` : '';
+    lines.push(`- \`${entry.name}/\`${filePart} — ${desc}`);
   }
-  if (modules.length) lines.push(`**${layer.name}**`, ...modules);
+
+  if (lines.length) sections.push(`## ${layer}/\n${lines.join('\n')}`);
 }
 
 // 2. Роуты
@@ -110,15 +134,18 @@ const routeLines = [];
       routeLines.push(`- \`${rel.replace(/^\//, '')}\``);
     }
   }
-})('src/routes', '');
-if (routeLines.length) lines.push('**routes**', ...routeLines);
+})(ROUTES, '');
+if (routeLines.length) sections.push(`## ${ROUTES}/\n${routeLines.join('\n')}`);
 
-// 3. Запись .ai/MAP.md (компактно без пустых строк между разделами)
-const mapContent = `<!-- Auto-generated by npm run ai:sync. Do not edit manually. -->\n\n${lines.join('\n')}\n`;
+// 3. Запись .ai/MAP.md
+const mapContent = `<!-- Auto-generated by npm run ai:sync. Do not edit manually. -->\n\n${sections.join('\n\n')}\n`;
 
 fs.mkdirSync('.ai', { recursive: true });
 fs.writeFileSync('.ai/MAP.md', mapContent, 'utf8');
 
-if (warnings.length) warnings.forEach((p) => console.warn(`⚠️ [AI-SYNC] Missing index.js or *.schema.json in: ${p}`));
-else console.log('✅ [AI-SYNC] All atomic modules verified.');
+if (warnings.length) {
+  warnings.forEach((p) => console.warn(`⚠️ [AI-SYNC] Missing index.js or *.schema.json in: ${p}`));
+} else {
+  console.log('✅ [AI-SYNC] All atomic modules verified.');
+}
 console.log(`✨ [AI-SYNC] .ai/MAP.md generated: ${Buffer.byteLength(mapContent, 'utf8')} bytes`);
