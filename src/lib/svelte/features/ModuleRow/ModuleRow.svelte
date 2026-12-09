@@ -45,15 +45,6 @@
 	style="--off:{offset}px"
 >
 	<div class="row">
-		<button
-			class="grip"
-			onpointerdown={(e) => onGrab?.(e, instance.id)}
-			aria-label="Перетащить модуль"
-			type="button"
-		>
-			<UiIcon name="grip" size={16} />
-		</button>
-
 		<span class="mod-icon"><UiIcon name={icon} size={17} /></span>
 
 		<button class="mod-label" onclick={toggleSpoiler} aria-expanded={expanded} type="button">
@@ -75,6 +66,15 @@
 		{/if}
 
 		<UiSwitch checked={instance.enabled} label="" onChange={() => onToggle?.(instance.id)} />
+
+		<button
+			class="grip"
+			onpointerdown={(e) => onGrab?.(e, instance.id)}
+			aria-label="Перетащить модуль"
+			type="button"
+		>
+			<UiIcon name="grip" size={16} />
+		</button>
 	</div>
 
 	{#if expanded && configurable}
