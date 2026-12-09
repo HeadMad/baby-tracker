@@ -50,6 +50,15 @@
 		return Math.max(0, Math.min(state.heights.length - 1, idx));
 	}
 
+	function offsetFor(i) {
+		if (!drag) return 0;
+		if (i === drag.from) return drag.dy;
+		const h = drag.heights[drag.from];
+		if (drag.from < drag.over && i > drag.from && i <= drag.over) return -h;
+		if (drag.over < drag.from && i >= drag.over && i < drag.from) return h;
+		return 0;
+	}
+
 	function commit() {
 		const state = drag;
 		if (!state) return;
@@ -68,19 +77,7 @@
 
 		const move = (ev) => {
 			state.dy = ev.clientY - state.startY;
-			const newOver = targetFor(state, state.dy);
-			if (newOver !== state.over) {
-				// Immediate reorder without CSS offset jump: swap in state array directly during drag preview
-				state.over = newOver;
-				const ids = modules.map((m) => m.id);
-				const [moved] = ids.splice(state.from, 1);
-				ids.splice(newOver, 0, moved);
-				// Update startY and from so index tracking stays perfectly anchored without jumps
-				state.from = newOver;
-				state.startY = ev.clientY;
-				state.dy = 0;
-				trackerState.reorderModules(block, ids);
-			}
+			state.over = targetFor(state, state.dy);
 		};
 		const finish = () => commit();
 
@@ -178,6 +175,7 @@
 					onRemove={modules.length > 1 ? (id) => trackerState.removeModule(id) : null}
 					onGrab={grab}
 					dragging={drag?.id === instance.id}
+					offset={offsetFor(i)}
 					canRemove={modules.length > 1}
 					{sortingEnabled}
 				/>
@@ -299,6 +297,9 @@
 		display: flex;
 		flex-direction: column;
 		position: relative;
+	}
+	.mods.dragging-active .mod:not(.dragging) {
+		transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
 	}
 	.empty {
 		font-size: var(--fs-sm);
