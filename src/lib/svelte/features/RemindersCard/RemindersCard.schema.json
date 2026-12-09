@@ -2,11 +2,15 @@
   "name": "RemindersCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Модуль «Напоминания» на экране родителей. Устроен как аптечка: создать с названием и временем, отметить выполненным, удалить. Колокольчик в шапке показывает эти же записи, но не создаёт их — поэтому форма создания переехала сюда.",
+  "description": "Типовой модуль «Напоминания»: тот же компонент рисует «Витамины», «Процедуры», «Приём врача» — различие только в названии и иконке экземпляра. Внутри карточки — только список: сверху «Предстоят» (по возрастанию времени), затем «Прошли» (по убыванию): отмеченные зачёркнуты, просроченные выделены акцентом. У каждого модуля свой список: записи привязаны к экземпляру через moduleId, записи без него достаются первому модулю напоминаний в раскладке. Внизу карточки — кнопка «Добавить напоминания»: она открывает UiSheet из трёх строк — текст, затем дата и время с переключателем «Регулярно», затем кнопки «Отмена» и «Создать». Если регулярность включена, серия отсчитывается от указанной даты, а не от момента создания. Повтор — серия, а не копии: отметка «сделано» переносит единственное «следующее наступление» на ближайшие сутки вперёд от указанного часа.",
   "imports": [
     {
       "name": "UiCard",
       "from": "$lib/svelte/ui/UiCard/index.js"
+    },
+    {
+      "name": "UiSheet",
+      "from": "$lib/svelte/ui/UiSheet/index.js"
     },
     {
       "name": "UiButton",
@@ -25,26 +29,78 @@
       "from": "$lib/svelte/state/index.js"
     },
     {
+      "name": "repeatFrom",
+      "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "toIso",
+      "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "upcomingSlot",
+      "from": "$lib/js/Date/index.js"
+    },
+    {
       "name": "fmtT",
       "from": "$lib/js/Date/index.js"
     },
     {
       "name": "fmtDateHuman",
       "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "eventDay",
+      "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "todayStr",
+      "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "dateToStr",
+      "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "addDays",
+      "from": "$lib/js/Date/index.js"
     }
   ],
   "props": [
     {
       "name": "instance",
-      "type": "object",
+      "type": "object|null",
       "required": false,
-      "description": "Экземпляр модуля: из settings берётся заголовок карточки."
+      "defaultValue": "null",
+      "description": "Экземпляр модуля: id задаёт границы списка (moduleId), из settings берутся название и иконка."
     },
     {
       "name": "title",
       "type": "string|undefined",
       "required": false,
-      "description": "Заголовок из раскладки; undefined — берём свой."
+      "description": "Заголовок из раскладки; undefined — берём settings.title, затем «Напоминания»."
+    },
+    {
+      "name": "icon",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "Иконка из настроек модуля; пусто — settings.icon, затем «bell»."
+    },
+    {
+      "name": "cardId",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "id модуля для UiCard: по нему запоминается свёрнутость карточки."
     }
-  ]
+  ],
+  "reads": [
+    "trackerState.remindersFor(instance.id)"
+  ],
+  "writes": [
+    "trackerState.addReminder({moduleId, title, time, repeat})",
+    "trackerState.setReminderDone(id, done)",
+    "trackerState.removeReminder(id)"
+  ],
+  "rendered": "UiCard(title, icon=settings.icon) → группы «Предстоят» / «Прошли» (строка 44px: отметка, название, день и время, признак повтора, удаление) + кнопка «Добавить напоминания» → UiSheet «Новое напоминание» (строка 1 — поле текста; строка 2 — дата, время и кнопка «Регулярно»; строка 3 — «Отмена» / «Создать»)"
 }

@@ -20,7 +20,7 @@ import {
 import { defaultSettings, MODULE_TYPES } from '$lib/js/Modules/index.js';
 import { readJson, removeKey, writeJson } from '$lib/js/Storage/index.js';
 import { uid } from '$lib/js/Id/index.js';
-import { dateToStr, todayStr } from '$lib/js/Date/index.js';
+import { dateToStr, repeatNext, todayStr } from '$lib/js/Date/index.js';
 
 const nowIso = () => new Date().toISOString();
 
@@ -238,14 +238,19 @@ export default function createTrackerState() {
 		persist();
 	}
 
-	/** Добавить универсальный модуль в блок. Возвращает id. */
-	function addModule(block, type = 'reminder') {
+	/** Добавить модуль в блок. По умолчанию — типовой модуль напоминаний. Возвращает id. */
+	function addModule(block, type = 'reminders') {
 		if (!MODULE_TYPES[type]) return null;
 		const list = db.layout[block];
 		if (!list) return null;
 
 		const sameType = list.filter((m) => m.type === type).length;
 		const settings = defaultSettings(type);
+		if (type === 'reminders') {
+			/* «Напоминания», затем «Напоминания 2»: списки независимые,
+			   поэтому в настройках их надо различать с первого взгляда */
+			settings.title = sameType ? `Напоминания ${sameType + 1}` : 'Напоминания';
+		}
 		if (type === 'reminder') {
 			settings.title = sameType ? `Модуль ${sameType + 1}` : 'Напоминание';
 		}
@@ -558,14 +563,16 @@ export default function createTrackerState() {
 	   Напоминания
 	   ══════════════════════════════════════════════════════════ */
 
-	function addReminder({ title, time, repeat = 'once' }) {
+	function addReminder({ moduleId = null, title, time, repeat = 'once' }) {
 		const iso = nowIso();
+		const id = uid();
 		db.reminders.push(
 			touch({
-				id: uid(),
+				id,
+				moduleId: moduleId || null,
 				title,
 				time: new Date(time).toISOString(),
-				repeat,
+				repeat: repeat === 'daily' ? 'daily' : 'once',
 				done: false,
 				doneAt: null,
 				lastNotifiedAt: null,
@@ -574,15 +581,31 @@ export default function createTrackerState() {
 			})
 		);
 		persist();
+		return id;
 	}
 
+	/**
+	 * Отметить выполненным. У повторяющегося серия не заканчивается: текущий раз
+	 * считается прожитым, а время уезжает на ближайшее будущее того же часа.
+	 * @returns {string|null} ISO следующего наступления либо null, если напоминание разовое
+	 */
 	function setReminderDone(id, done = true) {
 		const r = db.reminders.find((x) => x.id === id);
-		if (!r) return;
+		if (!r) return null;
+		if (done && r.repeat === 'daily') {
+			r.time = repeatNext(r.time) || r.time;
+			r.done = false;
+			r.lastNotifiedAt = null;
+			r.doneAt = nowIso();
+			touch(r);
+			persist();
+			return r.time;
+		}
 		r.done = done;
 		r.doneAt = done ? nowIso() : null;
 		touch(r);
 		persist();
+		return null;
 	}
 
 	function markReminderNotified(id) {
@@ -595,6 +618,32 @@ export default function createTrackerState() {
 	function removeReminder(id) {
 		db.reminders = db.reminders.filter((r) => r.id !== id);
 		persist();
+	}
+
+	/** Модуль напоминаний, забирающий записи без moduleId: первый включённый по раскладке */
+	function legacyReminderOwner() {
+		/* Сначала типовой модуль, потом старый конструктор `reminder`:
+		   записи без moduleId должны найти свой список на прошлой раскладке. */
+		for (const type of ['reminders', 'reminder']) {
+			for (const block of ['child', 'parent', 'header']) {
+				const found = (db.layout[block] || []).find(
+					(m) => m.type === type && m.enabled !== false
+				);
+				if (found) return found.id;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Напоминания одного модуля. Записи без moduleId пришли из базы до v4 —
+	 * они достаются первому модулю, иначе одна запись всплыла бы в каждом списке.
+	 * @returns {object[]}
+	 */
+	function remindersFor(moduleId) {
+		if (!moduleId) return [];
+		const owner = legacyReminderOwner();
+		return db.reminders.filter((r) => (r.moduleId ? r.moduleId === moduleId : owner === moduleId));
 	}
 
 	const pendingReminders = $derived.by(() => {
@@ -742,6 +791,7 @@ export default function createTrackerState() {
 		removeGeneric,
 
 		/* напоминания */
+		remindersFor,
 		addReminder,
 		setReminderDone,
 		markReminderNotified,

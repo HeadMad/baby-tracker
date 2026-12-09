@@ -171,13 +171,17 @@ export const MODULE_TYPES = {
 	},
 	reminders: {
 		id: 'reminders',
-		block: 'parent',
+		block: '*',
+		repeatable: true,
 		label: 'Напоминания',
 		title: 'Напоминания',
 		icon: 'bell',
 		description:
-			'Список напоминаний взрослого: название, время, повтор. Тот же принцип, что у аптечки — создать, отметить, удалить. Колокольчик в шапке показывает сработавшие.',
-		settings: [f.text('title', 'Заголовок карточки', 'Напоминания')]
+			'Типовой модуль: список напоминаний с датой, временем и повтором. Из него собираются «Витамины», «Процедуры», «Приём врача» — название и иконка задаются в настройках, у каждого экземпляра свой список.',
+		settings: [
+			f.text('title', 'Название модуля', 'Напоминания'),
+			f.icons('icon', 'Иконка', 'bell', ICON_OPTIONS)
+		]
 	},
 	notes: {
 		id: 'notes',
@@ -189,11 +193,13 @@ export const MODULE_TYPES = {
 		settings: [f.text('title', 'Заголовок карточки', 'Заметки')]
 	},
 
-	/* ── Универсальный (производный) ── */
+	/* ── Устаревший конструктор (v7): его заменил типовой модуль «Напоминания».
+	      Оставлен, чтобы старые экземпляры в раскладке не потерялись при миграции. ── */
 	reminder: {
 		id: 'reminder',
 		block: '*',
 		generic: true,
+		deprecated: true,
 		label: 'Универсальный модуль',
 		title: 'Мой модуль',
 		icon: 'note',
@@ -286,6 +292,9 @@ export function viewOf(instance) {
 export function newModuleTitle(type, block) {
 	const meta = typeOf(type);
 	if (!meta) return 'Модуль';
+	/* Типовой модуль собирается несколько раз, но своё имя у него есть:
+	   «Мой модуль» вместо «Напоминания» выглядел бы как потеря модуля. */
+	if (meta.repeatable) return meta.title || meta.label;
 	if (meta.generic) return block === 'parent' ? 'Мой модуль' : 'Новый модуль';
 	return meta.title || meta.label;
 }

@@ -263,6 +263,90 @@
         "type": "number",
         "description": "Миллисекунды с эпохи"
       }
+    },
+    {
+      "name": "toIso",
+      "description": "Собирает ISO из полей формы: дата 'YYYY-MM-DD' плюс время 'HH:MM' в локальной зоне устройства. Время без минут считается 09:00, битая дата даёт null — форма показывает ошибку вместо «сейчас».",
+      "parameters": [
+        {
+          "name": "dateStr",
+          "type": "string",
+          "description": "Дата 'YYYY-MM-DD'"
+        },
+        {
+          "name": "timeStr",
+          "type": "string",
+          "description": "Время 'HH:MM'"
+        }
+      ],
+      "returns": {
+        "type": "string|null",
+        "description": "ISO-метка или null, если дата не разобралась"
+      }
+    },
+    {
+      "name": "repeatFrom",
+      "description": "Первая точка серии не раньше now: то же локальное время, но не в прошлом. Нужна на сохранении — серия отсчитывается от указанной даты, а не от «сейчас».",
+      "parameters": [
+        {
+          "name": "timeIso",
+          "type": "string",
+          "description": "Запланированная ISO-метка"
+        },
+        {
+          "name": "now",
+          "type": "number",
+          "description": "Текущее время в мс",
+          "defaultValue": "Date.now()"
+        }
+      ],
+      "returns": {
+        "type": "string|null",
+        "description": "ISO-метка следующего наступления или null для битой даты"
+      }
+    },
+    {
+      "name": "repeatNext",
+      "description": "Следующее наступление после указанного: всегда на сутки вперёд, даже если текущее ещё не наступило, и дальше сутками, пока не окажется в будущем. Нужна на отметке «сделано» у повторяющегося напоминания.",
+      "parameters": [
+        {
+          "name": "timeIso",
+          "type": "string",
+          "description": "Текущая запланированная ISO-метка"
+        },
+        {
+          "name": "now",
+          "type": "number",
+          "description": "Текущее время в мс",
+          "defaultValue": "Date.now()"
+        }
+      ],
+      "returns": {
+        "type": "string|null",
+        "description": "ISO-метка следующего наступления или null для битой даты"
+      }
+    },
+    {
+      "name": "upcomingSlot",
+      "description": "Значение по умолчанию для новой формы: now + stepMin, секунды срезаны, минуты подняты до ближайших пяти. Возвращает обе строки, которыми заполняются поля даты и времени.",
+      "parameters": [
+        {
+          "name": "stepMin",
+          "type": "number",
+          "description": "На сколько минут вперёд отсчитывать",
+          "defaultValue": 30
+        },
+        {
+          "name": "now",
+          "type": "number",
+          "description": "Текущее время в мс",
+          "defaultValue": "Date.now()"
+        }
+      ],
+      "returns": {
+        "type": "object",
+        "description": "{date: 'YYYY-MM-DD', time: 'HH:MM'}"
+      }
     }
   ]
 }

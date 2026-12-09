@@ -98,11 +98,15 @@
 
 	function add() {
 		/* Сначала предлагаем то, чего в блоке ещё нет. Если все готовые модули уже стоят —
-		   добавляем универсальный: он собирается настройками (название, иконка, режим).
-		   Так кнопка никогда не бывает бесполезной. */
+		   добавляем типовой: название и иконка задаются в настройках, поэтому кнопка
+		   никогда не бывает бесполезной. */
 		const used = new Set(modules.map((m) => m.type));
-		const free = typesFor(block).filter((t) => t.block === block && !t.generic && !used.has(t.id));
-		const type = free[0]?.id || 'reminder';
+		/* Типовой модуль («Напоминания») не добавляем автоматом вместо незанятых:
+		   он работает только как запасной вариант, когда готовые уже стоят. */
+		const free = typesFor(block).filter(
+			(t) => t.block === block && !t.generic && !t.repeatable && !used.has(t.id)
+		);
+		const type = free[0]?.id || 'reminders';
 		const id = trackerState.addModule(block, type);
 		if (id) uiState.openModuleSettings(id);
 	}

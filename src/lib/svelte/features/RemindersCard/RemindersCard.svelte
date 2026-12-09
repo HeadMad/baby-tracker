@@ -1,133 +1,303 @@
 <script>
 	/**
-	 * RemindersCard — модуль «Напоминания» на экране родителей.
+	 * RemindersCard — типовой модуль «Напоминания».
 	 *
-	 * Устроен как аптечка: список того, что заведено, отметка «сделано» и удаление.
-	 * Раньше напоминания создавались в шторке колокольчика — то есть в интерфейсе,
-	 * который должен только показывать. Теперь создание живёт здесь, в модуле,
-	 * а колокольчик в шапке остаётся списком уведомлений.
+	 * Один и тот же компонент рисует и «Напоминания», и «Витамины», и «Приём врача»:
+	 * разница только в настройках экземпляра (название и иконка), а список у каждого
+	 * свой — напоминания привязаны к модулю через moduleId, а не к странице.
 	 *
-	 * Время берём локальное, храним ISO: день считается по локальной дате, а сравнивать
-	 * записи между устройствами нужно в одном формате.
+	 * Сверху вниз: сначала то, что предстоит, затем то, что уже прошло, и внизу —
+	 * кнопка добавления. Список читается как расписание, а действие всегда на одном
+	 * месте, сколько бы записей ни накопилось.
+	 *
+	 * Новая запись вводится в нижней шторке из трёх строк: текст; дата, время и
+	 * переключатель «Регулярно»; кнопки «Отмена» и «Создать». Время берём локальное,
+	 * храним ISO: день считается по локальной дате, а сравнивать записи между
+	 * устройствами нужно в одном формате.
+	 *
+	 * Повтор — это серия, а не копии: у записи одно «следующее наступление», отметка
+	 * «сделано» сдвигает его на ближайшие сутки вперёд от указанного часа. Серия
+	 * отсчитывается от выбранной даты, а не от момента создания записи.
 	 */
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
+	import UiSheet from '$lib/svelte/ui/UiSheet/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
-	import { fmtT, fmtDateHuman, eventDay, todayStr } from '$lib/js/Date/index.js';
+	import {
+		addDays,
+		dateToStr,
+		eventDay,
+		fmtDateHuman,
+		fmtT,
+		repeatFrom,
+		toIso,
+		todayStr,
+		upcomingSlot
+	} from '$lib/js/Date/index.js';
 
-	let { instance = null, title = null, cardId = '' } = $props();
+	let { instance = null, title = null, icon = '', cardId = '' } = $props();
 
-	let text = $state('');
-	let at = $state('');
+	const settings = $derived(instance?.settings || {});
+	const heading = $derived(title || settings.title || 'Напоминания');
+	const cardIcon = $derived(icon || settings.icon || 'bell');
 
-	const heading = $derived(title || instance?.settings?.title || 'Напоминания');
+	/**
+	 * Граница «прошло / предстоит» зависит от часов: пересчитываем её раз в минуту,
+	 * иначе строка не переедет в другую группу без перезагрузки страницы.
+	 */
+	let clock = $state(Date.now());
 
-	const list = $derived(
-		[...trackerState.db.reminders].sort((a, b) => new Date(a.time) - new Date(b.time))
+	$effect(() => {
+		const timer = setInterval(() => (clock = Date.now()), 60_000);
+		return () => clearInterval(timer);
+	});
+
+	const mine = $derived(trackerState.remindersFor(instance?.id || ''));
+
+	const upcoming = $derived(
+		mine
+			.filter((r) => !r.done && new Date(r.time).getTime() > clock)
+			.sort((a, b) => new Date(a.time) - new Date(b.time))
 	);
 
-	const dayLabel = (iso) => {
-		const day = eventDay(iso);
-		return day === todayStr() ? 'Сегодня' : fmtDateHuman(day);
-	};
+	const passed = $derived(
+		mine
+			.filter((r) => r.done || new Date(r.time).getTime() <= clock)
+			.sort((a, b) => new Date(b.time) - new Date(a.time))
+	);
 
-	/** Собираем ISO из сегодняшней даты и времени из поля */
-	function buildTime() {
-		const [h, m] = (at || '').split(':').map(Number);
-		const d = new Date();
-		if (Number.isFinite(h) && Number.isFinite(m)) d.setHours(h, m, 0, 0);
-		return d.toISOString();
+	/** Черновик живёт только пока шторка открыта: закрыли — забыли недописанное */
+	let sheetOpen = $state(false);
+	let draft = $state('');
+	let date = $state('');
+	let time = $state('');
+	let regular = $state(false);
+
+	function dayLabel(iso) {
+		const day = eventDay(iso);
+		if (day === todayStr()) return 'Сегодня';
+		if (day === dateToStr(addDays(new Date(), 1))) return 'Завтра';
+		if (day === dateToStr(addDays(new Date(), -1))) return 'Вчера';
+		return fmtDateHuman(day);
 	}
 
-	function add() {
-		if (!text.trim()) {
-			toastState.push('Введите название напоминания', 'warn');
+	/** Одна строка под названием: когда и, если серия, то как часто */
+	function whenLabel(r) {
+		const base = `${dayLabel(r.time)} · ${fmtT(r.time)}`;
+		return r.repeat === 'daily' ? `${base} · ежедневно` : base;
+	}
+
+	function openCreate() {
+		const slot = upcomingSlot();
+		draft = '';
+		date = slot.date;
+		time = slot.time;
+		regular = false;
+		sheetOpen = true;
+	}
+
+	/** Один и тот же жест для «Отмена» и для тапа по фону: недописанное забываем */
+	function reset() {
+		sheetOpen = false;
+		draft = '';
+		regular = false;
+	}
+
+	function save() {
+		const text = draft.trim();
+		if (!text) {
+			toastState.push('Введите текст напоминания', 'warn');
 			return;
 		}
-		trackerState.addReminder({ title: text.trim(), time: buildTime(), repeat: 'once' });
-		toastState.push('Напоминание добавлено', 'ok');
-		text = '';
-		at = '';
+
+		let iso = toIso(date, time);
+		if (!iso) {
+			toastState.push('Укажите дату и время', 'warn');
+			return;
+		}
+
+		if (regular) {
+			/* Серия отсчитывается от указанной даты: если она уже в прошлом,
+			   первой точкой станет ближайшее будущее наступление этого же часа */
+			iso = repeatFrom(iso);
+		} else if (new Date(iso).getTime() <= Date.now()) {
+			toastState.push('Это время уже прошло — выберите будущее', 'warn');
+			return;
+		}
+
+		trackerState.addReminder({
+			moduleId: instance?.id || null,
+			title: text,
+			time: iso,
+			repeat: regular ? 'daily' : 'once'
+		});
+		toastState.push(
+			regular ? 'Напоминание создано, будет повторяться' : 'Напоминание создано',
+			'ok'
+		);
+		reset();
+	}
+
+	/** Разовое — просто снимаем/ставим отметку; повторяющееся — отмечаем раз и уезжаем на сутки */
+	function toggleDone(r) {
+		if (r.done) {
+			trackerState.setReminderDone(r.id, false);
+			return;
+		}
+		const next = trackerState.setReminderDone(r.id, true);
+		if (next) toastState.push(`Следующее — ${dayLabel(next).toLowerCase()}, ${fmtT(next)}`, 'info');
+	}
+
+	function remove(r) {
+		trackerState.removeReminder(r.id);
+		toastState.push('Напоминание удалено', 'info');
+	}
+
+	/** Курсор сразу в поле: шторку открывают, чтобы писать, а не чтобы смотреть */
+	function focusOnMount(node) {
+		requestAnimationFrame(() => node.focus());
 	}
 </script>
 
-<UiCard title={heading} icon="bell" collapsible {cardId}>
-	{#snippet aside()}
-		<span class="muted">Всего: {list.length}</span>
-	{/snippet}
-
-	<div class="add-row">
-		<input
-			class="input"
-			bind:value={text}
-			placeholder="Витамин D, приём врача"
-			maxlength="80"
-			onkeydown={(e) => e.key === 'Enter' && add()}
-		/>
-		<input class="input time" type="time" bind:value={at} aria-label="Время" />
-		<UiButton variant="soft" icon="plus" onclick={add} label="Добавить" />
-	</div>
-
-	{#if list.length}
+<UiCard title={heading} icon={cardIcon} collapsible {cardId}>
+	{#if upcoming.length}
+		<p class="group muted">Предстоят</p>
 		<ul class="list">
-			{#each list as r (r.id)}
-				<li class:done={r.done}>
+			{#each upcoming as r (r.id)}
+				<li>
 					<button
 						class="check"
-						onclick={() => trackerState.setReminderDone(r.id, !r.done)}
+						onclick={() => toggleDone(r)}
 						aria-label="Отметить выполненным"
+						type="button"
 					>
-						{#if r.done}<UiIcon name="check" size={14} />{/if}
+						<UiIcon name="clock" size={14} />
 					</button>
-					<span class="txt">{r.title}</span>
-					<span class="when muted">{dayLabel(r.time)} · {fmtT(r.time)}</span>
-					<button
-						class="del"
-						onclick={() => trackerState.removeReminder(r.id)}
-						aria-label="Удалить"
-					>
+					<span class="txt">
+						<span class="name">{r.title}</span>
+						<span class="when muted">{whenLabel(r)}</span>
+					</span>
+					<button class="del" onclick={() => remove(r)} aria-label="Удалить" type="button">
 						<UiIcon name="trash" size={14} />
 					</button>
 				</li>
 			{/each}
 		</ul>
-	{:else}
-		<p class="muted empty">Пока пусто — добавьте первое напоминание.</p>
 	{/if}
+
+	{#if passed.length}
+		<p class="group muted">Прошли</p>
+		<ul class="list">
+			{#each passed as r (r.id)}
+				<li class:done={r.done}>
+					<button
+						class="check"
+						class:on={r.done}
+						onclick={() => toggleDone(r)}
+						aria-label={r.done ? 'Снять отметку' : 'Отметить выполненным'}
+						type="button"
+					>
+						{#if r.done}<UiIcon name="check" size={14} />{/if}
+					</button>
+					<span class="txt">
+						<span class="name">{r.title}</span>
+						<span class="when muted" class:late={!r.done}>{whenLabel(r)}</span>
+					</span>
+					<button class="del" onclick={() => remove(r)} aria-label="Удалить" type="button">
+						<UiIcon name="trash" size={14} />
+					</button>
+				</li>
+			{/each}
+		</ul>
+	{/if}
+
+	{#if !mine.length}
+		<p class="muted empty">
+			Пока пусто — добавьте первое напоминание. Оно появится здесь, а когда время наступит, его
+			покажет колокольчик в шапке.
+		</p>
+	{/if}
+
+	<UiButton variant="soft" icon="plus" block onclick={openCreate}>Добавить напоминания</UiButton>
 </UiCard>
 
+<UiSheet bind:open={sheetOpen} title="Новое напоминание" onclose={reset}>
+	<div class="form">
+		<input
+			class="input"
+			bind:value={draft}
+			placeholder="Витамин D, приём врача"
+			maxlength="80"
+			aria-label="Текст напоминания"
+			use:focusOnMount
+		/>
+
+		<div class="row">
+			<label class="field grow">
+				<span class="field-label muted">Дата</span>
+				<input class="input" type="date" bind:value={date} aria-label="Дата" />
+			</label>
+			<label class="field narrow">
+				<span class="field-label muted">Время</span>
+				<input class="input" type="time" bind:value={time} aria-label="Время" />
+			</label>
+			<button
+				class="repeat"
+				class:on={regular}
+				onclick={() => (regular = !regular)}
+				aria-pressed={regular}
+				aria-label="Сделать регулярным"
+				title="Сделать регулярным"
+				type="button"
+			>
+				<UiIcon name="clock" size={16} />
+				<span>Регулярно</span>
+			</button>
+		</div>
+
+		{#if regular}
+			<p class="hint muted">
+				Каждый день, начиная с {date ? fmtDateHuman(date) : 'выбранной даты'}
+			</p>
+		{/if}
+	</div>
+
+	{#snippet footer()}
+		<div class="actions">
+			<UiButton variant="ghost" onclick={reset}>Отмена</UiButton>
+			<UiButton variant="primary" onclick={save}>Создать</UiButton>
+		</div>
+	{/snippet}
+</UiSheet>
+
 <style>
-	.add-row {
-		display: flex;
-		gap: var(--sp-3);
-		margin-bottom: var(--sp-5);
+	.group {
+		font-size: var(--fs-xs);
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		margin: var(--sp-5) 0 var(--sp-3);
 	}
-	.add-row .input {
-		flex: 1;
-		min-width: 0;
-	}
-	.add-row .time {
-		flex: 0 0 96px;
-		width: 96px;
+	.group:first-child {
+		margin-top: 0;
 	}
 	.list {
 		list-style: none;
+		margin: 0;
+		padding: 0;
 		display: flex;
 		flex-direction: column;
 		gap: var(--sp-3);
+		margin-bottom: var(--sp-5);
 	}
 	li {
 		display: flex;
 		align-items: center;
 		gap: var(--sp-4);
+		min-height: 44px;
 		padding: var(--sp-4);
 		border-radius: var(--r-md);
 		background: var(--card2);
-	}
-	li.done .txt {
-		text-decoration: line-through;
-		opacity: 0.55;
 	}
 	.check {
 		width: 24px;
@@ -135,30 +305,45 @@
 		border-radius: 50%;
 		border: 1.5px solid var(--border);
 		background: transparent;
-		color: var(--mint);
+		color: var(--dim);
 		display: grid;
 		place-items: center;
 		flex-shrink: 0;
 		cursor: pointer;
 	}
+	.check.on {
+		border-color: var(--mint);
+		color: var(--mint);
+	}
 	.txt {
 		flex: 1;
 		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+	.name {
 		font-size: var(--fs-md);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
+	li.done .name {
+		text-decoration: line-through;
+		opacity: 0.55;
+	}
 	.when {
 		font-size: var(--fs-xs);
-		flex-shrink: 0;
+	}
+	.when.late {
+		color: var(--accent);
 	}
 	.del {
 		border: none;
 		background: transparent;
 		color: var(--dim);
-		width: 28px;
-		height: 28px;
+		width: 32px;
+		height: 32px;
 		display: grid;
 		place-items: center;
 		cursor: pointer;
@@ -166,5 +351,62 @@
 	}
 	.empty {
 		line-height: 1.45;
+		margin-bottom: var(--sp-5);
+	}
+
+	.form {
+		display: flex;
+		flex-direction: column;
+		gap: var(--sp-4);
+	}
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: var(--sp-3);
+	}
+	.field {
+		display: flex;
+		flex-direction: column;
+		gap: var(--sp-2);
+		min-width: 0;
+	}
+	.field.grow {
+		flex: 1 1 120px;
+	}
+	.field.narrow {
+		flex: 0 0 96px;
+	}
+	.field-label {
+		font-size: var(--fs-xs);
+	}
+	.repeat {
+		flex: 0 0 auto;
+		height: 44px;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--sp-2);
+		padding: 0 var(--sp-4);
+		border-radius: var(--r-md);
+		border: 1.5px solid var(--border);
+		background: transparent;
+		color: var(--dim);
+		font-size: var(--fs-xs);
+		cursor: pointer;
+	}
+	.repeat.on {
+		border-color: var(--mint);
+		color: var(--mint);
+	}
+	.hint {
+		font-size: var(--fs-xs);
+		line-height: 1.4;
+	}
+	.actions {
+		display: flex;
+		gap: var(--sp-4);
+	}
+	.actions :global(.btn) {
+		flex: 1;
 	}
 </style>

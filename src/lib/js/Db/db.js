@@ -17,7 +17,8 @@ import { MODULE_TYPES, defaultSettings } from '../Modules/modules.js';
 import { isStoredImage } from '../Image/image.js';
 
 export const DB_KEY = 'baby_tracker_db_v1';
-export const DB_VERSION = 3;
+/* v4: у напоминания появился moduleId — список живёт в модуле, а не на странице */
+export const DB_VERSION = 4;
 
 /** Коллекции событий базы */
 export const COLL = {
@@ -283,6 +284,9 @@ export function cleanEvent(x, kind, now = new Date().toISOString()) {
 		}
 		case 'reminders': {
 			if (!validDate(x.time)) return null;
+			/* moduleId — напоминание принадлежит конкретному модулю-списку.
+			   null у записей, созданных до v4: их забирает первый модуль напоминаний. */
+			e.moduleId = typeof x.moduleId === 'string' && x.moduleId ? x.moduleId : null;
 			e.title = typeof x.title === 'string' && x.title.trim() ? x.title.trim().slice(0, 100) : 'Напоминание';
 			e.time = new Date(x.time).toISOString();
 			e.repeat = x.repeat === 'daily' ? 'daily' : 'once';

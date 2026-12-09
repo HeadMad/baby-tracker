@@ -145,7 +145,7 @@
 | Компонент | Что это | Пропсы | Схема |
 |---|---|---|---|
 | **NoiseSheet** | 🧩 Шторка белого шума: вид, громкость, таймер | `open`* | [схема](../src/lib/svelte/widgets/NoiseSheet/NoiseSheet.schema.json) |
-| **RemindersSheet** | 🧩 Шторка напоминаний, отсортированных по времени | `open`* | [схема](../src/lib/svelte/widgets/RemindersSheet/RemindersSheet.schema.json) |
+| **RemindersCard** | 🧩 Типовой модуль «Напоминания»: список прошедших и предстоящих, создание в нижней шторке (текст / дата, время, «Регулярно» / «Отмена», «Создать») | `instance`, `title`, `icon`, `cardId` | [схема](../src/lib/svelte/features/RemindersCard/RemindersCard.schema.json) |
 | **ToastHost** | 🧩 Очередь тостов поверх всего | — | [схема](../src/lib/svelte/widgets/ToastHost/ToastHost.schema.json) |
 
 ## 🧩 Экраны `src/lib/svelte/pages/`

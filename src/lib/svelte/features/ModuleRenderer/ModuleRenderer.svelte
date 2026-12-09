@@ -18,6 +18,7 @@
 	import MealsCard from '../MealsCard/index.js';
 	import WaterCard from '../WaterCard/index.js';
 	import NotesCard from '../NotesCard/index.js';
+	/* reminder — старый конструктор из v7: рисуем ту же карточку, чтобы старые раскладки не остались пустыми */
 	import RemindersCard from '../RemindersCard/index.js';
 	import GenericCard from '../GenericCard/index.js';
 
@@ -46,8 +47,8 @@
 	<WaterCard {title} cardId={instance.id} />
 {:else if instance.type === 'notes'}
 	<NotesCard {title} cardId={instance.id} />
-{:else if instance.type === 'reminders'}
-	<RemindersCard {instance} {title} cardId={instance.id} />
+{:else if instance.type === 'reminders' || instance.type === 'reminder'}
+	<RemindersCard {instance} {title} icon={settings.icon} cardId={instance.id} />
 {:else}
 	<GenericCard {instance} {title} cardId={instance.id} />
 {/if}
