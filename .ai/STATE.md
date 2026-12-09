@@ -1,6 +1,6 @@
 # AI State (.ai/STATE.md)
-- Last commit: Add quick sorting toggle icon in block header and fix drop jump animation bug
-- Active task: Quick sort toggle and drag drop jump fix completed
+- Last commit: Fix drop sorting, auto-collapse spoilers, and refine spoiler styles (74913fc)
+- Active task: Запланирована задача на реализацию полноценной стабильной сортировки (Drag & Drop / HTML5 API) без рывков.
 - Next steps:
-  1. None
+  1. Реализовать надежный механизм сортировки модулей.
 - Constraints: .env ignored; state ≤ 20 lines.
