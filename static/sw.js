@@ -11,7 +11,7 @@
  * Кеш версионируется константой CACHE — при выкатке новой сборки старые чистятся в activate().
  */
 
-const CACHE = 'malysh-v1';
+const CACHE = 'malysh-v2';
 const SHELL = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {

@@ -1,1 +1,1 @@
-export { default as UiToggle } from './UiToggle.svelte';
+export { default } from './UiToggle.svelte';

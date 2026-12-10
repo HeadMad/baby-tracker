@@ -1,6 +1,7 @@
 <script>
 	/**
-	 * UiToggle — кастомный свитчер с текстовыми метками по бокам и движком с иконкой.
+	 * UiToggle — кастомный свитчер: подписи по бокам крупным текстом,
+	 * по центру дорожка с бегунком, иконка на бегунке меняется по положению.
 	 */
 	import UiIcon from '../UiIcon/index.js';
 
@@ -32,72 +33,88 @@
 	aria-label={ariaLabel}
 >
 	<span class="lbl left" class:active={!isRight}>{leftLabel}</span>
+
 	<span class="track">
 		<span class="thumb">
-			<UiIcon name={isRight ? rightIcon : leftIcon} size={15} />
+			<UiIcon name={isRight ? rightIcon : leftIcon} size={16} />
 		</span>
 	</span>
+
 	<span class="lbl right" class:active={isRight}>{rightLabel}</span>
 </button>
 
 <style>
 	.toggle {
-		display: inline-flex;
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
 		align-items: center;
-		justify-content: space-between;
-		gap: var(--sp-4);
-		background: var(--card2);
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		padding: 6px var(--sp-5);
+		gap: var(--sp-3);
 		width: 100%;
+		padding: var(--sp-2) 0;
+		background: transparent;
+		border: none;
 		cursor: pointer;
 		user-select: none;
-		transition: border-color var(--dur-fast) ease;
+		-webkit-tap-highlight-color: transparent;
 	}
-	.toggle:hover {
-		border-color: var(--accent-strong);
-	}
+
 	.lbl {
-		font-size: var(--fs-sm);
+		font-size: var(--fs-md);
 		font-weight: 600;
 		color: var(--dim);
 		transition: color var(--dur-fast) ease;
-		text-align: left;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.lbl.left {
+		text-align: right;
 	}
 	.lbl.right {
-		text-align: right;
+		text-align: left;
 	}
 	.lbl.active {
 		color: var(--text);
+		font-weight: 700;
 	}
+
 	.track {
 		position: relative;
-		width: 48px;
-		height: 28px;
-		background: var(--card);
+		width: 56px;
+		height: 32px;
+		background: var(--card2);
 		border: 1px solid var(--border);
 		border-radius: 999px;
 		flex-shrink: 0;
-		transition: background var(--dur-fast) ease;
+		transition:
+			background var(--dur-fast) ease,
+			border-color var(--dur-fast) ease;
 	}
+	.toggle.is-right .track {
+		background: var(--accent-soft);
+		border-color: var(--accent);
+	}
+
 	.thumb {
 		position: absolute;
-		top: 2px;
-		left: 2px;
-		width: 22px;
-		height: 22px;
-		background: var(--accent-strong);
+		top: 3px;
+		left: 3px;
+		width: 24px;
+		height: 24px;
+		background: var(--accent);
 		color: var(--on-accent);
 		border-radius: 50%;
 		display: grid;
 		place-items: center;
-		transition: transform 0.2s var(--ease);
-		box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+		transition: transform 0.22s var(--ease), background var(--dur-fast) ease;
 	}
 	.toggle.is-right .thumb {
-		transform: translateX(20px);
-		background: var(--mint);
-		color: var(--bg);
+		transform: translateX(26px);
+	}
+
+	/* Тонкое кольцо фокуса для клавиатуры */
+	.toggle:focus-visible .track {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 </style>
