@@ -1,38 +1,28 @@
 # AI State
 
-## Сделано (текущая задача: беспокойство ребёнка вместо реакций в питании)
-- `MealsCard` (родитель): реакции убраны полностью — только приёмы пищи (тип, продукты, метка
-  «новый продукт») и кнопка добавления внизу списка.
-- Новый модуль ребёнка `restlessness` — карточка `RestlessnessCard`:
-  - чипы силы «Лёгкое / Среднее / Сильное» пишут эпизод одним касанием на текущее время,
-    заметка (200 симв.) необязательна, список за сегодня с удалением.
-  - зарегистрирован в `MODULE_TYPES` (блок child), в `defaultLayout` и в `ModuleRenderer`.
-- Данные: `COLL.restless = 'restlessness'`, `RESTLESS` (mild/mid/strong), дефолт базы,
-  `cleanEvent('restlessness')` (time + level + note), `childId` в списке привязки,
-  `addRestlessness({level,note})` / `removeRestlessness(id)` в состоянии.
-- Миграция раскладки: если в `db.layout.child` нет `restlessness`, модуль добавляется один раз
-  при санитайзе — иначе у существующих пользователей карточка не появилась бы.
-- Дневник: события беспокойства с корреляцией `causesFor(db, t)` — еда родителя и лекарства
-  (мамы и малыша) за 30 минут…12 часов до эпизода; `causeLine` даёт строку «еда мамы: овсянка (11:00)».
-  Ближайшая запись показывается как `guess` («возможно, лекарство мамы: Магний») отдельной строкой в `DiaryRow`.
-- Отчёт педиатру: «Питание мамы: …» вместо реакций + «Беспокойство: Сильное в 14:00 (заметка) — до этого …».
-  Реакции из ленты и отчёта убраны, `REACTION` остался только для чтения старых записей.
-- `Stats`: счётчик и оформление для `restlessness`; `DiaryPage`: чип фильтра «Беспокойство».
+## Сделано (текущая задача: форма напоминания)
+- `RemindersCard`, шторка «Новое напоминание»:
+  - дата и время — одно поле «когда»: общая рамка `.when`, два нативных инпута с разделителем,
+    `.input` внутри теряют свою рамку и фон, `focus-within` подсвечивает группу;
+  - `.row` переведён с `flex-wrap` на `grid minmax(0,1fr) auto`, поэтому кнопка «Регулярно»
+    прижата к правому краю и равна полю по высоте (`min-height: var(--tap)`), больше не падает на новую строку;
+    на ширине ≤380px кнопка уходит на свою строку во всю ширину;
+  - плейсхолдер «Витамин D, приём врача» → «Например, приём у педиатра»: витамины живут в модуле лекарств;
+  - шапка-комментарий и `RemindersCard.schema.json` обновлены под новый вид строки.
 
-## Изменённые файлы
-- src/lib/svelte/features/RestlessnessCard/{RestlessnessCard.svelte, index.js, *schema.json}
-- src/lib/svelte/features/{MealsCard/MealsCard.svelte, MealsCard.schema.json, ModuleRenderer/ModuleRenderer.svelte, DiaryRow/DiaryRow.svelte}
-- src/lib/svelte/pages/DiaryPage/DiaryPage.svelte
-- src/lib/svelte/state/TrackerState/trackerState.svelte.js
-- src/lib/js/{Db/db.js, Modules/modules.js, Diary/diary.js, Report/report.js, Stats/stats.js}
-- docs/TASKS.md
+## Предыдущая задача (беспокойство ребёнка)
+- `restlessness` — отдельный модуль ребёнка (`RestlessnessCard`, чипы силы, заметка);
+  реакции убраны из «Питания» родителя.
+- Дневник: `causesFor(db, t)` — еда родителя и лекарства за 30 мин…12 ч до эпизода,
+  ближайшая запись = `guess` («возможно, …»); отчёт и статистика обновлены.
+- Миграция раскладки добавляет `restlessness` в сохранённые профили.
+
+## Изменённые файлы (эта задача)
+- src/lib/svelte/features/RemindersCard/RemindersCard.svelte
+- src/lib/svelte/features/RemindersCard/RemindersCard.schema.json
 
 ## Проверка
 - `npm run check`: 0 errors (3 прежних a11y-warning). `npm run build`: ok.
-- Node-прогон `collectDayEvents`: эпизод 14:00 видит овсянку (11:00), Витамин D (12:30), Магний (13:00),
-  guess = «возможно, лекарство мамы: Магний». `cleanEvent` чистит note и падает в `mid` на мусорном уровне.
-- `defaultLayout().child` = sleep, feed, diaper, bath, meds, symptoms, restlessness.
 
 ## Следующий шаг
-- Проверить в браузере: миграция раскладки у существующей базы (карточка появляется), ввод эпизода,
-  строка «возможно, …» в дневнике.
+- Глянуть шторку напоминания на живом сайте: выравнивание «Регулярно» и перенос на узких экранах.

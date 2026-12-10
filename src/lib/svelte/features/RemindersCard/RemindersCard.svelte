@@ -10,8 +10,9 @@
 	 * кнопка добавления. Список читается как расписание, а действие всегда на одном
 	 * месте, сколько бы записей ни накопилось.
 	 *
-	 * Новая запись вводится в нижней шторке из трёх строк: текст; дата, время и
-	 * переключатель «Регулярно»; кнопки «Отмена» и «Создать». Время берём локальное,
+	 * Новая запись вводится в нижней шторке из трёх строк: текст; одно поле «когда»
+	 * (дата и время в общей рамке) и переключатель «Регулярно» рядом с ним; кнопки
+	 * «Отмена» и «Создать». Время берём локальное,
 	 * храним ISO: день считается по локальной дате, а сравнивать записи между
 	 * устройствами нужно в одном формате.
 	 *
@@ -227,21 +228,19 @@
 		<input
 			class="input"
 			bind:value={draft}
-			placeholder="Витамин D, приём врача"
+			placeholder="Например, приём у педиатра"
 			maxlength="80"
 			aria-label="Текст напоминания"
 			use:focusOnMount
 		/>
 
 		<div class="row">
-			<label class="field grow">
-				<span class="field-label muted">Дата</span>
-				<input class="input" type="date" bind:value={date} aria-label="Дата" />
-			</label>
-			<label class="field narrow">
-				<span class="field-label muted">Время</span>
-				<input class="input" type="time" bind:value={time} aria-label="Время" />
-			</label>
+			<!-- Дата и время — одно поле: общая рамка, два значения через разделитель -->
+			<div class="when">
+				<input class="input day" type="date" bind:value={date} aria-label="Дата" />
+				<span class="sep" aria-hidden="true"></span>
+				<input class="input hour" type="time" bind:value={time} aria-label="Время" />
+			</div>
 			<button
 				class="repeat"
 				class:on={regular}
@@ -359,39 +358,63 @@
 		flex-direction: column;
 		gap: var(--sp-4);
 	}
+	/* Поле «когда» тянется, кнопка повторения прижата к правому краю и равна ему по высоте */
 	.row {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		gap: var(--sp-3);
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: var(--sp-4);
+		align-items: stretch;
 	}
-	.field {
+	.when {
 		display: flex;
-		flex-direction: column;
-		gap: var(--sp-2);
+		align-items: center;
+		min-height: var(--tap);
+		padding: 0 var(--sp-3);
+		border: 1px solid var(--border);
+		border-radius: var(--r-md);
+		background: var(--card2);
+	}
+	.when:focus-within {
+		border-color: var(--accent);
+	}
+	/* Внутри общей рамки поля теряют собственные границы и фон */
+	.when .input {
+		width: auto;
+		min-height: 44px;
+		padding: 0;
+		border: none;
+		border-radius: 0;
+		background: transparent;
+		color: var(--text);
+		font-size: var(--fs-base);
+	}
+	.when .day {
+		flex: 1 1 auto;
 		min-width: 0;
 	}
-	.field.grow {
-		flex: 1 1 120px;
+	.when .hour {
+		flex: 0 0 auto;
 	}
-	.field.narrow {
-		flex: 0 0 96px;
-	}
-	.field-label {
-		font-size: var(--fs-xs);
+	.sep {
+		flex: 0 0 auto;
+		width: 1px;
+		height: 20px;
+		margin: 0 var(--sp-3);
+		background: var(--border);
 	}
 	.repeat {
-		flex: 0 0 auto;
-		height: 44px;
 		display: inline-flex;
 		align-items: center;
+		justify-content: center;
 		gap: var(--sp-2);
-		padding: 0 var(--sp-4);
+		min-height: var(--tap);
+		padding: 0 var(--sp-5);
 		border-radius: var(--r-md);
 		border: 1.5px solid var(--border);
 		background: transparent;
 		color: var(--dim);
 		font-size: var(--fs-xs);
+		white-space: nowrap;
 		cursor: pointer;
 	}
 	.repeat.on {
@@ -401,6 +424,11 @@
 	.hint {
 		font-size: var(--fs-xs);
 		line-height: 1.4;
+	}
+	@media (max-width: 380px) {
+		.row {
+			grid-template-columns: 1fr;
+		}
 	}
 	.actions {
 		display: flex;
