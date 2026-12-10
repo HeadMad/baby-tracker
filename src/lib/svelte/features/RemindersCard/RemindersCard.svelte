@@ -11,8 +11,8 @@
 	 * месте, сколько бы записей ни накопилось.
 	 *
 	 * Новая запись вводится в нижней шторке из трёх строк: текст; одно поле «когда»
-	 * (дата и время в общей рамке) и переключатель «Регулярно» рядом с ним; кнопки
-	 * «Отмена» и «Создать». Время берём локальное,
+	 * (нативный datetime-local — дата и время одним контролом) и переключатель
+	 * «Регулярно» в той же строке справа; кнопки «Отмена» и «Создать». Время берём локальное,
 	 * храним ISO: день считается по локальной дате, а сравнивать записи между
 	 * устройствами нужно в одном формате.
 	 *
@@ -71,8 +71,8 @@
 	/** Черновик живёт только пока шторка открыта: закрыли — забыли недописанное */
 	let sheetOpen = $state(false);
 	let draft = $state('');
-	let date = $state('');
-	let time = $state('');
+	/** Значение нативного `datetime-local`: 'YYYY-MM-DDTHH:MM', локальные дата и время одним полем */
+	let when = $state('');
 	let regular = $state(false);
 
 	function dayLabel(iso) {
@@ -92,8 +92,7 @@
 	function openCreate() {
 		const slot = upcomingSlot();
 		draft = '';
-		date = slot.date;
-		time = slot.time;
+		when = `${slot.date}T${slot.time}`;
 		regular = false;
 		sheetOpen = true;
 	}
@@ -112,7 +111,9 @@
 			return;
 		}
 
-		let iso = toIso(date, time);
+		/* Поле отдаёт 'YYYY-MM-DDTHH:MM' без секунд и зоны: разнимаем на дату и время,
+		   toIso собирает из них локальную метку так же, как раньше два отдельных поля */
+		let iso = when ? toIso(when.slice(0, 10), when.slice(11, 16)) : null;
 		if (!iso) {
 			toastState.push('Укажите дату и время', 'warn');
 			return;
@@ -235,12 +236,8 @@
 		/>
 
 		<div class="row">
-			<!-- Дата и время — одно поле: общая рамка, два значения через разделитель -->
-			<div class="when">
-				<input class="input day" type="date" bind:value={date} aria-label="Дата" />
-				<span class="sep" aria-hidden="true"></span>
-				<input class="input hour" type="time" bind:value={time} aria-label="Время" />
-			</div>
+			<!-- Одно нативное поле на дату и время; «Регулярно» стоит в этой же строке справа -->
+			<input class="input when" type="datetime-local" bind:value={when} aria-label="Когда напомнить" />
 			<button
 				class="repeat"
 				class:on={regular}
@@ -257,7 +254,7 @@
 
 		{#if regular}
 			<p class="hint muted">
-				Каждый день, начиная с {date ? fmtDateHuman(date) : 'выбранной даты'}
+				Каждый день, начиная с {when ? fmtDateHuman(when.slice(0, 10)) : 'выбранной даты'}
 			</p>
 		{/if}
 	</div>
@@ -365,42 +362,16 @@
 		gap: var(--sp-4);
 		align-items: stretch;
 	}
+	/* Поле занимает всю ширину строки минус кнопку; та же высота и радиус, что у .input */
 	.when {
-		display: flex;
-		align-items: center;
-		min-height: var(--tap);
-		padding: 0 var(--sp-3);
-		border: 1px solid var(--border);
-		border-radius: var(--r-md);
-		background: var(--card2);
-	}
-	.when:focus-within {
-		border-color: var(--accent);
-	}
-	/* Внутри общей рамки поля теряют собственные границы и фон */
-	.when .input {
-		width: auto;
-		min-height: 44px;
-		padding: 0;
-		border: none;
-		border-radius: 0;
-		background: transparent;
-		color: var(--text);
-		font-size: var(--fs-base);
-	}
-	.when .day {
-		flex: 1 1 auto;
 		min-width: 0;
+		padding: 0 var(--sp-5);
+		font-variant-numeric: tabular-nums;
 	}
-	.when .hour {
-		flex: 0 0 auto;
-	}
-	.sep {
-		flex: 0 0 auto;
-		width: 1px;
-		height: 20px;
-		margin: 0 var(--sp-3);
-		background: var(--border);
+	/* Иначе нативный пикер съедает внутренний отступ и дата липнет к краю */
+	.when::-webkit-calendar-picker-indicator {
+		opacity: 0.55;
+		cursor: pointer;
 	}
 	.repeat {
 		display: inline-flex;
@@ -425,9 +396,18 @@
 		font-size: var(--fs-xs);
 		line-height: 1.4;
 	}
+	/* Строку не ломаем ни на какой ширине: поджимаем кнопку, чтобы «Регулярно» осталось справа */
 	@media (max-width: 380px) {
 		.row {
-			grid-template-columns: 1fr;
+			gap: var(--sp-3);
+		}
+		.when {
+			padding: 0 var(--sp-3);
+			font-size: var(--fs-md);
+		}
+		.repeat {
+			gap: 6px;
+			padding: 0 var(--sp-3);
 		}
 	}
 	.actions {
