@@ -2,10 +2,10 @@
 	/**
 	 * FeedCard — модуль «Кормление».
 	 *
-	 * Грудь: две плитки сторон, у последней по времени — бейдж «последняя».
-	 * Бутылочка: радиокнопки содержимого в строку, объём — редактируемое поле
-	 * (contenteditable, только цифры, до 4 знаков), пресеты 60/90/120.
-	 * Последний приём за сегодня показывается в шапке карточки справа от названия.
+	 * Грудь: две плитки сторон; у последней по времени — крупная кнопка-маркер в углу
+	 * (виден только при неактивном таймере). Тап по маркеру — тост со временем последнего кормления.
+	 * Бутылочка: радиокнопки содержимого, объём — contenteditable (только цифры, до 4 знаков),
+	 * пресеты 60/90/120, под вкладками — плашка о последнем кормлении бутылочкой.
 	 */
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
@@ -13,13 +13,13 @@
 	import UiTimer from '$lib/svelte/ui/UiTimer/index.js';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
-	import { fmtT } from '$lib/js/Date/index.js';
+	import { fmtT, eventDay, todayStr } from '$lib/js/Date/index.js';
 
 	let { title = 'Кормление', cardId = '' } = $props();
 
-	const VOL_MIN = 0;
-	/* Ручной ввод — до четырёх цифр, без привязки к «детским» объёмам */
+	/* Ручной ввод — до четырёх цифр; степперы упираются в 400 */
 	const VOL_MAX = 9999;
+	const VOL_STEP_MAX = 400;
 	const VOL_DIGITS = 4;
 	const VOL_STEP = 10;
 
@@ -42,7 +42,7 @@
 	const lastLeft = $derived(lastFor('left'));
 	const lastRight = $derived(lastFor('right'));
 
-	/* Какая грудь кормила последней — на её плитке бейдж */
+	/* Какая грудь кормила последней — на её плитке маркер */
 	const lastSide = $derived.by(() => {
 		if (!lastLeft && !lastRight) return null;
 		if (!lastLeft) return 'right';
@@ -51,18 +51,20 @@
 	});
 
 	const lastBottle = $derived(
-		trackerState.db.feedings.filter((f) => f.mode === 'bottle').sort((a, b) => new Date(b.start) - new Date(a.start))[0] || null
+		trackerState.db.feedings
+			.filter((f) => f.mode === 'bottle')
+			.sort((a, b) => new Date(b.start) - new Date(a.start))[0] || null
 	);
 
-	/* В шапку попадает только сегодняшний приём */
-	const lastBottleToday = $derived.by(() => {
+	const lastBottleDay = $derived.by(() => {
 		const lb = lastBottle;
-		if (!lb) return null;
+		if (!lb) return '';
 		const d = new Date(lb.start);
-		const now = new Date();
-		const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
-		return sameDay ? lb : null;
+		if (eventDay(lb.start) === todayStr()) return 'сегодня';
+		return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}`;
 	});
+
+	const lastBottleLabel = $derived(lastBottle?.content === 'formula' ? 'смесь' : 'молоко');
 
 	function toggleSide(side) {
 		const wasActive = trackerState.breastActive(side);
@@ -83,21 +85,44 @@
 		toastState.push(`Грудь ${side === 'left' ? 'левая' : 'правая'} — таймер пошёл`, 'ok');
 	}
 
+	/* Тап по маркеру последней груди — тост со временем */
+	function showLastSide(side) {
+		const at = side === 'left' ? lastLeft : lastRight;
+		const label = side === 'left' ? 'левая' : 'правая';
+		toastState.push(at ? `Последняя грудь — ${label}, в ${fmtT(at)}` : `Последняя грудь — ${label}`, 'ok');
+	}
+
 	/* ── Объём бутылочки ── */
 
 	let volumeEl = $state(null);
 	let editingVolume = $state(false);
 
-	const clamp = (v) => Math.min(VOL_MAX, Math.max(VOL_MIN, Math.round(Number(v) || 0)));
+	const clampManual = (v) => Math.min(VOL_MAX, Math.max(0, Math.round(Number(v) || 0)));
 	const digitsOnly = (s) => String(s ?? '').replace(/\D/g, '').slice(0, VOL_DIGITS);
 
+	/* Степперы: вверх — до 400, вниз — от любого значения */
 	function bump(delta) {
-		volume = clamp(volume + delta);
+		if (delta > 0 && volume >= VOL_STEP_MAX) return;
+		const next = volume + delta;
+		const capped = delta > 0 ? Math.min(VOL_STEP_MAX, next) : next;
+		volume = clampManual(capped);
 	}
 
+	/* Пресет ставит значение при любом текущем объёме */
 	function setVolume(v) {
-		volume = clamp(v);
+		volume = clampManual(v);
 	}
+
+	const canDec = $derived(volume > 0);
+	const canInc = $derived(volume < VOL_STEP_MAX);
+
+	/* Значение живёт в contenteditable — синхронизируем текст, пока не редактируем */
+	$effect(() => {
+		const el = volumeEl;
+		const v = volume;
+		const editing = editingVolume;
+		if (el && !editing) el.textContent = String(v);
+	});
 
 	function caretToEnd(el) {
 		const range = document.createRange();
@@ -135,6 +160,7 @@
 	}
 
 	function commitVolume() {
+		if (!editingVolume) return;
 		editingVolume = false;
 		if (!volumeEl) return;
 		const raw = digitsOnly(volumeEl.textContent);
@@ -142,8 +168,7 @@
 			volumeEl.textContent = String(volume);
 			return;
 		}
-		volume = Math.min(VOL_MAX, Number(raw));
-		volumeEl.textContent = String(volume);
+		volume = clampManual(raw);
 	}
 
 	function onVolumeKey(e) {
@@ -153,6 +178,7 @@
 		} else if (e.key === 'Escape') {
 			e.preventDefault();
 			if (volumeEl) volumeEl.textContent = String(volume);
+			editingVolume = false;
 			volumeEl?.blur();
 		}
 	}
@@ -169,17 +195,6 @@
 </script>
 
 <UiCard title={title} icon="breast" collapsible {cardId}>
-	{#snippet aside()}
-		{#if mode === 'bottle' && lastBottleToday}
-			<span class="feed-head-note" title="Последний приём за сегодня">
-				<span class="feed-head-strong">{lastBottleToday.volume} мл</span>
-				<span class="feed-head-sub">
-					{lastBottleToday.content === 'formula' ? 'смесь' : 'молоко'} · {fmtT(lastBottleToday.start)}
-				</span>
-			</span>
-		{/if}
-	{/snippet}
-
 	<UiSegmented
 		bind:value={mode}
 		ariaLabel="Способ кормления"
@@ -193,26 +208,47 @@
 		<div class="sides">
 			{#each [{ key: 'left', label: 'Левая', last: lastLeft }, { key: 'right', label: 'Правая', last: lastRight }] as side (side.key)}
 				{@const act = side.key === 'left' ? left : right}
-				<button class="side" class:active={!!act} onclick={() => toggleSide(side.key)}>
-					{#if lastSide === side.key}
-						<span class="badge" title="Этой грудью кормили последней">последняя</span>
+				<div class="side" class:active={!!act}>
+					{#if !act && lastSide === side.key && side.last}
+						<button
+							type="button"
+							class="badge"
+							onclick={() => showLastSide(side.key)}
+							title="Кормили этой грудью последней"
+							aria-label="Кормили этой грудью последней, {fmtT(side.last)}"
+						>
+							<span class="badge-dot" aria-hidden="true"></span>
+						</button>
 					{/if}
-					<span class="side-label">{side.label}</span>
-					{#if act}
-						<UiTimer start={act.start} size={22} />
-						<span class="side-note">нажмите, чтобы закончить</span>
-					{:else}
-						<span class="side-time">{side.last ? `Последняя ${fmtT(side.last)}` : '—'}</span>
-						<span class="side-note">нажмите, чтобы начать</span>
-					{/if}
-				</button>
+
+					<button type="button" class="side-main" onclick={() => toggleSide(side.key)}>
+						<span class="side-label">{side.label}</span>
+						{#if act}
+							<UiTimer start={act.start} size={22} />
+							<span class="side-note">нажмите, чтобы закончить</span>
+						{:else}
+							<span class="side-time">{side.last ? `Последняя ${fmtT(side.last)}` : '—'}</span>
+							<span class="side-note">нажмите, чтобы начать</span>
+						{/if}
+					</button>
+				</div>
 			{/each}
 		</div>
+
 		{#if dual}
 			<p class="hint">Можно вести обе груди одновременно — таймеры работают независимо.</p>
 		{/if}
 	{:else}
-		<!-- Содержимое бутылочки: радиокнопки в одну строку, активная ярче, неактивная потухшая -->
+		<!-- Плашка о последнем кормлении бутылочкой -->
+		{#if lastBottle}
+			<div class="last-note">
+				<span class="last-note-label">Последнее кормление</span>
+				<span class="last-note-value">{lastBottle.volume} мл</span>
+				<span class="last-note-sub">{lastBottleLabel} · {lastBottleDay}, {fmtT(lastBottle.start)}</span>
+			</div>
+		{/if}
+
+		<!-- Содержимое бутылочки: радиокнопки в одну строку -->
 		<div class="content-row">
 			<div class="radio-row" role="radiogroup" aria-label="Содержимое бутылочки">
 				{#each [{ value: 'milk', label: 'Грудное молоко' }, { value: 'formula', label: 'Смесь' }] as opt (opt.value)}
@@ -234,7 +270,13 @@
 		<div class="bottle-form">
 			<!-- Левая половина: [-] + редактируемое значение + [+] -->
 			<div class="vol-control">
-				<button type="button" class="step" onclick={() => bump(-VOL_STEP)} aria-label="Меньше на 10 мл">
+				<button
+					type="button"
+					class="step"
+					disabled={!canDec}
+					onclick={() => bump(-VOL_STEP)}
+					aria-label="Меньше на 10 мл"
+				>
 					<UiIcon name="minus" size={18} />
 				</button>
 
@@ -253,11 +295,17 @@
 						oninput={onVolumeInput}
 						onblur={commitVolume}
 						onkeydown={onVolumeKey}
-					>{volume}</span>
+					></span>
 					<span class="unit">мл</span>
 				</div>
 
-				<button type="button" class="step" onclick={() => bump(VOL_STEP)} aria-label="Больше на 10 мл">
+				<button
+					type="button"
+					class="step"
+					disabled={!canInc}
+					onclick={() => bump(VOL_STEP)}
+					aria-label="Больше на 10 мл"
+				>
 					<UiIcon name="plus" size={18} />
 				</button>
 			</div>
@@ -285,27 +333,6 @@
 </UiCard>
 
 <style>
-	/* ── Шапка: последний приём за сегодня ── */
-	:global(.feed-head-note) {
-		display: inline-flex;
-		align-items: baseline;
-		gap: 6px;
-		max-width: 40vw;
-		overflow: hidden;
-		white-space: nowrap;
-	}
-	:global(.feed-head-strong) {
-		font-size: var(--fs-sm);
-		font-weight: 800;
-		color: var(--text);
-	}
-	:global(.feed-head-sub) {
-		font-size: var(--fs-xs);
-		color: var(--dim);
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-
 	/* ── Плитки груди ── */
 	.sides {
 		display: grid;
@@ -316,28 +343,37 @@
 	.side {
 		position: relative;
 		display: flex;
+		border-radius: var(--r-lg);
+		background: var(--card2);
+		border: 1px solid var(--border);
+		color: var(--text);
+		transition:
+			background var(--dur-fast) ease,
+			border-color var(--dur-fast) ease;
+	}
+	.side.active {
+		background: var(--accent-soft);
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	.side-main {
+		flex: 1;
+		display: flex;
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
 		gap: 2px;
 		min-height: 84px;
 		padding: var(--sp-4);
-		border-radius: var(--r-lg);
-		background: var(--card2);
-		border: 1px solid var(--border);
-		color: var(--text);
+		background: transparent;
+		border: none;
+		border-radius: inherit;
+		color: inherit;
 		cursor: pointer;
-		transition:
-			background var(--dur-fast) ease,
-			border-color var(--dur-fast) ease;
+		-webkit-tap-highlight-color: transparent;
 	}
-	.side:active {
-		background: var(--card);
-	}
-	.side.active {
-		background: var(--accent-soft);
-		border-color: var(--accent);
-		color: var(--accent);
+	.side-main:active {
+		background: rgb(0 0 0 / 0.12);
 	}
 	.side-label {
 		font-size: var(--fs-md);
@@ -356,35 +392,71 @@
 		opacity: 0.8;
 	}
 
-	/* Бейдж «последняя» в углу плитки */
+	/* Маркер последней груди: крупная невидимая кнопка, видна только точка */
 	.badge {
 		position: absolute;
-		top: 6px;
-		right: 6px;
-		display: inline-flex;
-		align-items: center;
-		gap: 4px;
-		padding: 2px 7px;
-		border-radius: 999px;
-		background: var(--accent);
-		color: var(--on-accent);
-		font-size: 10px;
-		font-weight: 800;
-		letter-spacing: 0.02em;
-		text-transform: lowercase;
-		line-height: 1.4;
-	}
-	.badge::before {
-		content: '';
-		width: 6px;
-		height: 6px;
+		top: 0;
+		right: 0;
+		width: 44px;
+		height: 44px;
+		display: grid;
+		place-items: center;
+		padding: 0;
+		background: transparent;
+		border: none;
 		border-radius: 50%;
-		background: currentColor;
+		cursor: pointer;
+		color: var(--accent);
+		-webkit-tap-highlight-color: transparent;
+	}
+	.badge-dot {
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		background: var(--accent);
+		box-shadow: 0 0 0 3px var(--accent-soft);
+		transition: transform var(--dur-fast) var(--ease);
+	}
+	.badge:active .badge-dot {
+		transform: scale(0.82);
+	}
+	.badge:focus-visible .badge-dot {
+		outline: 2px solid var(--accent);
+		outline-offset: 3px;
+	}
+
+	/* ── Плашка последнего кормления бутылочкой ── */
+	.last-note {
+		display: flex;
+		align-items: baseline;
+		flex-wrap: wrap;
+		gap: var(--sp-2);
+		margin-top: var(--sp-5);
+		padding: var(--sp-3) var(--sp-4);
+		background: var(--card2);
+		border: 1px solid var(--border);
+		border-radius: var(--r-lg);
+	}
+	.last-note-label {
+		font-size: var(--fs-xs);
+		font-weight: 600;
+		letter-spacing: 0.02em;
+		text-transform: uppercase;
+		color: var(--dim);
+	}
+	.last-note-value {
+		font-size: var(--fs-md);
+		font-weight: 800;
+		color: var(--text);
+	}
+	.last-note-sub {
+		font-size: var(--fs-xs);
+		color: var(--dim);
 	}
 
 	/* ── Радиокнопки содержимого ── */
 	.content-row {
-		margin: var(--sp-6) 0 var(--sp-6);
+		margin: var(--sp-5) 0 var(--sp-6);
 	}
 	.radio-row {
 		display: flex;
@@ -434,7 +506,7 @@
 		transform: scale(0);
 		transition: transform var(--dur-fast) var(--ease);
 	}
-	/* Ширина текста не меняется при переключении — только цвет и насыщенность через цвет */
+	/* Ширина текста не меняется при переключении — выделение только цветом */
 	.radio-text {
 		font-size: var(--fs-md);
 		font-weight: 600;
@@ -485,9 +557,14 @@
 		border-radius: var(--r-md);
 		color: var(--text);
 		cursor: pointer;
+		transition: opacity var(--dur-fast) ease;
 	}
-	.step:active {
+	.step:active:not(:disabled) {
 		background: var(--card2);
+	}
+	.step:disabled {
+		opacity: 0.4;
+		cursor: default;
 	}
 
 	.vol-value {
@@ -496,7 +573,7 @@
 		gap: 3px;
 		min-width: 0;
 	}
-	/* Редактируемое значение: остаётся на месте, только подсвечивается при вводе */
+	/* Редактируемое значение: остаётся на месте, подсвечивается только при вводе */
 	.num {
 		min-width: 3ch;
 		text-align: center;
