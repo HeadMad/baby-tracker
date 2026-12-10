@@ -203,6 +203,16 @@ export function defaultDb() {
 
 /** Санитайзер одной записи. Возвращает null, если запись невалидна. */
 export function cleanEvent(x, kind, now = new Date().toISOString()) {
+	const e = cleanEventBase(x, kind, now);
+	if (!e) return null;
+	/* Примечание к записи — общее поле для всех коллекций ленты дневника.
+	   Добавляем после switch, чтобы не дублировать его в каждой ветке. */
+	const note = typeof x.note === 'string' ? x.note.trim().slice(0, 1000) : '';
+	if (note) e.note = note;
+	return e;
+}
+
+function cleanEventBase(x, kind, now) {
 	if (!x || typeof x !== 'object') return null;
 	const e = {
 		id: typeof x.id === 'string' && x.id ? x.id : uid(),

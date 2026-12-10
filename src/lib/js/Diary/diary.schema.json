@@ -59,7 +59,7 @@
       ],
       "returns": {
         "type": "array",
-        "description": "Builds sorted daily event stream with calculated durations"
+        "description": "Отсортированные события дня: id, collection, time, sort, icon, title, detail, tone, links?"
       }
     },
     {

@@ -23,7 +23,7 @@ export const BLOCKS = {
 	header: {
 		key: 'header',
 		label: 'Общие',
-		icon: 'more',
+		icon: 'moreVertical',
 		hint: 'Кнопки в шапке: меню из трёх точек справа от колокольчика'
 	},
 	child: { key: 'child', label: 'Дети', icon: 'baby', hint: 'Карточки на экране детей' },
@@ -64,7 +64,7 @@ export const ICON_OPTIONS = [
 	{ value: 'moon', label: 'Сон' },
 	{ value: 'noise', label: 'Шум' },
 	{ value: 'chart', label: 'График' },
-	{ value: 'settings', label: 'Шестерёнка' }
+	{ value: 'sliders', label: 'Настройки (ползунки)' }
 ];
 
 const OWNER_OPTIONS = [
@@ -104,7 +104,14 @@ export const MODULE_TYPES = {
 		title: 'Кормление',
 		icon: 'bottle',
 		description: 'Грудь по сторонам и смесь с объёмом.',
-		settings: []
+		settings: [
+			f.toggle(
+				'dual',
+				'Кормить двумя одновременно',
+				false,
+				'Выключено: начало кормления одной грудью останавливает таймер второй. Включено: оба таймера идут независимо.'
+			)
+		]
 	},
 	diaper: {
 		id: 'diaper',
@@ -269,7 +276,7 @@ export function labelOf(instance) {
 export function iconOf(instance) {
 	const meta = typeOf(instance.type);
 	const s = instance.settings || {};
-	return s.icon || instance.icon || meta?.icon || 'settings';
+	return s.icon || instance.icon || meta?.icon || 'sliders';
 }
 
 /** Есть ли у модуля что настраивать — от этого зависит стрелка в списке */

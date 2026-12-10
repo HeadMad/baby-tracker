@@ -28,7 +28,7 @@
 	<UiMenu bind:open align="end" wide>
 		{#snippet trigger({ toggle })}
 			<button class="round" onclick={toggle} aria-label="Модули" aria-expanded={open}>
-				<UiIcon name="more" size={20} />
+				<UiIcon name="moreVertical" size={20} />
 			</button>
 		{/snippet}
 

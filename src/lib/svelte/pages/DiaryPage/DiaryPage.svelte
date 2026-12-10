@@ -14,6 +14,7 @@
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import UiSegmented from '$lib/svelte/ui/UiSegmented/index.js';
 	import UiBars from '$lib/svelte/ui/UiBars/index.js';
+	import DiaryRow from '$lib/svelte/features/DiaryRow/index.js';
 	import { trackerState, toastState, clockState } from '$lib/svelte/state/index.js';
 	import { collectDayEvents, daySummary } from '$lib/js/Diary/diary.js';
 	import { buildDoctorReport } from '$lib/js/Report/report.js';
@@ -131,16 +132,7 @@
 		{#if events.length}
 			<ul class="feed">
 				{#each events as e (e.id)}
-					<li>
-						<span class="ic tone-{e.tone}"><UiIcon name={e.icon} size={16} /></span>
-						<div class="body">
-							<div class="head">
-								<strong>{e.title}</strong>
-								<span class="muted mono">{e.time}</span>
-							</div>
-							{#if e.detail}<span class="detail muted">{e.detail}</span>{/if}
-						</div>
-					</li>
+					<DiaryRow event={e} />
 				{/each}
 			</ul>
 		{:else}
@@ -193,6 +185,14 @@
 </div>
 
 <style>
+	/* контейнер ленты: сами строки рисует DiaryRow */
+	.feed {
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		margin: 0;
+		padding: 0;
+	}
 	.tabs {
 		margin-bottom: var(--sp-6);
 	}
@@ -324,51 +324,6 @@
 	}
 	.tone-dim {
 		color: var(--dim);
-	}
-	.feed {
-		list-style: none;
-		display: flex;
-		flex-direction: column;
-	}
-	.feed li {
-		display: flex;
-		gap: var(--sp-5);
-		padding: var(--sp-5) 0;
-		border-top: 1px solid var(--border);
-	}
-	.feed li:first-child {
-		border-top: none;
-		padding-top: 0;
-	}
-	.ic {
-		width: 32px;
-		height: 32px;
-		border-radius: 50%;
-		display: grid;
-		place-items: center;
-		background: var(--card2);
-		flex-shrink: 0;
-	}
-	.body {
-		flex: 1;
-		min-width: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-	}
-	.head {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: var(--sp-4);
-	}
-	.head strong {
-		font-size: var(--fs-md);
-		font-weight: 600;
-	}
-	.detail {
-		line-height: 1.45;
-		overflow-wrap: anywhere;
 	}
 	.top {
 		margin-top: 0;

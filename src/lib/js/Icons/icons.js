@@ -37,6 +37,11 @@ export const ICONS = {
 	chevron: '<path d="M9 18l6-6-6-6"/>',
 	chevronDown: '<path d="M6 9l6 6 6-6"/>',
 	more: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
+	moreVertical: '<circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/>',
+	/* ручки эквалайзера — замена шестерёнки: строки настроек с ползунками */
+	sliders: '<path d="M4 7h6M14 7h6M4 17h10M18 17h2"/><circle cx="12" cy="7" r="2"/><circle cx="16" cy="17" r="2"/>',
+	/* сброс в исходное состояние: круговая стрелка */
+	reset: '<path d="M3 12a9 9 0 1 0 3.6-7.2"/><path d="M3 3v5h5"/>',
 	minus: '<path d="M5 12h14"/>',
 	calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>',
 	water: '<path d="M12 2.7 6.6 9.4a7 7 0 1 0 10.8 0L12 2.7z"/>',

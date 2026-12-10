@@ -1,0 +1,28 @@
+{
+  "name": "DiaryRow",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Строка ленты дневника с меню: примечание, редактирование, удаление",
+  "imports": [
+    { "name": "UiIcon", "from": "$lib/svelte/ui/UiIcon/index.js" },
+    { "name": "UiMenu", "from": "$lib/svelte/ui/UiMenu/index.js" },
+    { "name": "UiSheet", "from": "$lib/svelte/ui/UiSheet/index.js" },
+    { "name": "UiButton", "from": "$lib/svelte/ui/UiButton/index.js" },
+    { "name": "trackerState", "from": "$lib/svelte/state/index.js" },
+    { "name": "toastState", "from": "$lib/svelte/state/index.js" }
+  ],
+  "props": [
+    {
+      "name": "event",
+      "type": "object",
+      "required": true,
+      "description": "Событие из js/Diary: id, collection, icon, title, detail, time, tone, note, record"
+    }
+  ],
+  "reads": ["event.record", "event.note"],
+  "writes": [
+    "trackerState.updateRecord(collection, id, patch)",
+    "trackerState.removeRecord(collection, id)"
+  ],
+  "rendered": "<li> иконка + тело (title, время, detail, примечание мелким шрифтом) + кнопка «три точки» → UiMenu (Примечание / Редактировать / Удалить) → UiSheet для заметки, правки времени и подтверждения удаления"
+}

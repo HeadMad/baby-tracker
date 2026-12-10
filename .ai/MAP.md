@@ -49,7 +49,8 @@
 - `BellMenu/` (`BellMenu.svelte`) — Header notification bell menu popover
 - `ChildEditModal/` (`ChildEditModal.svelte`) — Child profile edit modal component
 - `DiaperCard/` (`DiaperCard.svelte`) — Diaper change tracking card component
-- `FeedCard/` (`FeedCard.svelte`) — Feeding event tracking card component
+- `DiaryRow/` (`DiaryRow.svelte`) — Строка ленты дневника с меню: примечание, редактирование, удаление
+- `FeedCard/` (`FeedCard.svelte`) — Модуль «Кормление»: таймеры груди с настройкой «двумя одновременно» и бутылочка
 - `GenericCard/` (`GenericCard.svelte`) — Generic wrapper card for tracker modules
 - `HeaderModules/` (`HeaderModules.svelte`) — Header modules settings menu popover
 - `MealsCard/` (`MealsCard.svelte`) — Mom nutrition tracking card component

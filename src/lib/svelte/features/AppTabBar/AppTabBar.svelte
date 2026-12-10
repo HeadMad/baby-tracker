@@ -9,7 +9,7 @@
 		{ href: `${base}/`, value: 'child', label: 'Дети', icon: 'baby' },
 		{ href: `${base}/parent/`, value: 'parent', label: 'Родители', icon: 'mom' },
 		{ href: `${base}/diary/`, value: 'diary', label: 'Дневник', icon: 'book' },
-		{ href: `${base}/settings/`, value: 'settings', label: 'Настройки', icon: 'settings' }
+		{ href: `${base}/settings/`, value: 'settings', label: 'Настройки', icon: 'sliders' }
 	];
 
 	/** Активный раздел определяем по пути: '/', '/parent/', '/diary/', '/settings/' */

@@ -31,7 +31,7 @@
 
 	const meta = $derived(MODULE_TYPES[instance.type]);
 	const label = $derived(instance.settings?.title || instance.title || meta?.label || instance.type);
-	const icon = $derived(instance.settings?.icon || instance.icon || meta?.icon || 'settings');
+	const icon = $derived(instance.settings?.icon || instance.icon || meta?.icon || 'sliders');
 	const configurable = $derived(hasSettings(instance));
 	const shift = $derived(lift ? `transform: translateY(${lift}px)` : '');
 

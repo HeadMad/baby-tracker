@@ -29,7 +29,7 @@
 
 	{#if !modules.length}
 		<div class="empty">
-			<UiIcon name="settings" size={28} />
+			<UiIcon name="sliders" size={28} />
 			<p class="muted">
 				Все модули выключены. Включите нужные в настройках — экран соберётся сам.
 			</p>

@@ -44,6 +44,7 @@ export function collectDayEvents(db, day, childId = db.activeChildId) {
 		if (!inDay(s.start, d0, d1)) continue;
 		out.push({
 			id: s.id,
+			collection: 'sleep',
 			time: fmtT(s.start),
 			sort: new Date(s.start).getTime(),
 			icon: 'moon',
@@ -58,6 +59,7 @@ export function collectDayEvents(db, day, childId = db.activeChildId) {
 		const isBottle = f.mode === 'bottle';
 		out.push({
 			id: f.id,
+			collection: 'feedings',
 			time: fmtT(f.start),
 			sort: new Date(f.start).getTime(),
 			icon: isBottle ? 'bottle' : 'breast',
@@ -77,6 +79,7 @@ export function collectDayEvents(db, day, childId = db.activeChildId) {
 		if (!inDay(x.time, d0, d1)) continue;
 		out.push({
 			id: x.id,
+			collection: 'diapers',
 			time: fmtT(x.time),
 			sort: new Date(x.time).getTime(),
 			icon: 'diaper',
@@ -90,6 +93,7 @@ export function collectDayEvents(db, day, childId = db.activeChildId) {
 		if (!inDay(m.time, d0, d1)) continue;
 		out.push({
 			id: m.id,
+			collection: 'meals',
 			time: fmtT(m.time),
 			sort: new Date(m.time).getTime(),
 			icon: 'food',
@@ -107,6 +111,7 @@ export function collectDayEvents(db, day, childId = db.activeChildId) {
 		const med = (source || []).find((m) => m.id === l.medId);
 		out.push({
 			id: l.id,
+			collection: 'medLogs',
 			time: fmtT(l.time),
 			sort: new Date(l.time).getTime(),
 			icon: 'pill',
@@ -136,6 +141,7 @@ export function collectDayEvents(db, day, childId = db.activeChildId) {
 		}
 		out.push({
 			id: s.id,
+			collection: 'symptoms',
 			time: fmtT(s.time),
 			sort: t,
 			icon: 'warn',
@@ -150,6 +156,7 @@ export function collectDayEvents(db, day, childId = db.activeChildId) {
 		if (!inDay(b.start, d0, d1)) continue;
 		out.push({
 			id: b.id,
+			collection: 'baths',
 			time: fmtT(b.start),
 			sort: new Date(b.start).getTime(),
 			icon: 'bath',
@@ -163,6 +170,7 @@ export function collectDayEvents(db, day, childId = db.activeChildId) {
 		if (!inDay(n.time, d0, d1)) continue;
 		out.push({
 			id: n.id,
+			collection: 'notes',
 			time: fmtT(n.time),
 			sort: new Date(n.time).getTime(),
 			icon: 'note',

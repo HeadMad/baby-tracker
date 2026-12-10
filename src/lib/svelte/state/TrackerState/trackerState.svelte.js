@@ -238,6 +238,13 @@ export default function createTrackerState() {
 		persist();
 	}
 
+	/** Настройки экземпляра модуля с подставленными значениями по умолчанию */
+	function moduleSettings(id) {
+		const m = findModule(id);
+		if (!m) return {};
+		return { ...defaultSettings(m.type), ...(m.settings || {}) };
+	}
+
 	/** Добавить модуль в блок. По умолчанию — типовой модуль напоминаний. Возвращает id. */
 	function addModule(block, type = 'reminders') {
 		if (!MODULE_TYPES[type]) return null;
@@ -328,27 +335,44 @@ export default function createTrackerState() {
 	   Кормление
 	   ══════════════════════════════════════════════════════════ */
 
-	function breastToggle(side) {
+	/**
+	 * Переключить таймер груди.
+	 * @param {'left'|'right'} side сторона
+	 * @param {boolean} [dual] true — обе груди независимы; false — старт одной закрывает другую
+	 */
+	function breastToggle(side, dual = false) {
 		const cur = open('feedings', (f) => f.mode === 'breast' && f.side === side);
 		if (cur) {
 			cur.end = nowIso();
 			touch(cur);
-		} else {
-			const iso = nowIso();
-			db.feedings.push(
-				touch({
-					id: uid(),
-					childId: db.activeChildId,
-					mode: 'breast',
-					side,
-					start: iso,
-					end: null,
-					volume: null,
-					content: 'milk',
-					updatedAt: iso
-				})
-			);
+			persist();
+			return;
 		}
+
+		/* Настройка модуля выключена: начатая одна грудь закрывает вторую,
+		   иначе два открытых таймера не смогут существовать одновременно. */
+		if (!dual) {
+			const other = open('feedings', (f) => f.mode === 'breast' && f.side !== side);
+			if (other) {
+				other.end = nowIso();
+				touch(other);
+			}
+		}
+
+		const iso = nowIso();
+		db.feedings.push(
+			touch({
+				id: uid(),
+				childId: db.activeChildId,
+				mode: 'breast',
+				side,
+				start: iso,
+				end: null,
+				volume: null,
+				content: 'milk',
+				updatedAt: iso
+			})
+		);
 		persist();
 	}
 
@@ -525,6 +549,33 @@ export default function createTrackerState() {
 
 	function removeNote(id) {
 		db.notes = db.notes.filter((n) => n.id !== id);
+		persist();
+	}
+
+	/* ══════════════════════════════════════════════════════════
+	   Универсальные правки записей из ленты дневника
+	   ══════════════════════════════════════════════════════════ */
+
+	/** Найти запись по имени коллекции; null — коллекции или записи нет */
+	function findRecord(collection, id) {
+		const list = db[collection];
+		if (!Array.isArray(list)) return null;
+		return list.find((e) => e.id === id) || null;
+	}
+
+	/** Частичная правка записи любой коллекции: патч накладывается поверх полей */
+	function updateRecord(collection, id, patch) {
+		const rec = findRecord(collection, id);
+		if (!rec) return;
+		Object.assign(rec, patch);
+		touch(rec);
+		persist();
+	}
+
+	/** Удалить запись любой коллекции */
+	function removeRecord(collection, id) {
+		if (!Array.isArray(db[collection])) return;
+		db[collection] = db[collection].filter((e) => e.id !== id);
 		persist();
 	}
 
@@ -732,6 +783,7 @@ export default function createTrackerState() {
 		findModule,
 		toggleModule,
 		setModuleSettings,
+		moduleSettings,
 		addModule,
 		removeModule,
 		reorderModules,
@@ -783,6 +835,11 @@ export default function createTrackerState() {
 		addNote,
 		updateNote,
 		removeNote,
+
+		/* правки записей из дневника */
+		findRecord,
+		updateRecord,
+		removeRecord,
 
 		/* универсальные модули */
 		genericItems,
