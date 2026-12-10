@@ -1,0 +1,71 @@
+{
+  "name": "UiToggle",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Custom toggle switch with side labels and icon thumb",
+  "imports": [
+    {
+      "name": "UiIcon",
+      "from": "../UiIcon/index.js"
+    }
+  ],
+  "props": [
+    {
+      "name": "value",
+      "type": "string",
+      "required": false,
+      "defaultValue": "milk",
+      "description": "Current active value"
+    },
+    {
+      "name": "leftValue",
+      "type": "string",
+      "required": false,
+      "defaultValue": "milk",
+      "description": "Value for left position"
+    },
+    {
+      "name": "rightValue",
+      "type": "string",
+      "required": false,
+      "defaultValue": "formula",
+      "description": "Value for right position"
+    },
+    {
+      "name": "leftLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Грудное молоко",
+      "description": "Label text on the left"
+    },
+    {
+      "name": "rightLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Смесь",
+      "description": "Label text on the right"
+    },
+    {
+      "name": "leftIcon",
+      "type": "string",
+      "required": false,
+      "defaultValue": "breast",
+      "description": "Icon name for left position"
+    },
+    {
+      "name": "rightIcon",
+      "type": "string",
+      "required": false,
+      "defaultValue": "bottle",
+      "description": "Icon name for right position"
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Переключатель",
+      "description": "Accessibility aria-label"
+    }
+  ],
+  "rendered": "<button class=\"toggle\"> <span class=\"lbl\">leftLabel</span> <span class=\"track\"><span class=\"thumb\"><UiIcon></span></span> <span class=\"lbl\">rightLabel</span>"
+}

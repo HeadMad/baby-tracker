@@ -39,6 +39,7 @@
 - `UiStepper/` (`UiStepper.svelte`) — Number stepper component with increment/decrement actions
 - `UiSwitch/` (`UiSwitch.svelte`) — Toggle switch component with label
 - `UiTimer/` (`UiTimer.svelte`) — Live elapsed time counter from absolute timestamp
+- `UiToggle/` (`UiToggle.svelte`) — Custom toggle switch with side labels and icon thumb
 
 ## src/lib/svelte/features/
 - `AppHeader/` (`AppHeader.svelte`) — Main application header with child avatar and quick actions
