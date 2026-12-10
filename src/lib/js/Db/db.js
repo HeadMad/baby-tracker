@@ -257,7 +257,15 @@ function cleanEventBase(x, kind, now) {
 			e.mealType = MEAL[x.mealType] ? x.mealType : 'snack';
 			e.products = typeof x.products === 'string' ? x.products.slice(0, 500) : '';
 			e.isNew = !!x.isNew;
-			e.reaction = REACTION[x.reaction] ? x.reaction : null;
+			/* Своя реакция: ключ 'custom' + подпись. Без подписи запись бессмысленна */
+			const customReaction = typeof x.reactionLabel === 'string' ? x.reactionLabel.trim().slice(0, 40) : '';
+			if (x.reaction === 'custom' && customReaction) {
+				e.reaction = 'custom';
+				e.reactionLabel = customReaction;
+			} else {
+				e.reaction = REACTION[x.reaction] ? x.reaction : null;
+				delete e.reactionLabel;
+			}
 			e.time = new Date(x.time).toISOString();
 			return e;
 		}

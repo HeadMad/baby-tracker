@@ -504,10 +504,19 @@ export default function createTrackerState() {
 		persist();
 	}
 
-	function setMealReaction(id, reaction) {
+	/* Реакция на приём: ключ из REACTION либо своя подпись (reaction='custom') */
+	function setMealReaction(id, reaction, label = '') {
 		const meal = db.meals.find((m) => m.id === id);
 		if (!meal) return;
-		meal.reaction = reaction;
+		if (reaction === 'custom') {
+			const clean = String(label).trim().slice(0, 40);
+			if (!clean) return;
+			meal.reaction = 'custom';
+			meal.reactionLabel = clean;
+		} else {
+			meal.reaction = REACTION[reaction] ? reaction : null;
+			delete meal.reactionLabel;
+		}
 		touch(meal);
 		persist();
 	}

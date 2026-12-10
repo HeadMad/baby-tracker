@@ -98,7 +98,11 @@ export function collectDayEvents(db, day, childId = db.activeChildId) {
 			sort: new Date(m.time).getTime(),
 			icon: 'food',
 			title: `Мама · ${MEAL[m.mealType]?.label || 'приём пищи'}`,
-			detail: [m.products, m.isNew ? 'новый продукт' : '', m.reaction ? `реакция: ${REACTION[m.reaction]?.label}` : '']
+			detail: [
+				m.products,
+				m.isNew ? 'новый продукт' : '',
+				m.reaction ? `реакция: ${REACTION[m.reaction]?.label || m.reactionLabel || ''}` : ''
+			]
 				.filter(Boolean)
 				.join(' · '),
 			tone: 'info'

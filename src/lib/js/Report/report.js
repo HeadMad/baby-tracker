@@ -102,7 +102,7 @@ export function buildDoctorReport(db, days = 3) {
 		if (reacted.length) {
 			lines.push(
 				`  Питание мамы с реакцией ребёнка: ${reacted
-					.map((m) => `${m.products || MEAL[m.mealType]?.label} → ${REACTION[m.reaction]?.label}`)
+					.map((m) => `${m.products || MEAL[m.mealType]?.label} → ${REACTION[m.reaction]?.label || m.reactionLabel || ''}`)
 					.join('; ')}`
 			);
 		}
