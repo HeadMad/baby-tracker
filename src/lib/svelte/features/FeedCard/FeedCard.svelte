@@ -1,16 +1,11 @@
 <script>
 	/**
 	 * FeedCard — модуль «Кормление».
-	 *
-	 * Грудь: два таймера по сторонам с поддержкой параллельного кормления.
-	 * Бутылочка: свитчер содержимого (грудное молоко / смесь), левая половина строки —
-	 * степпер [-] + объём (крупно, кликабельно для ручного ввода без подложки) + [+],
-	 * правая половина строки — три пресета (60, 90, 120) и сброс, поделённые пополам.
-	 * Кнопка сохранения вынесена на отдельную строку во всю ширину.
 	 */
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
 	import UiSegmented from '$lib/svelte/ui/UiSegmented/index.js';
+	import UiToggle from '$lib/svelte/ui/UiToggle/index.js';
 	import UiTimer from '$lib/svelte/ui/UiTimer/index.js';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
@@ -77,11 +72,6 @@
 
 	function setVolume(v) {
 		volume = clamp(v);
-	}
-
-	function resetVolume() {
-		volume = 90;
-		editingVolume = false;
 	}
 
 	function startVolumeEdit() {
@@ -152,13 +142,15 @@
 		</p>
 	{:else}
 		<div class="content-row">
-			<UiSegmented
+			<UiToggle
 				bind:value={content}
+				leftValue="milk"
+				rightValue="formula"
+				leftLabel="Грудное молоко"
+				rightLabel="Смесь"
+				leftIcon="breast"
+				rightIcon="bottle"
 				ariaLabel="Содержимое бутылочки"
-				options={[
-					{ value: 'milk', label: 'Грудное молоко' },
-					{ value: 'formula', label: 'Смесь' }
-				]}
 			/>
 		</div>
 
@@ -194,24 +186,19 @@
 				</button>
 			</div>
 
-			<!-- Правая половина: кнопки пресетов 60, 90, 120 и сброс, поделённые пополам -->
+			<!-- Правая половина: кнопки пресетов 60, 90, 120 (ровно по половине строки, без кнопки сброса) -->
 			<div class="presets-control">
-				<div class="presets-row">
-					{#each [60, 90, 120] as preset (preset)}
-						<button
-							type="button"
-							class="preset"
-							class:on={volume === preset}
-							onclick={() => setVolume(preset)}
-							aria-label="{preset} мл"
-						>
-							{preset}
-						</button>
-					{/each}
-				</div>
-				<button type="button" class="reset" onclick={resetVolume} aria-label="Сбросить объём">
-					<UiIcon name="reset" size={18} />
-				</button>
+				{#each [60, 90, 120] as preset (preset)}
+					<button
+						type="button"
+						class="preset"
+						class:on={volume === preset}
+						onclick={() => setVolume(preset)}
+						aria-label="{preset} мл"
+					>
+						{preset}
+					</button>
+				{/each}
 			</div>
 		</div>
 
@@ -351,15 +338,29 @@
 
 	.presets-control {
 		display: grid;
-		grid-template-columns: 1fr;
-		gap: var(--sp-3);
-		align-items: center;
-	}
-	.presets-row {
-		display: grid;
 		grid-template-columns: repeat(3, 1fr);
 		gap: var(--sp-2);
-		height: 100%;
+		align-items: center;
+	}
+	.preset {
+		background: var(--card2);
+		border: 1px solid var(--border);
+		border-radius: var(--r-lg);
+		font-size: var(--fs-sm);
+		font-weight: 700;
+		color: var(--text);
+		cursor: pointer;
+		display: grid;
+		place-items: center;
+		min-height: 52px;
+	}
+	.preset:active {
+		background: var(--card);
+	}
+	.preset.on {
+		background: var(--accent-soft);
+		border-color: var(--accent);
+		color: var(--accent);
 	}
 	.save-row {
 		margin-bottom: var(--sp-5);
