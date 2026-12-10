@@ -1,11 +1,22 @@
-# Backlog & Future Tasks
+# Tasks & Backlog
 
-## Active Backlog
+## Активные задачи
+- [ ] Заменить во всём проекте иконку настройки (шестеренку) на иконку в виде ручек эквалайзера (sliders).
+- [ ] В дневнике, в каждой записи справа добавить иконку меню (вертикальные три точки): по нажатию поповер с пунктами:
+  - **Примечание** (bottom sheet с textarea для ввода/редактирования заметки к записи, отображаемой мелким шрифтом в блоке записи).
+  - **Редактировать** (редактирование времени и других полей записи).
+  - **Удалить** (с подтверждением).
+- [ ] В настройках модуля груди добавить чекбокс «Кормить двумя одновременно» (по умолчанию отключен). Если отключен, при выборе груди в модуле время на второй останавливается.
+- [ ] В модуле кормления (таб «Бутылочка»):
+  - Под кнопками табов добавить свитчер «Грудное молоко / Смесь».
+  - Ниже в одну строку разместить переключатели объёма: 60, 90, 120, `[...]` мл +, а также кнопку сброса (иконкой).
+  - Возможность нажать на текущий индикатор объема для ввода цифр вручную.
+  - Кнопка «Сохранить кормление».
+
+## Бэклог
 - [ ] Implement offline-first synchronization for baby tracking events
 - [ ] Add export data feature (JSON/CSV) in settings
 - [ ] Enhance push notifications for feeding reminders
-
-## Future Ideas & Improvements
 - [ ] Dark theme support with automatic system detection
 - [ ] Multi-baby profile switching support
-- [ ] Weekly summary PDF report generation (using non-Cyrillic safe fonts or document generation skill)
+- [ ] Weekly summary PDF report generation
