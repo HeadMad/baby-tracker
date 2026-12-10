@@ -33,6 +33,7 @@
 - `UiIcon/` (`UiIcon.svelte`) — Registry SVG icon component
 - `UiMenu/` (`UiMenu.svelte`) — Popover menu component anchored to trigger
 - `UiModal/` (`UiModal.svelte`) — Centered modal dialog component with backdrop overlay
+- `UiMultiSelect/` (`UiMultiSelect.svelte`) — Multi-select with tag chips, filtering popover, icons, and custom option modal
 - `UiSegmented/` (`UiSegmented.svelte`) — Segmented control switch component
 - `UiSelect/` (`UiSelect.svelte`) — Custom select dropdown component with label
 - `UiSheet/` (`UiSheet.svelte`) — Mobile bottom sheet overlay component

@@ -1,0 +1,121 @@
+{
+  "name": "UiMultiSelect",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Multi-select with tag chips, filtering popover, icons, and custom option modal",
+  "imports": [
+    {
+      "name": "UiIcon",
+      "from": "../UiIcon/index.js"
+    },
+    {
+      "name": "UiModal",
+      "from": "../UiModal/index.js"
+    },
+    {
+      "name": "UiButton",
+      "from": "../UiButton/index.js"
+    }
+  ],
+  "props": [
+    {
+      "name": "values",
+      "type": "string[]",
+      "required": false,
+      "defaultValue": "[]",
+      "description": "Selected option values (bindable)"
+    },
+    {
+      "name": "options",
+      "type": "{ value: string, label: string, icon?: string }[]",
+      "required": false,
+      "defaultValue": "[]",
+      "description": "Available options, icon is a UiIcon name"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "Field label above the control"
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Выберите значение",
+      "description": "Placeholder shown while nothing is selected"
+    },
+    {
+      "name": "multiple",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "Multi tag mode or single value mode"
+    },
+    {
+      "name": "allowCustom",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "Show the modal item for a custom option"
+    },
+    {
+      "name": "allowFreeText",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": "true",
+      "description": "Typing creates a new tag directly"
+    },
+    {
+      "name": "customTitle",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Свой вариант",
+      "description": "Modal title for a custom option"
+    },
+    {
+      "name": "customPlaceholder",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Название варианта",
+      "description": "Modal input placeholder"
+    },
+    {
+      "name": "customHint",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "Modal description text"
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Выбор значений",
+      "description": "Accessibility label for the input"
+    },
+    {
+      "name": "maxLabel",
+      "type": "number",
+      "required": false,
+      "defaultValue": "40",
+      "description": "Max length of a created label"
+    },
+    {
+      "name": "onchange",
+      "type": "(values: string[]) => void",
+      "required": false,
+      "defaultValue": "null",
+      "description": "Called with the new selection"
+    },
+    {
+      "name": "oncreate",
+      "type": "(label: string, value: string) => void",
+      "required": false,
+      "defaultValue": "null",
+      "description": "Called when a custom value is created, for persistence"
+    }
+  ],
+  "rendered": "div.ms → label.field (chips + input) → div.pop (rows: options, create, custom) → UiModal(customTitle)"
+}

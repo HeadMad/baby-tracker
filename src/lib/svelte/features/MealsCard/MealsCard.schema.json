@@ -9,11 +9,23 @@
       "from": "$lib/svelte/ui/index.js"
     },
     {
-      "name": "UiChip",
+      "name": "UiButton",
       "from": "$lib/svelte/ui/index.js"
     },
     {
-      "name": "UiButton",
+      "name": "UiSegmented",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiSwitch",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiSheet",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiMultiSelect",
       "from": "$lib/svelte/ui/index.js"
     },
     {
@@ -37,7 +49,22 @@
       "from": "$lib/js/Date/index.js"
     }
   ],
-  "props": [],
+  "props": [
+    {
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Питание",
+      "description": "Card title"
+    },
+    {
+      "name": "cardId",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "Module id for collapse persistence"
+    }
+  ],
   "reads": [
     "trackerState.db.meals",
     "MEAL",
@@ -46,7 +73,7 @@
   "writes": [
     "trackerState.addMeal({mealType, products, isNew})",
     "trackerState.setMealReaction(id, reaction)",
-    "trackerState.removeMeal(id)"
+    "trackerState.setMealReaction(id, 'custom', label)"
   ],
-  "rendered": "UiCard(\"Питание мамы\") → чипы MEAL + поле продуктов + лента приёмов с реакцией"
+  "rendered": "UiCard(\"Питание мамы\") → лента приёмов с UiMultiSelect реакции → кнопка добавления внизу"
 }
