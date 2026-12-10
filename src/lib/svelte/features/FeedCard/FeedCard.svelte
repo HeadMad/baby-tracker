@@ -2,9 +2,9 @@
 	/**
 	 * FeedCard — модуль «Кормление».
 	 *
-	 * Грудь: две плитки сторон; у последней по времени — крупная кнопка-маркер в углу
-	 * (виден только при неактивном таймере). Тап по маркеру — тост со временем последнего кормления.
-	 * Бутылочка: радиокнопки содержимого, объём — contenteditable (только цифры, до 4 знаков),
+	 * Грудь: две плитки; у последней по времени — маркер в углу (только когда оба таймера стоят).
+	 * Вместо подсказки «нажмите, чтобы начать» показываем, сколько длилось последнее кормление.
+	 * Бутылочка: радиокнопки содержимого, объём — contenteditable (цифры, до 4 знаков),
 	 * пресеты 60/90/120, под вкладками — плашка о последнем кормлении бутылочкой.
 	 */
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
@@ -13,7 +13,8 @@
 	import UiTimer from '$lib/svelte/ui/UiTimer/index.js';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
-	import { fmtT, eventDay, todayStr } from '$lib/js/Date/index.js';
+	import { fmtT, eventDay, todayStr, dateToStr, addDays } from '$lib/js/Date/index.js';
+	import { fmtDur } from '$lib/js/Format/index.js';
 
 	let { title = 'Кормление', cardId = '' } = $props();
 
@@ -33,21 +34,25 @@
 	const left = $derived(trackerState.breastActive('left'));
 	const right = $derived(trackerState.breastActive('right'));
 
+	/* Таймеры стоят — только тогда показываем маркер последней груди */
+	const timersIdle = $derived(!left && !right);
+
+	/* Последнее кормление этой грудью: время окончания + длительность */
 	function lastFor(side) {
 		const list = trackerState.db.feedings.filter((f) => f.mode === 'breast' && f.side === side && f.end);
 		if (!list.length) return null;
-		return list.sort((a, b) => new Date(b.end) - new Date(a.end))[0].end;
+		const rec = list.sort((a, b) => new Date(b.end) - new Date(a.end))[0];
+		return { end: rec.end, durMs: new Date(rec.end) - new Date(rec.start) };
 	}
 
 	const lastLeft = $derived(lastFor('left'));
 	const lastRight = $derived(lastFor('right'));
 
-	/* Какая грудь кормила последней — на её плитке маркер */
 	const lastSide = $derived.by(() => {
 		if (!lastLeft && !lastRight) return null;
 		if (!lastLeft) return 'right';
 		if (!lastRight) return 'left';
-		return new Date(lastLeft) >= new Date(lastRight) ? 'left' : 'right';
+		return new Date(lastLeft.end) >= new Date(lastRight.end) ? 'left' : 'right';
 	});
 
 	const lastBottle = $derived(
@@ -56,15 +61,29 @@
 			.sort((a, b) => new Date(b.start) - new Date(a.start))[0] || null
 	);
 
-	const lastBottleDay = $derived.by(() => {
+	const lastBottleKind = $derived(lastBottle?.content === 'formula' ? 'смесь' : 'молоко');
+
+	/* Когда: сегодня — только время, вчера — «вчера», дальше — «9 декабря» + время */
+	const lastBottleWhen = $derived.by(() => {
 		const lb = lastBottle;
 		if (!lb) return '';
-		const d = new Date(lb.start);
-		if (eventDay(lb.start) === todayStr()) return 'сегодня';
-		return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}`;
+		const day = eventDay(lb.start);
+		if (day === todayStr()) return fmtT(lb.start);
+		if (day === dateToStr(addDays(new Date(), -1))) return `вчера, ${fmtT(lb.start)}`;
+		const human = new Date(lb.start).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+		return `${human}, ${fmtT(lb.start)}`;
 	});
 
-	const lastBottleLabel = $derived(lastBottle?.content === 'formula' ? 'смесь' : 'молоко');
+	/* «130 миллилитров», «1 миллилитр», «2 миллилитра» */
+	function mlWord(n) {
+		const tail = Math.abs(n) % 100;
+		const last = tail % 10;
+		if (tail > 10 && tail < 20) return 'миллилитров';
+		if (last === 1) return 'миллилитр';
+		if (last >= 2 && last <= 4) return 'миллилитра';
+		return 'миллилитров';
+	}
+	const volumeText = (v) => `${v} ${mlWord(v)}`;
 
 	function toggleSide(side) {
 		const wasActive = trackerState.breastActive(side);
@@ -85,11 +104,15 @@
 		toastState.push(`Грудь ${side === 'left' ? 'левая' : 'правая'} — таймер пошёл`, 'ok');
 	}
 
-	/* Тап по маркеру последней груди — тост со временем */
+	/* Тап по маркеру последней груди — тост со временем и длительностью */
 	function showLastSide(side) {
-		const at = side === 'left' ? lastLeft : lastRight;
+		const rec = side === 'left' ? lastLeft : lastRight;
 		const label = side === 'left' ? 'левая' : 'правая';
-		toastState.push(at ? `Последняя грудь — ${label}, в ${fmtT(at)}` : `Последняя грудь — ${label}`, 'ok');
+		if (!rec) {
+			toastState.push(`Последняя грудь — ${label}`, 'ok');
+			return;
+		}
+		toastState.push(`Последняя грудь — ${label}, в ${fmtT(rec.end)} · ${fmtDur(rec.durMs)}`, 'ok');
 	}
 
 	/* ── Объём бутылочки ── */
@@ -149,7 +172,6 @@
 		requestAnimationFrame(selectVolume);
 	}
 
-	/* Держим в поле только цифры, не больше четырёх */
 	function onVolumeInput() {
 		if (!volumeEl) return;
 		const clean = digitsOnly(volumeEl.textContent);
@@ -209,13 +231,13 @@
 			{#each [{ key: 'left', label: 'Левая', last: lastLeft }, { key: 'right', label: 'Правая', last: lastRight }] as side (side.key)}
 				{@const act = side.key === 'left' ? left : right}
 				<div class="side" class:active={!!act}>
-					{#if !act && lastSide === side.key && side.last}
+					{#if timersIdle && lastSide === side.key && side.last}
 						<button
 							type="button"
 							class="badge"
 							onclick={() => showLastSide(side.key)}
 							title="Кормили этой грудью последней"
-							aria-label="Кормили этой грудью последней, {fmtT(side.last)}"
+							aria-label="Кормили этой грудью последней, {fmtT(side.last.end)}"
 						>
 							<span class="badge-dot" aria-hidden="true"></span>
 						</button>
@@ -226,9 +248,12 @@
 						{#if act}
 							<UiTimer start={act.start} size={22} />
 							<span class="side-note">нажмите, чтобы закончить</span>
+						{:else if side.last}
+							<span class="side-time">Последняя {fmtT(side.last.end)}</span>
+							<span class="side-dur">{fmtDur(side.last.durMs)}</span>
 						{:else}
-							<span class="side-time">{side.last ? `Последняя ${fmtT(side.last)}` : '—'}</span>
-							<span class="side-note">нажмите, чтобы начать</span>
+							<span class="side-time">—</span>
+							<span class="side-dur">не кормили</span>
 						{/if}
 					</button>
 				</div>
@@ -242,9 +267,12 @@
 		<!-- Плашка о последнем кормлении бутылочкой -->
 		{#if lastBottle}
 			<div class="last-note">
-				<span class="last-note-label">Последнее кормление</span>
-				<span class="last-note-value">{lastBottle.volume} мл</span>
-				<span class="last-note-sub">{lastBottleLabel} · {lastBottleDay}, {fmtT(lastBottle.start)}</span>
+				<span class="last-note-title">Последнее кормление</span>
+				<span class="last-note-line">
+					<span class="last-note-when">{lastBottleWhen}</span>
+					<span class="last-note-kind">{lastBottleKind}</span>
+					<span class="last-note-value">{volumeText(lastBottle.volume)}</span>
+				</span>
 			</div>
 		{/if}
 
@@ -391,6 +419,12 @@
 		color: var(--dim);
 		opacity: 0.8;
 	}
+	/* Длительность последнего кормления — вместо подсказки про старт */
+	.side-dur {
+		font-size: var(--fs-xs);
+		font-weight: 600;
+		color: var(--dim);
+	}
 
 	/* Маркер последней груди: крупная невидимая кнопка, видна только точка */
 	.badge {
@@ -428,30 +462,34 @@
 	/* ── Плашка последнего кормления бутылочкой ── */
 	.last-note {
 		display: flex;
-		align-items: baseline;
-		flex-wrap: wrap;
-		gap: var(--sp-2);
+		flex-direction: column;
+		gap: 2px;
 		margin-top: var(--sp-5);
 		padding: var(--sp-3) var(--sp-4);
 		background: var(--card2);
 		border: 1px solid var(--border);
 		border-radius: var(--r-lg);
 	}
-	.last-note-label {
-		font-size: var(--fs-xs);
+	.last-note-title {
+		font-size: var(--fs-sm);
 		font-weight: 600;
-		letter-spacing: 0.02em;
-		text-transform: uppercase;
 		color: var(--dim);
 	}
-	.last-note-value {
-		font-size: var(--fs-md);
-		font-weight: 800;
+	.last-note-line {
+		display: flex;
+		align-items: baseline;
+		flex-wrap: wrap;
+		gap: var(--sp-2);
+		font-size: var(--fs-sm);
 		color: var(--text);
 	}
-	.last-note-sub {
-		font-size: var(--fs-xs);
-		color: var(--dim);
+	.last-note-when,
+	.last-note-kind {
+		color: var(--text);
+	}
+	.last-note-value {
+		font-weight: 800;
+		color: var(--text);
 	}
 
 	/* ── Радиокнопки содержимого ── */
@@ -573,7 +611,6 @@
 		gap: 3px;
 		min-width: 0;
 	}
-	/* Редактируемое значение: остаётся на месте, подсвечивается только при вводе */
 	.num {
 		min-width: 3ch;
 		text-align: center;
