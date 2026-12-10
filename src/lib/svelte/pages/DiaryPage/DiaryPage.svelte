@@ -74,6 +74,7 @@
 		baths: { label: 'Купание', icon: 'bath', tone: 'info' },
 		meals: { label: 'Питание', icon: 'food', tone: 'mint' },
 		medLogs: { label: 'Лекарства', icon: 'pill', tone: 'lav' },
+		restlessness: { label: 'Беспокойство', icon: 'warn', tone: 'lav' },
 		notes: { label: 'Заметки', icon: 'note', tone: 'dim' }
 	};
 

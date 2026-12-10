@@ -1,19 +1,19 @@
 <script>
 	/**
-	 * MealsCard — питание мамы.
+	 * MealsCard — питание родителя.
 	 *
-	 * Кнопка добавления стоит внизу списка приёмов. Реакция ребёнка выбирается
-	 * селектом с тегами (UiMultiSelect): по умолчанию «Без реакции», можно выбрать
-	 * свою подпись — она сохраняется в записи и подтягивается в варианты дальше.
+	 * Только запись еды: тип приёма, продукты, метка «новый продукт». Реакции ребёнка
+	 * здесь больше не живут — для них отдельный модуль «Беспокойство», а связь
+	 * «еда → беспокойство» дневник считает сам по времени.
+	 * Кнопка добавления стоит внизу, после уже записанных приёмов.
 	 */
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
 	import UiSegmented from '$lib/svelte/ui/UiSegmented/index.js';
 	import UiSwitch from '$lib/svelte/ui/UiSwitch/index.js';
 	import UiSheet from '$lib/svelte/ui/UiSheet/index.js';
-	import UiMultiSelect from '$lib/svelte/ui/UiMultiSelect/index.js';
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
-	import { MEAL, REACTION } from '$lib/js/Db/index.js';
+	import { MEAL } from '$lib/js/Db/index.js';
 	import { eventDay, fmtT, todayStr } from '$lib/js/Date/index.js';
 
 	let { title = 'Питание', cardId = '' } = $props();
@@ -28,56 +28,6 @@
 			.filter((m) => eventDay(m.time) === todayStr())
 			.sort((a, b) => new Date(b.time) - new Date(a.time))
 	);
-
-	/* Свои реакции копятся из уже сохранённых приёмов — отдельного хранилища не нужно */
-	const ownReactions = $derived.by(() => {
-		const seen = new Set();
-		for (const m of trackerState.db.meals) {
-			if (m.reaction === 'custom' && m.reactionLabel) seen.add(m.reactionLabel);
-		}
-		return [...seen];
-	});
-
-	/* Иконки к готовым реакциям — узнаваемее, чем одинаковые точки */
-	const REACTION_ICON = {
-		none: 'minus',
-		trash: 'warn',
-		colic: 'noise',
-		stool: 'diaper',
-		calm: 'check'
-	};
-
-	const reactionOptions = $derived([
-		...Object.entries(REACTION).map(([value, meta]) => ({
-			value,
-			label: meta.label,
-			icon: REACTION_ICON[value] || 'minus'
-		})),
-		...ownReactions.map((label) => ({ value: label, label }))
-	]);
-
-	/* Значением тега служит либо ключ REACTION, либо сама подпись своей реакции */
-	function reactionValues(meal) {
-		if (meal.reaction === 'custom') return meal.reactionLabel ? [meal.reactionLabel] : [];
-		return [meal.reaction || 'none'];
-	}
-
-	function applyReaction(meal, values) {
-		const picked = values.length ? values[values.length - 1] : 'none';
-		/* «Без реакции» — это очистка: в ленте и отчёте запись не должна светиться как реакция */
-		if (picked === 'none') {
-			trackerState.setMealReaction(meal.id, null);
-			toastState.push('Реакция убрана', 'ok');
-			return;
-		}
-		if (REACTION[picked]) {
-			trackerState.setMealReaction(meal.id, picked);
-			toastState.push(`Реакция: ${REACTION[picked].label}`, 'ok');
-			return;
-		}
-		trackerState.setMealReaction(meal.id, 'custom', picked);
-		toastState.push(`Реакция: ${picked}`, 'ok');
-	}
 
 	function save() {
 		trackerState.addMeal({ mealType, products: products.trim(), isNew });
@@ -99,20 +49,6 @@
 						{#if meal.isNew}<span class="tag-new">новое</span>{/if}
 					</div>
 					{#if meal.products}<p class="meal-products">{meal.products}</p>{/if}
-
-					<div class="reaction-row">
-						<UiMultiSelect
-							values={reactionValues(meal)}
-							options={reactionOptions}
-							multiple={false}
-							placeholder="Без реакции"
-							ariaLabel="Реакция ребёнка на приём"
-							customTitle="Своя реакция"
-							customPlaceholder="Например, беспокойный сон"
-							customHint="Вариант сохранится и появится в списке для других приёмов"
-							onchange={(values) => applyReaction(meal, values)}
-						/>
-					</div>
 				</li>
 			{/each}
 		</ul>
@@ -128,7 +64,8 @@
 	</div>
 
 	<p class="hint">
-		Приёмы пищи попадают в ленту дневника с реакцией ребёнка — удобно для поиска триггеров.
+		Еда родителя попадает в дневник. К эпизоду беспокойства ребёнка дневник сам подтягивает
+		приёмы пищи и лекарства за 12 часов до него.
 	</p>
 </UiCard>
 
@@ -166,7 +103,6 @@
 		display: flex;
 		align-items: center;
 		gap: var(--sp-4);
-		margin-bottom: var(--sp-2);
 	}
 	.meal-time {
 		font-size: var(--fs-sm);
@@ -187,13 +123,10 @@
 		font-weight: 700;
 	}
 	.meal-products {
-		margin: 0 0 var(--sp-4);
+		margin: var(--sp-2) 0 0;
 		font-size: var(--fs-md);
 		color: var(--text);
 		line-height: 1.45;
-	}
-	.reaction-row {
-		margin-top: var(--sp-3);
 	}
 	.add-row {
 		margin-top: var(--sp-5);

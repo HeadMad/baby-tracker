@@ -153,6 +153,16 @@ export const MODULE_TYPES = {
 		settings: []
 	},
 
+	restlessness: {
+		id: 'restlessness',
+		block: 'child',
+		label: 'Беспокойство',
+		title: 'Беспокойство',
+		icon: 'warn',
+		description: 'Эпизоды беспокойства с силой и заметкой — к ним в дневнике подтягиваются еда родителя и лекарства.',
+		settings: [f.text('title', 'Заголовок карточки', 'Беспокойство')]
+	},
+
 	/* ── Родители ── */
 	meals: {
 		id: 'meals',
@@ -160,7 +170,7 @@ export const MODULE_TYPES = {
 		label: 'Питание',
 		title: 'Питание',
 		icon: 'food',
-		description: 'Приёмы пищи с продуктами и реакцией ребёнка.',
+		description: 'Приёмы пищи родителя: что и во сколько. Реакции ребёнка живут в отдельном модуле беспокойства.',
 		settings: [f.text('title', 'Заголовок карточки', 'Питание')]
 	},
 	water: {

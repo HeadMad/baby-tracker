@@ -6,13 +6,57 @@
 
 import { parseDate, fmtT } from '../Date/index.js';
 import { fmtDur } from '../Format/index.js';
-import { DIAPER, CONSISTENCY, MEAL, REACTION, symptomMeta } from '../Db/index.js';
+import { DIAPER, CONSISTENCY, MEAL, RESTLESS, symptomMeta } from '../Db/index.js';
 
 const LINK_FROM_MS = 2 * 3600 * 1000;
 const LINK_TO_MS = 12 * 3600 * 1000;
 
+/* ── Возможные триггеры беспокойства ──
+   Смотрим назад от эпизода: еда родителя и лекарства (мамы и малыша).
+   Нижняя граница 30 минут — раньше просто не успевает проявиться. */
+const CAUSE_FROM_MS = 30 * 60 * 1000;
+
+/** Кто и что: подписи для ленты и отчёта */
+const CAUSE_KIND = {
+	meal: 'еда мамы',
+	medParent: 'лекарство мамы',
+	medChild: 'лекарство малыша'
+};
+
+/**
+ * Записи за окно до эпизода, отсортированные от близких к далёким.
+ * @param {object} db база трекера
+ * @param {number} t момент эпизода в мс
+ * @returns {Array<{kind:string,label:string,time:string,at:number}>}
+ */
+export function causesFor(db, t) {
+	const out = [];
+	const push = (kind, label, iso) => {
+		const at = new Date(iso).getTime();
+		const dt = t - at;
+		if (dt >= CAUSE_FROM_MS && dt <= LINK_TO_MS) {
+			out.push({ kind, label: String(label || '').trim() || 'без названия', time: fmtT(iso), at });
+		}
+	};
+
+	for (const m of db.meals || []) push('meal', m.products || MEAL[m.mealType]?.label, m.time);
+
+	for (const l of db.medLogs || []) {
+		const parent = l.owner === 'parent' || l.owner === 'mom';
+		const src = parent ? db.medsParent || db.medsMom : db.medsChild;
+		push(parent ? 'medParent' : 'medChild', (src || []).find((m) => m.id === l.medId)?.name, l.time);
+	}
+
+	return out.sort((a, b) => b.at - a.at);
+}
+
+/** Строка для ленты: «еда мамы: овсянка (12:30)» */
+export function causeLine(c) {
+	return `${CAUSE_KIND[c.kind] || 'запись'}: ${c.label} (${c.time})`;
+}
+
 /* Коллекции, привязанные к ребёнку: в ленте показываем только его записи */
-const SCOPED = ['sleep', 'feedings', 'diapers', 'baths', 'symptoms', 'medsChild', 'medsParent', 'meals', 'notes', 'generic'];
+const SCOPED = ['sleep', 'feedings', 'diapers', 'baths', 'symptoms', 'restlessness', 'medsChild', 'medsParent', 'meals', 'notes', 'generic'];
 
 /** Сузить базу до записей одного ребёнка. Записи без childId считаем общими. */
 function scoped(db, childId) {
@@ -98,13 +142,7 @@ export function collectDayEvents(db, day, childId = db.activeChildId) {
 			sort: new Date(m.time).getTime(),
 			icon: 'food',
 			title: `Мама · ${MEAL[m.mealType]?.label || 'приём пищи'}`,
-			detail: [
-				m.products,
-				m.isNew ? 'новый продукт' : '',
-				m.reaction ? `реакция: ${REACTION[m.reaction]?.label || m.reactionLabel || ''}` : ''
-			]
-				.filter(Boolean)
-				.join(' · '),
+			detail: [m.products, m.isNew ? 'новый продукт' : ''].filter(Boolean).join(' · ') || 'приём пищи',
 			tone: 'info'
 		});
 	}
@@ -153,6 +191,28 @@ export function collectDayEvents(db, day, childId = db.activeChildId) {
 			detail: linked.length ? linked.join('; ') : 'за 2–12 ч до симптома еды и лекарств не отмечено',
 			tone: symptomMeta(s).color,
 			links: linked
+		});
+	}
+
+	for (const r of db.restlessness || []) {
+		if (!inDay(r.time, d0, d1)) continue;
+		const t = new Date(r.time).getTime();
+		const causes = causesFor(db, t);
+		const meta = RESTLESS[r.level] || RESTLESS.mid;
+		const lines = causes.map(causeLine);
+		/* Ближайшее по времени — самое вероятное: остальное остаётся в списке причин */
+		const guess = causes.length ? `возможно, ${CAUSE_KIND[causes[0].kind]}: ${causes[0].label}` : '';
+		out.push({
+			id: r.id,
+			collection: 'restlessness',
+			time: fmtT(r.time),
+			sort: t,
+			icon: 'warn',
+			title: `Беспокойство · ${meta.label.toLowerCase()}`,
+			detail: [r.note, ...lines].filter(Boolean).join(' · ') || 'за 12 ч до эпизода еды и лекарств не отмечено',
+			tone: meta.color,
+			links: lines,
+			guess
 		});
 	}
 

@@ -423,6 +423,25 @@ export default function createTrackerState() {
 	   Лекарства (ребёнок и родитель равноправны)
 	   ══════════════════════════════════════════════════════════ */
 
+	/* ══════════════════════════════════════════════════════════════
+	   Беспокойство ребёнка: уровень + заметка, время — сейчас
+	   ══════════════════════════════════════════════════════════════ */
+
+	function addRestlessness({ level = 'mid', note = '' } = {}) {
+		const iso = nowIso();
+		const clean = String(note || '').trim().slice(0, 200);
+		const rec = { id: uid(), childId: db.activeChildId, level, time: iso, updatedAt: iso };
+		if (clean) rec.note = clean;
+		db.restlessness.push(touch(rec));
+		persist();
+		return true;
+	}
+
+	function removeRestlessness(id) {
+		db.restlessness = db.restlessness.filter((r) => r.id !== id);
+		persist();
+	}
+
 	const medCollection = (owner) => (owner === 'parent' || owner === 'mom' ? 'medsParent' : 'medsChild');
 
 	function addMed(owner, { name, dose = '', schedule = '' }) {
@@ -818,6 +837,10 @@ export default function createTrackerState() {
 		/* подгузник / симптомы */
 		addDiaper,
 		addSymptom,
+
+		/* беспокойство */
+		addRestlessness,
+		removeRestlessness,
 
 		/* лекарства */
 		meds,

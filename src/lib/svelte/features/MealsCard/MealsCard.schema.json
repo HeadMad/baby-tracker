@@ -25,10 +25,6 @@
       "from": "$lib/svelte/ui/index.js"
     },
     {
-      "name": "UiMultiSelect",
-      "from": "$lib/svelte/ui/index.js"
-    },
-    {
       "name": "trackerState",
       "from": "$lib/svelte/state/index.js"
     },
@@ -38,10 +34,6 @@
     },
     {
       "name": "MEAL",
-      "from": "$lib/js/Db/index.js"
-    },
-    {
-      "name": "REACTION",
       "from": "$lib/js/Db/index.js"
     },
     {
@@ -67,13 +59,10 @@
   ],
   "reads": [
     "trackerState.db.meals",
-    "MEAL",
-    "REACTION"
+    "MEAL"
   ],
   "writes": [
-    "trackerState.addMeal({mealType, products, isNew})",
-    "trackerState.setMealReaction(id, reaction)",
-    "trackerState.setMealReaction(id, 'custom', label)"
+    "trackerState.addMeal({mealType, products, isNew})"
   ],
-  "rendered": "UiCard(\"Питание мамы\") → лента приёмов с UiMultiSelect реакции → кнопка добавления внизу"
+  "rendered": "UiCard(\"Питание\") → список приёмов за сегодня → кнопка добавления внизу → UiSheet формы"
 }

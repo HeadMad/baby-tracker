@@ -5,7 +5,8 @@
 
 import { addDays, dateToStr, fmtT, parseDate, startOfDay } from '../Date/date.js';
 import { fmtDur } from '../Format/format.js';
-import { DIAPER, CONSISTENCY, MEAL, REACTION, symptomMeta } from '../Db/db.js';
+import { DIAPER, CONSISTENCY, MEAL, RESTLESS, symptomMeta } from '../Db/db.js';
+import { causesFor, causeLine } from '../Diary/diary.js';
 
 const within = (iso, from, to) => {
 	const t = new Date(iso).getTime();
@@ -98,13 +99,22 @@ export function buildDoctorReport(db, days = 3) {
 			});
 			lines.push(`  Лекарства: ${names.join('; ')}`);
 		}
-		const reacted = meals.filter((m) => m.reaction);
-		if (reacted.length) {
+		if (meals.length) {
 			lines.push(
-				`  Питание мамы с реакцией ребёнка: ${reacted
-					.map((m) => `${m.products || MEAL[m.mealType]?.label} → ${REACTION[m.reaction]?.label || m.reactionLabel || ''}`)
-					.join('; ')}`
+				`  Питание мамы: ${meals.map((m) => `${m.products || MEAL[m.mealType]?.label} в ${fmtT(m.time)}`).join('; ')}`
 			);
+		}
+
+		/* Беспокойство: уровень и что было за 12 ч до — врачу важен контекст, а не догадка */
+		const restless = pick(db.restlessness);
+		if (restless.length) {
+			const items = restless.map((r) => {
+				const level = RESTLESS[r.level]?.label || 'эпизод';
+				const causes = causesFor(db, new Date(r.time).getTime());
+				const hint = causes.length ? ` — до этого ${causes.map(causeLine).join(', ')}` : '';
+				return `${level} в ${fmtT(r.time)}${r.note ? ` (${r.note})` : ''}${hint}`;
+			});
+			lines.push(`  Беспокойство: ${items.join('; ')}`);
 		}
 		lines.push('');
 	}

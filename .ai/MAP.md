@@ -65,6 +65,7 @@
 - `NotesCard/` (`NotesCard.svelte`) — Mom notes list tracking card component
 - `ParentEditModal/` (`ParentEditModal.svelte`) — Parent profile edit modal component
 - `RemindersCard/` (`RemindersCard.svelte`) — Reminders module card component
+- `RestlessnessCard/` (`RestlessnessCard.svelte`) — Child restlessness episodes with severity levels, note and today list
 - `SleepCard/` (`SleepCard.svelte`) — Sleep tracking card component with active timer
 - `SymptomsCard/` (`SymptomsCard.svelte`) — Symptoms and mood quick logging card
 - `WaterCard/` (`WaterCard.svelte`) — Mom water intake tracking card component

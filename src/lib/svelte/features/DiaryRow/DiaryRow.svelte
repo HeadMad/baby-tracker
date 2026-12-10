@@ -144,6 +144,7 @@
 			<span class="muted mono">{event.time}</span>
 		</div>
 		{#if event.detail}<span class="detail muted">{event.detail}</span>{/if}
+		{#if event.guess}<span class="guess">↳ {event.guess}</span>{/if}
 		{#if rec?.note}
 			<button
 				class="note"
@@ -296,6 +297,14 @@
 		font-size: var(--fs-md);
 		font-weight: 600;
 	}
+	.guess {
+		display: block;
+		margin-top: 2px;
+		font-size: var(--fs-xs);
+		font-weight: 600;
+		color: var(--warn, var(--lav));
+	}
+
 	.detail {
 		line-height: 1.45;
 		overflow-wrap: anywhere;
