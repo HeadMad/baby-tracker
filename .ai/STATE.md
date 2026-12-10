@@ -1,20 +1,15 @@
 # AI State
 
-## Сделано (последняя задача: нормальная сортировка модулей)
-- `ModuleList.svelte`: сортировка переписана на «живую» перестановку массива + `animate:flip`
-  (`svelte/animate`) и `flushSync`. Убраны `--off`, `offsetFor`, `targetFor`, `commit` с задержкой.
-- Индекс вставки считается по середине чужих слотов (`offsetTop/offsetHeight`, без transform).
-- Строка под пальцем едет через prop `lift`; на отпускании — короткий доводчик (180ms).
-- Слот `<li class="slot">` держит разделитель, `z-index` и FLIP; `ModuleRow` корень — `<div class="mod">`.
-- Спойлеры сворачиваются на grab с `flushSync()` до замера раскладки (был баг: мерились старые высоты).
-- Одна галочка завершения сортировки слева в шапке блока.
+## Сделано (текущая задача: клонирование и инициализация репозитория)
+- Репозиторий `baby-tracker` успешно клонирован в песочницу.
+- Настроен `.env` с токеном и добавлен в `.gitignore`.
+- Зависимости установлены (`npm install`), `ai:sync` и `svelte-check` выполнены (0 ошибок).
 
 ## Изменённые файлы
-- src/lib/svelte/features/ModuleList/ModuleList.svelte
-- src/lib/svelte/features/ModuleRow/ModuleRow.svelte
+- .gitignore
 
 ## Проверка
-- `npm run check`: 0 errors (3 старых warning в UiModal/UiCard).
+- `npm run check`: 0 errors.
 
 ## Следующий шаг
-- Проверить перетаскивание на тач-устройстве (pointer events) и при длинном списке.
+- Разработка новых фич / поддержка проекта согласно `docs/TASKS.md`.
