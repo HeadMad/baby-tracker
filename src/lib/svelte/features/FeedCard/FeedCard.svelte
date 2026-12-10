@@ -5,7 +5,6 @@
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
 	import UiSegmented from '$lib/svelte/ui/UiSegmented/index.js';
-	import UiToggle from '$lib/svelte/ui/UiToggle/index.js';
 	import UiTimer from '$lib/svelte/ui/UiTimer/index.js';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
@@ -141,17 +140,23 @@
 				: 'Старт одной груди автоматически останавливает вторую.'}
 		</p>
 	{:else}
+		<!-- Содержимое бутылочки: радиокнопки в одну строку, активная ярче, неактивная потухшая -->
 		<div class="content-row">
-			<UiToggle
-				bind:value={content}
-				leftValue="milk"
-				rightValue="formula"
-				leftLabel="Грудное молоко"
-				rightLabel="Смесь"
-				leftIcon="breast"
-				rightIcon="bottle"
-				ariaLabel="Содержимое бутылочки"
-			/>
+			<div class="radio-row" role="radiogroup" aria-label="Содержимое бутылочки">
+				{#each [{ value: 'milk', label: 'Грудное молоко' }, { value: 'formula', label: 'Смесь' }] as opt (opt.value)}
+					<label class="radio" class:on={content === opt.value}>
+						<input
+							type="radio"
+							name="bottle-content"
+							value={opt.value}
+							checked={content === opt.value}
+							onchange={() => (content = opt.value)}
+						/>
+						<span class="dot" aria-hidden="true"></span>
+						<span class="radio-text">{opt.label}</span>
+					</label>
+				{/each}
+			</div>
 		</div>
 
 		<div class="bottle-form">
@@ -266,6 +271,75 @@
 	.content-row {
 		margin-top: var(--sp-6);
 		margin-bottom: var(--sp-5);
+	}
+
+	/* ── Радиокнопки содержимого: одна строка ── */
+	.radio-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--sp-3) var(--sp-6);
+	}
+	.radio {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--sp-2);
+		cursor: pointer;
+		user-select: none;
+		-webkit-tap-highlight-color: transparent;
+	}
+	.radio input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+	.dot {
+		position: relative;
+		width: 20px;
+		height: 20px;
+		flex-shrink: 0;
+		border-radius: 50%;
+		border: 2px solid var(--border);
+		display: grid;
+		place-items: center;
+		transition:
+			border-color var(--dur-fast) ease,
+			background var(--dur-fast) ease;
+	}
+	.dot::after {
+		content: '';
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		background: var(--accent);
+		transform: scale(0);
+		transition: transform var(--dur-fast) var(--ease);
+	}
+	.radio-text {
+		font-size: var(--fs-md);
+		font-weight: 600;
+		color: var(--dim);
+		transition: color var(--dur-fast) ease;
+	}
+	.radio.on .dot {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+	}
+	.radio.on .dot::after {
+		transform: scale(1);
+	}
+	.radio.on .radio-text {
+		color: var(--text);
+		font-weight: 700;
+	}
+	.radio input:focus-visible ~ .dot {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 
 	/* ── Блок бутылочки: две половины строки ── */
