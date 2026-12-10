@@ -1,6 +1,11 @@
 <script>
 	/**
 	 * FeedCard — модуль «Кормление».
+	 *
+	 * Грудь: две плитки сторон, у последней по времени — бейдж «последняя».
+	 * Бутылочка: радиокнопки содержимого в строку, объём — редактируемое поле
+	 * (contenteditable, только цифры, до 4 знаков), пресеты 60/90/120.
+	 * Последний приём за сегодня показывается в шапке карточки справа от названия.
 	 */
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
@@ -13,7 +18,9 @@
 	let { title = 'Кормление', cardId = '' } = $props();
 
 	const VOL_MIN = 0;
-	const VOL_MAX = 400;
+	/* Ручной ввод — до четырёх цифр, без привязки к «детским» объёмам */
+	const VOL_MAX = 9999;
+	const VOL_DIGITS = 4;
 	const VOL_STEP = 10;
 
 	let mode = $state('breast');
@@ -34,9 +41,28 @@
 
 	const lastLeft = $derived(lastFor('left'));
 	const lastRight = $derived(lastFor('right'));
+
+	/* Какая грудь кормила последней — на её плитке бейдж */
+	const lastSide = $derived.by(() => {
+		if (!lastLeft && !lastRight) return null;
+		if (!lastLeft) return 'right';
+		if (!lastRight) return 'left';
+		return new Date(lastLeft) >= new Date(lastRight) ? 'left' : 'right';
+	});
+
 	const lastBottle = $derived(
 		trackerState.db.feedings.filter((f) => f.mode === 'bottle').sort((a, b) => new Date(b.start) - new Date(a.start))[0] || null
 	);
+
+	/* В шапку попадает только сегодняшний приём */
+	const lastBottleToday = $derived.by(() => {
+		const lb = lastBottle;
+		if (!lb) return null;
+		const d = new Date(lb.start);
+		const now = new Date();
+		const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+		return sameDay ? lb : null;
+	});
 
 	function toggleSide(side) {
 		const wasActive = trackerState.breastActive(side);
@@ -59,11 +85,11 @@
 
 	/* ── Объём бутылочки ── */
 
+	let volumeEl = $state(null);
 	let editingVolume = $state(false);
-	let volumeDraft = $state('90');
-	let volumeInput = $state(null);
 
 	const clamp = (v) => Math.min(VOL_MAX, Math.max(VOL_MIN, Math.round(Number(v) || 0)));
+	const digitsOnly = (s) => String(s ?? '').replace(/\D/g, '').slice(0, VOL_DIGITS);
 
 	function bump(delta) {
 		volume = clamp(volume + delta);
@@ -73,27 +99,61 @@
 		volume = clamp(v);
 	}
 
-	function startVolumeEdit() {
-		volumeDraft = String(volume);
+	function caretToEnd(el) {
+		const range = document.createRange();
+		range.selectNodeContents(el);
+		range.collapse(false);
+		const sel = window.getSelection();
+		if (!sel) return;
+		sel.removeAllRanges();
+		sel.addRange(range);
+	}
+
+	function selectVolume() {
+		if (!volumeEl) return;
+		const range = document.createRange();
+		range.selectNodeContents(volumeEl);
+		const sel = window.getSelection();
+		if (!sel) return;
+		sel.removeAllRanges();
+		sel.addRange(range);
+	}
+
+	function onVolumeFocus() {
 		editingVolume = true;
-		requestAnimationFrame(() => {
-			volumeInput?.focus();
-			volumeInput?.select();
-		});
+		requestAnimationFrame(selectVolume);
+	}
+
+	/* Держим в поле только цифры, не больше четырёх */
+	function onVolumeInput() {
+		if (!volumeEl) return;
+		const clean = digitsOnly(volumeEl.textContent);
+		if (clean !== volumeEl.textContent) {
+			volumeEl.textContent = clean;
+			caretToEnd(volumeEl);
+		}
 	}
 
 	function commitVolume() {
-		if (!editingVolume) return;
-		volume = clamp(volumeDraft);
 		editingVolume = false;
+		if (!volumeEl) return;
+		const raw = digitsOnly(volumeEl.textContent);
+		if (raw === '') {
+			volumeEl.textContent = String(volume);
+			return;
+		}
+		volume = Math.min(VOL_MAX, Number(raw));
+		volumeEl.textContent = String(volume);
 	}
 
 	function onVolumeKey(e) {
 		if (e.key === 'Enter') {
 			e.preventDefault();
-			commitVolume();
+			volumeEl?.blur();
 		} else if (e.key === 'Escape') {
-			editingVolume = false;
+			e.preventDefault();
+			if (volumeEl) volumeEl.textContent = String(volume);
+			volumeEl?.blur();
 		}
 	}
 
@@ -109,6 +169,17 @@
 </script>
 
 <UiCard title={title} icon="breast" collapsible {cardId}>
+	{#snippet aside()}
+		{#if mode === 'bottle' && lastBottleToday}
+			<span class="feed-head-note" title="Последний приём за сегодня">
+				<span class="feed-head-strong">{lastBottleToday.volume} мл</span>
+				<span class="feed-head-sub">
+					{lastBottleToday.content === 'formula' ? 'смесь' : 'молоко'} · {fmtT(lastBottleToday.start)}
+				</span>
+			</span>
+		{/if}
+	{/snippet}
+
 	<UiSegmented
 		bind:value={mode}
 		ariaLabel="Способ кормления"
@@ -123,6 +194,9 @@
 			{#each [{ key: 'left', label: 'Левая', last: lastLeft }, { key: 'right', label: 'Правая', last: lastRight }] as side (side.key)}
 				{@const act = side.key === 'left' ? left : right}
 				<button class="side" class:active={!!act} onclick={() => toggleSide(side.key)}>
+					{#if lastSide === side.key}
+						<span class="badge" title="Этой грудью кормили последней">последняя</span>
+					{/if}
 					<span class="side-label">{side.label}</span>
 					{#if act}
 						<UiTimer start={act.start} size={22} />
@@ -134,11 +208,9 @@
 				</button>
 			{/each}
 		</div>
-		<p class="hint">
-			{dual
-				? 'Можно вести обе груди одновременно — таймеры работают независимо.'
-				: 'Старт одной груди автоматически останавливает вторую.'}
-		</p>
+		{#if dual}
+			<p class="hint">Можно вести обе груди одновременно — таймеры работают независимо.</p>
+		{/if}
 	{:else}
 		<!-- Содержимое бутылочки: радиокнопки в одну строку, активная ярче, неактивная потухшая -->
 		<div class="content-row">
@@ -160,38 +232,37 @@
 		</div>
 
 		<div class="bottle-form">
-			<!-- Левая половина: степпер минус + значение + степпер плюс -->
+			<!-- Левая половина: [-] + редактируемое значение + [+] -->
 			<div class="vol-control">
 				<button type="button" class="step" onclick={() => bump(-VOL_STEP)} aria-label="Меньше на 10 мл">
 					<UiIcon name="minus" size={18} />
 				</button>
 
-				{#if editingVolume}
-					<input
-						class="vol-input mono"
-						type="number"
+				<div class="vol-value">
+					<span
+						class="num mono"
+						class:editing={editingVolume}
+						contenteditable="true"
+						role="textbox"
+						tabindex="0"
 						inputmode="numeric"
-						min={VOL_MIN}
-						max={VOL_MAX}
-						bind:this={volumeInput}
-						bind:value={volumeDraft}
+						spellcheck="false"
+						aria-label="Объём в миллилитрах"
+						bind:this={volumeEl}
+						onfocus={onVolumeFocus}
+						oninput={onVolumeInput}
 						onblur={commitVolume}
 						onkeydown={onVolumeKey}
-						aria-label="Объём в миллилитрах"
-					/>
-				{:else}
-					<button type="button" class="vol-display" onclick={startVolumeEdit} aria-label="Ввести объём вручную">
-						<span class="num">{volume}</span>
-						<span class="unit">мл</span>
-					</button>
-				{/if}
+					>{volume}</span>
+					<span class="unit">мл</span>
+				</div>
 
 				<button type="button" class="step" onclick={() => bump(VOL_STEP)} aria-label="Больше на 10 мл">
 					<UiIcon name="plus" size={18} />
 				</button>
 			</div>
 
-			<!-- Правая половина: кнопки пресетов 60, 90, 120 (ровно по половине строки, без кнопки сброса) -->
+			<!-- Правая половина: пресеты 60, 90, 120 на три равные колонки -->
 			<div class="presets-control">
 				{#each [60, 90, 120] as preset (preset)}
 					<button
@@ -210,24 +281,40 @@
 		<div class="save-row">
 			<UiButton variant="primary" block icon="check" onclick={saveBottle} label="Сохранить кормление" />
 		</div>
-
-		{#if lastBottle}
-			<p class="hint">
-				Последняя бутылочка: {fmtT(lastBottle.start)} · {lastBottle.volume} мл ·
-				{lastBottle.content === 'formula' ? 'смесь' : 'грудное молоко'}
-			</p>
-		{/if}
 	{/if}
 </UiCard>
 
 <style>
+	/* ── Шапка: последний приём за сегодня ── */
+	:global(.feed-head-note) {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 6px;
+		max-width: 40vw;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+	:global(.feed-head-strong) {
+		font-size: var(--fs-sm);
+		font-weight: 800;
+		color: var(--text);
+	}
+	:global(.feed-head-sub) {
+		font-size: var(--fs-xs);
+		color: var(--dim);
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	/* ── Плитки груди ── */
 	.sides {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: var(--sp-5);
-		margin-top: var(--sp-6);
+		margin-top: var(--sp-5);
 	}
 	.side {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -268,23 +355,50 @@
 		color: var(--dim);
 		opacity: 0.8;
 	}
-	.content-row {
-		margin-top: var(--sp-6);
-		margin-bottom: var(--sp-5);
+
+	/* Бейдж «последняя» в углу плитки */
+	.badge {
+		position: absolute;
+		top: 6px;
+		right: 6px;
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		padding: 2px 7px;
+		border-radius: 999px;
+		background: var(--accent);
+		color: var(--on-accent);
+		font-size: 10px;
+		font-weight: 800;
+		letter-spacing: 0.02em;
+		text-transform: lowercase;
+		line-height: 1.4;
+	}
+	.badge::before {
+		content: '';
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: currentColor;
 	}
 
-	/* ── Радиокнопки содержимого: одна строка ── */
+	/* ── Радиокнопки содержимого ── */
+	.content-row {
+		margin: var(--sp-6) 0 var(--sp-6);
+	}
 	.radio-row {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--sp-3) var(--sp-6);
+		gap: var(--sp-2) var(--sp-6);
+		padding: var(--sp-2) 0;
 	}
 	.radio {
 		position: relative;
 		display: inline-flex;
 		align-items: center;
 		gap: var(--sp-2);
+		padding: var(--sp-1) 0;
 		cursor: pointer;
 		user-select: none;
 		-webkit-tap-highlight-color: transparent;
@@ -320,6 +434,7 @@
 		transform: scale(0);
 		transition: transform var(--dur-fast) var(--ease);
 	}
+	/* Ширина текста не меняется при переключении — только цвет и насыщенность через цвет */
 	.radio-text {
 		font-size: var(--fs-md);
 		font-weight: 600;
@@ -335,7 +450,6 @@
 	}
 	.radio.on .radio-text {
 		color: var(--text);
-		font-weight: 700;
 	}
 	.radio input:focus-visible ~ .dot {
 		outline: 2px solid var(--accent);
@@ -353,6 +467,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+		gap: var(--sp-2);
 		background: var(--card2);
 		border: 1px solid var(--border);
 		border-radius: var(--r-lg);
@@ -362,6 +477,7 @@
 	.step {
 		width: 36px;
 		height: 36px;
+		flex-shrink: 0;
 		display: grid;
 		place-items: center;
 		background: var(--card);
@@ -373,41 +489,35 @@
 	.step:active {
 		background: var(--card2);
 	}
-	/* Крупное значение без подложки инпута, но кликабельное */
-	.vol-display {
-		background: transparent;
-		border: none;
-		display: flex;
+
+	.vol-value {
+		display: inline-flex;
 		align-items: baseline;
 		gap: 3px;
-		cursor: pointer;
-		padding: 0 var(--sp-2);
-		color: var(--text);
+		min-width: 0;
 	}
-	.vol-display .num {
+	/* Редактируемое значение: остаётся на месте, только подсвечивается при вводе */
+	.num {
+		min-width: 3ch;
+		text-align: center;
 		font-size: 24px;
 		font-weight: 800;
-		line-height: 1;
-		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		line-height: 1.1;
+		color: var(--text);
+		border-radius: 6px;
+		padding: 0 2px;
+		cursor: text;
+		outline: none;
+		transition: background var(--dur-fast) ease;
+		caret-color: var(--accent);
 	}
-	.vol-display .unit {
+	.num.editing {
+		background: var(--accent-soft);
+	}
+	.unit {
 		font-size: var(--fs-xs);
 		color: var(--dim);
 		font-weight: 600;
-	}
-	.vol-input {
-		width: 72px;
-		text-align: center;
-		background: var(--card);
-		border: 1px solid var(--accent);
-		border-radius: var(--r-md);
-		font-size: 22px;
-		font-weight: 700;
-		padding: 4px;
-		color: var(--text);
-	}
-	.vol-input:focus {
-		outline: none;
 	}
 
 	.presets-control {
@@ -436,9 +546,7 @@
 		border-color: var(--accent);
 		color: var(--accent);
 	}
-	.save-row {
-		margin-bottom: var(--sp-5);
-	}
+
 	.save-row :global(.btn) {
 		min-height: var(--tap);
 		font-size: var(--fs-md);
