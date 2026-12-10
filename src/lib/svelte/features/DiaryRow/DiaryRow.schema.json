@@ -8,6 +8,7 @@
     { "name": "UiMenu", "from": "$lib/svelte/ui/UiMenu/index.js" },
     { "name": "UiSheet", "from": "$lib/svelte/ui/UiSheet/index.js" },
     { "name": "UiButton", "from": "$lib/svelte/ui/UiButton/index.js" },
+    { "name": "MEAL", "from": "$lib/js/Db/index.js" },
     { "name": "trackerState", "from": "$lib/svelte/state/index.js" },
     { "name": "toastState", "from": "$lib/svelte/state/index.js" }
   ],
@@ -19,10 +20,15 @@
       "description": "Событие из js/Diary: id, collection, icon, title, detail, time, tone, note, record"
     }
   ],
-  "reads": ["event.record", "event.note"],
+  "reads": ["trackerState.findRecord(event.collection, event.id)"],
   "writes": [
     "trackerState.updateRecord(collection, id, patch)",
     "trackerState.removeRecord(collection, id)"
   ],
-  "rendered": "<li> иконка + тело (title, время, detail, примечание мелким шрифтом) + кнопка «три точки» → UiMenu (Примечание / Редактировать / Удалить) → UiSheet для заметки, правки времени и подтверждения удаления"
+  "ui": {
+    "note": "Свёрнута до трёх строк (-webkit-line-clamp), раскрывается тапом, сворачивается при тапе вне заметки",
+    "editForm": "Начало и окончание в одной строке (лейблы над левым краем), остальные поля — столбиком без разделителей; окончание не может быть раньше начала; у приёма пищи название и время в одной строке",
+    "actions": "Отменить и Сохранить одинаковой высоты (var(--tap)) по общим стилям .btn"
+  },
+  "rendered": "<li> иконка + тело (title, время, detail, примечание мелким шрифтом) + кнопка «три точки» → UiMenu (Примечание / Редактировать / Удалить) → UiSheet для заметки, правки и подтверждения удаления"
 }

@@ -83,7 +83,9 @@
 	.menu {
 		position: absolute;
 		top: calc(100% + var(--sp-3));
-		z-index: 40;
+		/* Поповер обязан быть выше нижней навигации (--z-tabbar: 40), иначе меню
+		   последней записи в длинной ленте прячется под таб-баром. */
+		z-index: var(--z-pop);
 		min-width: 210px;
 		background: var(--card);
 		border: 1px solid var(--border);

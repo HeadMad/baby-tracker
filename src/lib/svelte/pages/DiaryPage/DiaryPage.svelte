@@ -2,18 +2,23 @@
 	/**
 	 * DiaryPage — экран дневника «/diary/».
 	 *
-	 * Две вкладки: «Лента» — сводка за выбранный день и хронология событий;
-	 * «Отчёты» — диаграммы по всем установленным модулям и текст отчёта для
-	 * педиатра. Вкладки — это два взгляда на одни и те же данные, поэтому
-	 * переключатель стоит над ними, а не разносит их по разным экранам.
+	 * Две вкладки: «Сегодня» (на кнопке — дата: Сегодня / Вчера / 8 дек.) — сводка
+	 * и хронология за выбранный день; «За неделю» — диаграммы по всем установленным
+	 * модулям. Вкладки — два взгляда на одни и те же данные, поэтому переключатель
+	 * стоит над ними, а не разносит их по экранам.
 	 *
-	 * Подсчёт диаграмм живёт в js/Stats, текст отчёта — в js/Report: экран
-	 * только отображает, чтобы цифры не разошлись с лентой.
+	 * Чипы с цифрами работают фильтром: на «Сегодня» — по коллекциям ленты, на
+	 * «За неделю» — по модулям графиков. Можно выбрать несколько, пусто — всё.
+	 *
+	 * Подсчёт диаграмм живёт в js/Stats, текст отчёта — в js/Report: экран только
+	 * отображает, чтобы цифры не разошлись с лентой.
 	 */
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import UiSegmented from '$lib/svelte/ui/UiSegmented/index.js';
 	import UiBars from '$lib/svelte/ui/UiBars/index.js';
+	import UiSheet from '$lib/svelte/ui/UiSheet/index.js';
+	import UiButton from '$lib/svelte/ui/UiButton/index.js';
 	import DiaryRow from '$lib/svelte/features/DiaryRow/index.js';
 	import { trackerState, toastState, clockState } from '$lib/svelte/state/index.js';
 	import { collectDayEvents, daySummary } from '$lib/js/Diary/diary.js';
@@ -25,12 +30,20 @@
 	let day = $state(todayStr());
 	const days = lastDays(7);
 
-	/** 'feed' — лента и сводка дня, 'reports' — диаграммы и отчёт */
-	let tab = $state('feed');
-	const tabs = [
-		{ value: 'feed', label: 'Лента', icon: 'book' },
-		{ value: 'reports', label: 'Отчёты', icon: 'chart' }
-	];
+	/** 'today' — лента и сводка дня, 'week' — диаграммы за 7 дней */
+	let tab = $state('today');
+
+	const shortDate = (s) =>
+		new Date(s + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+
+	/** Название первой вкладки повторяет выбранный день: Сегодня / Вчера / 8 дек. */
+	const todayLabel = $derived(
+		day === todayStr() ? 'Сегодня' : day === days[days.length - 2] ? 'Вчера' : shortDate(day)
+	);
+	const tabs = $derived([
+		{ value: 'today', label: todayLabel, icon: 'book' },
+		{ value: 'week', label: 'За неделю', icon: 'chart' }
+	]);
 
 	// clockState.now нужен как зависимость: сводка «на сегодня» должна обновляться
 	const events = $derived.by(() => {
@@ -54,6 +67,66 @@
 		return reportCharts(trackerState.db, chartModules, 7);
 	});
 
+	/* ═══ Фильтры ═══ */
+
+	/** Коллекции, которых нет в четвёрке основных счётчиков */
+	const EXTRA_META = {
+		baths: { label: 'Купание', icon: 'bath', tone: 'info' },
+		meals: { label: 'Питание', icon: 'food', tone: 'mint' },
+		medLogs: { label: 'Лекарства', icon: 'pill', tone: 'lav' },
+		notes: { label: 'Заметки', icon: 'note', tone: 'dim' }
+	};
+
+	/** Те же карточки счётчиков, но как чипы: цифра осталась, рамка и отступы компактнее */
+	const dayChips = $derived.by(() => {
+		const out = [
+			{ key: 'sleep', label: 'Сон', icon: 'moon', tone: 'lav', value: fmtDur(summary.sleepMs) },
+			{ key: 'feedings', label: 'Кормления', icon: 'breast', tone: 'accent', value: String(summary.feeds) },
+			{ key: 'diapers', label: 'Подгузники', icon: 'diaper', tone: 'mint', value: String(summary.diapers) },
+			{ key: 'symptoms', label: 'Симптомы', icon: 'warn', tone: 'danger', value: String(summary.symptoms) }
+		];
+		const known = new Set(out.map((c) => c.key));
+		const extra = new Map();
+		for (const e of events) {
+			if (known.has(e.collection)) continue;
+			extra.set(e.collection, (extra.get(e.collection) || 0) + 1);
+		}
+		for (const [coll, n] of extra) {
+			const meta = EXTRA_META[coll];
+			if (meta) out.push({ key: coll, ...meta, value: String(n) });
+		}
+		return out;
+	});
+
+	/** На «За неделю» чип — это модуль с графиком */
+	const weekChips = $derived(
+		charts.map((c) => ({ key: c.key, label: c.title, icon: c.icon, tone: c.tone, value: '' }))
+	);
+
+	const chips = $derived(tab === 'today' ? dayChips : weekChips);
+
+	/** Выбранные чипы. Пусто — показываем всё */
+	let picked = $state([]);
+
+	function togglePick(key) {
+		picked = picked.includes(key) ? picked.filter((k) => k !== key) : [...picked, key];
+	}
+
+	/* у вкладок разные наборы ключей — при переключении сбрасываем выбор */
+	$effect(() => {
+		void tab;
+		picked = [];
+	});
+
+	const shownEvents = $derived(
+		picked.length ? events.filter((e) => picked.includes(e.collection)) : events
+	);
+	const shownCharts = $derived(picked.length ? charts.filter((c) => picked.includes(c.key)) : charts);
+
+	/* ═══ Отчёт для педиатра — кнопка в шапке экрана ═══ */
+
+	let reportOpen = $state(false);
+
 	/** Текст отчёта пересобирается вместе с базой: его видит врач, а не только буфер обмена */
 	const reportText = $derived.by(() => {
 		void clockState.now;
@@ -67,13 +140,6 @@
 	$effect(() => () => {
 		if (copyTimer) clearTimeout(copyTimer);
 	});
-
-	const stats = $derived([
-		{ label: 'Сон', value: fmtDur(summary.sleepMs), icon: 'moon', tone: 'lav' },
-		{ label: 'Кормлений', value: String(summary.feeds), icon: 'breast', tone: 'accent' },
-		{ label: 'Подгузников', value: String(summary.diapers), icon: 'diaper', tone: 'mint' },
-		{ label: 'Симптомов', value: String(summary.symptoms), icon: 'warn', tone: 'danger' }
-	]);
 
 	async function copyReport() {
 		try {
@@ -89,61 +155,81 @@
 </script>
 
 <div class="page-enter">
-	<h2 class="page-title">Дневник</h2>
-	<p class="lead muted" style="margin: -6px 4px 14px;">{child?.name || 'Малыш'}</p>
+	<div class="page-head">
+		<div class="head-txt">
+			<h2 class="page-title">Дневник</h2>
+			<p class="lead muted">{child?.name || 'Малыш'}</p>
+		</div>
+		<button
+			class="head-btn"
+			onclick={() => (reportOpen = true)}
+			aria-label="Отчёт для педиатра"
+			title="Отчёт для педиатра"
+		>
+			<UiIcon name="chart" size={20} />
+		</button>
+	</div>
 
 	<div class="tabs">
 		<UiSegmented bind:value={tab} options={tabs} ariaLabel="Вкладка дневника" />
 	</div>
 
-	{#if tab === 'feed'}
-	<div class="days" role="tablist" aria-label="Выбор дня">
-		{#each days as d (d)}
-			<button
-				role="tab"
-				aria-selected={d === day}
-				class:active={d === day}
-				onclick={() => (day = d)}
-			>
-				<span class="dow">{new Date(d + 'T12:00:00').toLocaleDateString('ru-RU', { weekday: 'short' })}</span>
-				<span class="num">{new Date(d + 'T12:00:00').getDate()}</span>
-			</button>
-		{/each}
-	</div>
-
-	{#if showSummary}
-	<div class="stats">
-		{#each stats as s (s.label)}
-			<div class="stat">
-				<span class="stat-ic tone-{s.tone}"><UiIcon name={s.icon} size={18} /></span>
-				<strong>{s.value}</strong>
-				<span class="muted">{s.label}</span>
-			</div>
-		{/each}
-	</div>
+	{#if chips.length && (tab === 'week' || showSummary)}
+		<div class="chips" role="group" aria-label="Фильтр по событиям">
+			{#each chips as c (c.key)}
+				<button
+					type="button"
+					class="fchip tone-{c.tone}"
+					class:on={picked.includes(c.key)}
+					aria-pressed={picked.includes(c.key)}
+					onclick={() => togglePick(c.key)}
+				>
+					<UiIcon name={c.icon} size={15} />
+					<span class="fc-label">{c.label}</span>
+					{#if c.value}<b class="fc-val">{c.value}</b>{/if}
+				</button>
+			{/each}
+		</div>
 	{/if}
 
-	{#if showTimeline}
-	<UiCard title={day === todayStr() ? 'Сегодня' : fmtDateHuman(day)} icon="book">
-		{#snippet aside()}
-			<span class="muted">{events.length} событий</span>
-		{/snippet}
+	{#if tab === 'today'}
+		<div class="days" role="tablist" aria-label="Выбор дня">
+			{#each days as d (d)}
+				<button
+					role="tab"
+					aria-selected={d === day}
+					class:active={d === day}
+					onclick={() => (day = d)}
+				>
+					<span class="dow">{new Date(d + 'T12:00:00').toLocaleDateString('ru-RU', { weekday: 'short' })}</span>
+					<span class="num">{new Date(d + 'T12:00:00').getDate()}</span>
+				</button>
+			{/each}
+		</div>
 
-		{#if events.length}
-			<ul class="feed">
-				{#each events as e (e.id)}
-					<DiaryRow event={e} />
-				{/each}
-			</ul>
-		{:else}
-			<p class="hint">За этот день записей нет.</p>
+		{#if showTimeline}
+			<UiCard title={day === todayStr() ? 'Сегодня' : fmtDateHuman(day)} icon="book">
+				{#snippet aside()}
+					<span class="muted">{shownEvents.length} событий</span>
+				{/snippet}
+
+				{#if shownEvents.length}
+					<ul class="feed">
+						{#each shownEvents as e (e.id)}
+							<DiaryRow event={e} />
+						{/each}
+					</ul>
+				{:else if events.length}
+					<p class="hint">По выбранному фильтру записей нет — снимите чип выше.</p>
+				{:else}
+					<p class="hint">За этот день записей нет.</p>
+				{/if}
+			</UiCard>
 		{/if}
-	</UiCard>
-	{/if}
 	{:else}
-		{#if charts.length}
+		{#if shownCharts.length}
 			<div class="charts">
-				{#each charts as c (c.key)}
+				{#each shownCharts as c (c.key)}
 					<UiCard title={c.title} icon={c.icon}>
 						{#snippet aside()}
 							<span class="muted">{c.totalLabel}</span>
@@ -152,39 +238,66 @@
 					</UiCard>
 				{/each}
 			</div>
+		{:else if charts.length}
+			<UiCard title="За неделю" icon="chart">
+				<p class="hint top">По выбранному фильтру графиков нет — снимите чип выше.</p>
+			</UiCard>
 		{:else}
-			<UiCard title="Отчёты" icon="chart">
+			<UiCard title="За неделю" icon="chart">
 				<p class="hint top">
 					Диаграммы строятся по установленным модулям. Включите нужные в настройках — здесь появятся столбики
 					по дням.
 				</p>
 			</UiCard>
 		{/if}
-
-		<UiCard title="Отчёт для педиатра" icon="chart">
-			{#snippet aside()}
-				<button
-					class="copy"
-					class:done={copied}
-					onclick={copyReport}
-					aria-label={copied ? 'Отчёт скопирован' : 'Скопировать отчёт для педиатра'}
-					title={copied ? 'Скопировано' : 'Скопировать отчёт для педиатра'}
-					type="button"
-				>
-					<UiIcon name={copied ? 'check' : 'copy'} size={17} />
-				</button>
-			{/snippet}
-
-			<p class="hint top">
-				Данные за последние 3 дня: сон, кормления, подгузники, стул, симптомы, лекарства и реакции на новые
-				продукты родителя.
-			</p>
-			<pre class="report">{reportText}</pre>
-		</UiCard>
 	{/if}
 </div>
 
+<UiSheet bind:open={reportOpen} title="Отчёт для педиатра" description="За последние 3 дня">
+	<pre class="report">{reportText}</pre>
+	<div class="sheet-actions">
+		<UiButton variant="primary" block icon={copied ? 'check' : 'copy'} onclick={copyReport}>
+			{copied ? 'Скопировано' : 'Скопировать отчёт'}
+		</UiButton>
+	</div>
+</UiSheet>
+
 <style>
+	.page-head {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: var(--sp-4);
+	}
+	.head-txt {
+		min-width: 0;
+	}
+	/* заголовок и имя ребёнка держим плотной парой — кнопка отчёта справа не должна их разгонять */
+	.head-txt .page-title {
+		margin: var(--sp-2) 0 2px;
+	}
+	.head-txt .lead {
+		margin: 0 0 14px;
+	}
+	.head-btn {
+		width: 40px;
+		height: 40px;
+		flex-shrink: 0;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		background: var(--card);
+		border: 1px solid var(--border);
+		color: var(--dim);
+		cursor: pointer;
+		transition:
+			color var(--dur-fast) ease,
+			background var(--dur-fast) ease;
+	}
+	.head-btn:active {
+		background: var(--card2);
+		color: var(--accent);
+	}
 	/* контейнер ленты: сами строки рисует DiaryRow */
 	.feed {
 		list-style: none;
@@ -196,6 +309,54 @@
 	.tabs {
 		margin-bottom: var(--sp-6);
 	}
+	/* Чипы-фильтры: компактнее прежних карточек, но с той же цифрой */
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--sp-3);
+		margin-bottom: var(--sp-6);
+	}
+	.fchip {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--sp-2);
+		min-height: 34px;
+		padding: 0 var(--sp-4);
+		border-radius: 999px;
+		background: var(--card);
+		border: 1px solid var(--border);
+		color: var(--text);
+		font-size: var(--fs-sm);
+		font-weight: 600;
+		cursor: pointer;
+		transition:
+			background var(--dur-fast) ease,
+			border-color var(--dur-fast) ease,
+			color var(--dur-fast) ease;
+	}
+	.fchip :global(svg) {
+		flex-shrink: 0;
+		opacity: 0.85;
+	}
+	.fc-label {
+		white-space: nowrap;
+	}
+	.fchip .fc-val {
+		font-size: var(--fs-sm);
+		font-weight: 800;
+		color: var(--dim);
+	}
+	.fchip:active {
+		background: var(--card2);
+	}
+	.fchip.on {
+		background: var(--accent-soft);
+		border-color: var(--accent-strong);
+		color: var(--accent);
+	}
+	.fchip.on .fc-val {
+		color: var(--accent);
+	}
 	.charts {
 		display: flex;
 		flex-direction: column;
@@ -204,7 +365,7 @@
 	.report {
 		margin: 0;
 		padding: var(--sp-6);
-		max-height: 340px;
+		max-height: 46vh;
 		overflow: auto;
 		background: var(--bg);
 		border: 1px solid var(--border);
@@ -216,27 +377,18 @@
 		white-space: pre;
 		tab-size: 2;
 	}
-	.copy {
-		width: 32px;
-		height: 32px;
-		border-radius: 50%;
-		display: grid;
-		place-items: center;
-		background: transparent;
-		border: none;
-		color: var(--dim);
-		cursor: pointer;
-		transition:
-			color var(--dur-fast) ease,
-			background var(--dur-fast) ease;
+	.sheet-actions {
+		display: flex;
+		gap: var(--sp-4);
+		margin-top: var(--sp-6);
 	}
-	.copy:active {
-		background: var(--card2);
+	.sheet-actions :global(.btn) {
+		flex: 1;
+		min-height: var(--tap);
+		height: var(--tap);
 	}
-	/* Подтверждение: на две секунды иконка становится галочкой в зелёном */
-	.copy.done {
-		color: var(--accent);
-		background: var(--accent-soft);
+	.sheet-actions :global(.btn-primary) {
+		border: 1px solid transparent;
 	}
 	.days {
 		display: flex;
@@ -275,37 +427,6 @@
 	.num {
 		font-size: var(--fs-base);
 		font-weight: 700;
-	}
-	.stats {
-		display: grid;
-		grid-template-columns: repeat(2, 1fr);
-		gap: var(--sp-4);
-		margin-bottom: var(--sp-7);
-	}
-	.stat {
-		display: grid;
-		grid-template-columns: auto 1fr;
-		grid-template-rows: auto auto;
-		column-gap: var(--sp-4);
-		align-items: center;
-		background: var(--card);
-		border: 1px solid var(--border);
-		border-radius: var(--r-lg);
-		padding: var(--sp-5) var(--sp-6);
-	}
-	.stat-ic {
-		grid-row: span 2;
-		width: 34px;
-		height: 34px;
-		border-radius: 50%;
-		display: grid;
-		place-items: center;
-		background: var(--card2);
-	}
-	.stat strong {
-		font-size: var(--fs-lg);
-		font-weight: 700;
-		line-height: 1.1;
 	}
 	.tone-lav {
 		color: var(--lav);

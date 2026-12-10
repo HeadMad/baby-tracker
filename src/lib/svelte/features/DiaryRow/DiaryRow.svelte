@@ -13,6 +13,7 @@
 	import UiMenu from '$lib/svelte/ui/UiMenu/index.js';
 	import UiSheet from '$lib/svelte/ui/UiSheet/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
+	import { MEAL } from '$lib/js/Db/index.js';
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
 
 	/** @type {{ event: object }} */
@@ -32,8 +33,25 @@
 	let draft = $state({});
 
 	const isBottle = $derived(rec?.mode === 'bottle');
+	const isMeal = $derived(event.collection === 'meals');
 	const hasEnd = $derived(rec ? 'end' in rec : false);
+	const hasEndValue = $derived(hasEnd && !!rec?.end);
 	const timeKey = $derived(rec && 'start' in rec ? 'start' : 'time');
+
+	const mealOptions = Object.entries(MEAL).map(([value, meta]) => ({ value, label: meta.label }));
+
+	/* ── Примечание: свёрнуто до трёх строк, раскрывается тапом ── */
+	let noteEl = $state(null);
+	let noteExpanded = $state(false);
+
+	$effect(() => {
+		if (!noteExpanded) return;
+		const onDown = (e) => {
+			if (noteEl && !noteEl.contains(e.target)) noteExpanded = false;
+		};
+		document.addEventListener('pointerdown', onDown);
+		return () => document.removeEventListener('pointerdown', onDown);
+	});
 
 	const local = (iso) => {
 		if (!iso) return '';
@@ -63,24 +81,45 @@
 	function openEdit() {
 		if (!rec) return;
 		const next = { [timeKey]: local(rec[timeKey]) };
-		if (hasEnd && rec.end) next.end = local(rec.end);
+		if (hasEndValue) next.end = local(rec.end);
 		if (isBottle) next.volume = rec.volume ?? 0;
+		if (isMeal) next.mealType = rec.mealType || 'snack';
 		if ('text' in rec) next.text = rec.text || '';
 		if ('products' in rec) next.products = rec.products || '';
 		draft = next;
 		editOpen = true;
 	}
 
+	/** Окончание не может быть раньше начала: подтягиваем его за началом */
+	function syncEnd() {
+		if (!hasEndValue) return;
+		if (!draft[timeKey] || !draft.end) return;
+		if (new Date(draft.end) < new Date(draft[timeKey])) draft.end = draft[timeKey];
+	}
+
+	/* то же правило, но живьём: сдвинули начало вперёд — окончание идёт за ним */
+	$effect(() => {
+		if (!editOpen || !hasEndValue) return;
+		const start = draft[timeKey];
+		const end = draft.end;
+		if (!start || !end) return;
+		if (new Date(end) < new Date(start)) draft.end = start;
+	});
+
 	function saveEdit() {
 		if (!rec) return;
+		syncEnd();
 		const patch = {};
 		const startIso = toIso(draft[timeKey]);
 		if (startIso) patch[timeKey] = startIso;
-		if (hasEnd && draft.end) {
+		if (hasEndValue) {
 			const endIso = toIso(draft.end);
-			if (endIso) patch.end = endIso;
+			/* страховка: и на сохранении не пускаем окончание раньше начала */
+			if (endIso && startIso && new Date(endIso) < new Date(startIso)) patch.end = startIso;
+			else if (endIso) patch.end = endIso;
 		}
 		if (isBottle) patch.volume = Math.max(0, Math.round(Number(draft.volume) || 0));
+		if (isMeal && MEAL[draft.mealType]) patch.mealType = draft.mealType;
 		if ('text' in rec) patch.text = String(draft.text ?? '').trim();
 		if ('products' in rec) patch.products = String(draft.products ?? '').trim();
 		trackerState.updateRecord(event.collection, event.id, patch);
@@ -105,7 +144,16 @@
 			<span class="muted mono">{event.time}</span>
 		</div>
 		{#if event.detail}<span class="detail muted">{event.detail}</span>{/if}
-		{#if rec?.note}<span class="note">{rec.note}</span>{/if}
+		{#if rec?.note}
+			<button
+				class="note"
+				class:open={noteExpanded}
+				bind:this={noteEl}
+				onclick={() => (noteExpanded = !noteExpanded)}
+				aria-expanded={noteExpanded}
+				title={noteExpanded ? 'Свернуть примечание' : 'Показать полностью'}
+			>{rec.note}</button>
+		{/if}
 	</div>
 
 	{#if rec}
@@ -140,38 +188,60 @@
 </UiSheet>
 
 <UiSheet bind:open={editOpen} title="Редактировать запись" description={event.title}>
-	<label class="row">
-		<span class="lbl">{timeKey === 'start' ? 'Начало' : 'Время'}</span>
-		<input class="input" type="datetime-local" bind:value={draft[timeKey]} />
-	</label>
+	<div class="form">
+		{#if isMeal}
+			<!-- приём пищи мамы: название и время в одну строку -->
+			<div class="grid">
+				<label class="fld">
+					<span class="lbl">Приём пищи</span>
+					<select class="input" bind:value={draft.mealType}>
+						{#each mealOptions as o (o.value)}
+							<option value={o.value}>{o.label}</option>
+						{/each}
+					</select>
+				</label>
+				<label class="fld">
+					<span class="lbl">Время</span>
+					<input class="input" type="datetime-local" bind:value={draft[timeKey]} />
+				</label>
+			</div>
+		{:else}
+			<!-- начало и окончание — рядом; если окончания нет, поле занимает всю ширину -->
+			<div class="grid" class:one={!hasEndValue}>
+				<label class="fld">
+					<span class="lbl">{timeKey === 'start' ? 'Начало' : 'Время'}</span>
+					<input class="input" type="datetime-local" bind:value={draft[timeKey]} oninput={syncEnd} />
+				</label>
+				{#if hasEndValue}
+					<label class="fld">
+						<span class="lbl">Окончание</span>
+						<input class="input" type="datetime-local" bind:value={draft.end} />
+					</label>
+				{/if}
+			</div>
+		{/if}
 
-	{#if hasEnd && rec?.end}
-		<label class="row">
-			<span class="lbl">Окончание</span>
-			<input class="input" type="datetime-local" bind:value={draft.end} />
-		</label>
-	{/if}
+		{#if isBottle}
+			<label class="fld">
+				<span class="lbl">Объём, мл</span>
+				<input class="input" type="number" min="0" max="500" step="10" bind:value={draft.volume} />
+			</label>
+		{/if}
 
-	{#if isBottle}
-		<label class="row">
-			<span class="lbl">Объём, мл</span>
-			<input class="input" type="number" min="0" max="500" step="10" bind:value={draft.volume} />
-		</label>
-	{/if}
+		{#if 'text' in (rec || {})}
+			<label class="fld">
+				<span class="lbl">Текст</span>
+				<textarea class="input" rows="3" maxlength="2000" bind:value={draft.text}></textarea>
+			</label>
+		{/if}
 
-	{#if 'text' in (rec || {})}
-		<label class="row">
-			<span class="lbl">Текст</span>
-			<textarea class="input" rows="3" maxlength="2000" bind:value={draft.text}></textarea>
-		</label>
-	{/if}
-
-	{#if 'products' in (rec || {})}
-		<label class="row">
-			<span class="lbl">Продукты</span>
-			<input class="input" type="text" maxlength="200" bind:value={draft.products} />
-		</label>
-	{/if}
+		{#if 'products' in (rec || {})}
+			<label class="fld">
+				<span class="lbl">Продукты</span>
+				<input class="input" type="text" maxlength="200" bind:value={draft.products} />
+			</label>
+		{/if}
+	</div>
 
 	<div class="sheet-actions">
 		<UiButton variant="ghost" block onclick={() => (editOpen = false)}>Отменить</UiButton>
@@ -230,16 +300,32 @@
 		line-height: 1.45;
 		overflow-wrap: anywhere;
 	}
-	/* примечание — мельче описания: это сноска к записи, а не её данные */
+	/* примечание — мельче описания: это сноска к записи, а не её данные.
+	   В покое три строки, тап раскрывает полностью, тап мимо — снова три строки */
 	.note {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		line-clamp: 3;
+		overflow: hidden;
+		width: 100%;
+		margin: 2px 0 0;
+		padding: 0 0 0 var(--sp-3);
+		background: none;
+		border: none;
+		border-left: 2px solid var(--border);
+		text-align: left;
+		cursor: pointer;
 		font-size: var(--fs-xs);
 		line-height: 1.4;
 		color: var(--dim);
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
-		padding-left: var(--sp-3);
-		border-left: 2px solid var(--border);
-		margin-top: 2px;
+	}
+	.note.open {
+		display: block;
+		-webkit-line-clamp: unset;
+		line-clamp: unset;
 	}
 	.dots {
 		width: 32px;
@@ -274,26 +360,55 @@
 	.tone-dim {
 		color: var(--dim);
 	}
-	.row {
+
+	/* ── форма правки ── */
+	/* поля идут друг под другом, разделяем только вертикальным отступом */
+	.form {
+		display: flex;
+		flex-direction: column;
+		gap: var(--sp-5);
+	}
+	.grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--sp-4);
+	}
+	.grid.one {
+		grid-template-columns: 1fr;
+	}
+	.fld {
 		display: flex;
 		flex-direction: column;
 		gap: var(--sp-2);
-		margin-bottom: var(--sp-5);
+		min-width: 0;
 	}
+	/* лейбл стоит над левым краем инпута, а не по центру */
 	.lbl {
 		font-size: var(--fs-sm);
 		font-weight: 600;
 		color: var(--dim);
+		padding-left: 2px;
 	}
 	.sheet-note {
 		width: 100%;
 		resize: vertical;
 		line-height: 1.45;
 	}
+	/* Сохранить и Отменить — одного роста и по общим правилам .btn;
+	   прозрачная рамка у primary выравнивает их по толщине с ghost */
 	.sheet-actions {
 		display: flex;
 		gap: var(--sp-4);
-		margin-top: var(--sp-5);
+		margin-top: var(--sp-6);
+	}
+	.sheet-actions :global(.btn) {
+		flex: 1;
+		min-height: var(--tap);
+		height: var(--tap);
+		padding: 0 var(--sp-6);
+	}
+	.sheet-actions :global(.btn-primary) {
+		border: 1px solid transparent;
 	}
 	.confirm-txt {
 		margin: 0;
