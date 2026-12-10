@@ -351,7 +351,7 @@
 
 	.presets-control {
 		display: grid;
-		grid-template-columns: 1fr auto;
+		grid-template-columns: 1fr;
 		gap: var(--sp-3);
 		align-items: center;
 	}
@@ -360,41 +360,6 @@
 		grid-template-columns: repeat(3, 1fr);
 		gap: var(--sp-2);
 		height: 100%;
-	}
-	.preset {
-		background: var(--card2);
-		border: 1px solid var(--border);
-		border-radius: var(--r-lg);
-		font-size: var(--fs-sm);
-		font-weight: 700;
-		color: var(--text);
-		cursor: pointer;
-		display: grid;
-		place-items: center;
-		min-height: 52px;
-	}
-	.preset:active {
-		background: var(--card);
-	}
-	.preset.on {
-		background: var(--accent-soft);
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	.reset {
-		width: 52px;
-		height: 52px;
-		display: grid;
-		place-items: center;
-		background: var(--card2);
-		border: 1px solid var(--border);
-		border-radius: var(--r-lg);
-		color: var(--dim);
-		cursor: pointer;
-	}
-	.reset:active {
-		background: var(--card);
-		color: var(--text);
 	}
 	.save-row {
 		margin-bottom: var(--sp-5);
