@@ -362,24 +362,33 @@
 		gap: var(--sp-4);
 		align-items: stretch;
 	}
-	/* Поле занимает всю ширину строки минус кнопку; та же высота и радиус, что у .input */
+	/* Поле занимает всю ширину строки минус кнопку; та же высота и радиус, что у .input.
+	   Отступы шире обычного .input: значения и иконка пикера не должны липнуть к рамке */
 	.when {
 		min-width: 0;
-		padding: 0 var(--sp-5);
+		padding: 0 var(--sp-5) 0 var(--sp-6);
 		font-variant-numeric: tabular-nums;
 	}
-	/* Иначе нативный пикер съедает внутренний отступ и дата липнет к краю */
+	/* Иконка календаря живёт отдельным псевдоэлементом и игнорирует padding — отодвигаем её саму */
 	.when::-webkit-calendar-picker-indicator {
+		margin-left: var(--sp-3);
+		padding: var(--sp-2);
+		margin-right: calc(-1 * var(--sp-2));
+		border-radius: var(--r-sm);
 		opacity: 0.55;
 		cursor: pointer;
+	}
+	.when::-webkit-calendar-picker-indicator:hover {
+		opacity: 0.9;
 	}
 	.repeat {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: var(--sp-2);
+		gap: var(--sp-3);
 		min-height: var(--tap);
-		padding: 0 var(--sp-5);
+		/* Иконка часов не должна упираться в рамку: боковой зазор шире, чем у .input */
+		padding: 0 var(--sp-6);
 		border-radius: var(--r-md);
 		border: 1.5px solid var(--border);
 		background: transparent;
