@@ -419,28 +419,35 @@ export default function createTrackerState() {
 		return true;
 	}
 
-	/* ══════════════════════════════════════════════════════════
-	   Лекарства (ребёнок и родитель равноправны)
-	   ══════════════════════════════════════════════════════════ */
-
-	/* ══════════════════════════════════════════════════════════════
-	   Беспокойство ребёнка: уровень + заметка, время — сейчас
-	   ══════════════════════════════════════════════════════════════ */
-
-	function addRestlessness({ level = 'mid', note = '' } = {}) {
-		const iso = nowIso();
-		const clean = String(note || '').trim().slice(0, 200);
-		const rec = { id: uid(), childId: db.activeChildId, level, time: iso, updatedAt: iso };
-		if (clean) rec.note = clean;
-		db.restlessness.push(touch(rec));
+	/**
+	 * Свой список симптомов карточки: названия, которые пользователь сохранил,
+	 * чтобы не набирать их заново. Сами записи живут в `symptoms` с type: 'custom'.
+	 */
+	function addCustomSymptom(label) {
+		const name = String(label || '').trim().slice(0, 40);
+		if (!name) return false;
+		const list = db.settings.customSymptoms || (db.settings.customSymptoms = []);
+		if (list.length >= 30) return false;
+		if (list.some((v) => v.toLowerCase() === name.toLowerCase())) return false;
+		list.push(name);
 		persist();
 		return true;
 	}
 
-	function removeRestlessness(id) {
-		db.restlessness = db.restlessness.filter((r) => r.id !== id);
+	function removeCustomSymptom(label) {
+		const name = String(label || '').trim();
+		const list = db.settings.customSymptoms || [];
+		const next = list.filter((v) => v !== name);
+		if (next.length === list.length) return false;
+		db.settings.customSymptoms = next;
 		persist();
+		return true;
 	}
+
+	/* ══════════════════════════════════════════════════════════
+	   Лекарства (ребёнок и родитель равноправны)
+	   ══════════════════════════════════════════════════════════ */
+
 
 	const medCollection = (owner) => (owner === 'parent' || owner === 'mom' ? 'medsParent' : 'medsChild');
 
@@ -885,10 +892,8 @@ export default function createTrackerState() {
 		/* подгузник / симптомы */
 		addDiaper,
 		addSymptom,
-
-		/* беспокойство */
-		addRestlessness,
-		removeRestlessness,
+		addCustomSymptom,
+		removeCustomSymptom,
 
 		/* лекарства */
 		meds,

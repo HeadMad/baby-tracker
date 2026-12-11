@@ -43,5 +43,5 @@
     "trackerState.addDiaper(type, consistency)",
     "toastState.push()"
   ],
-  "rendered": "UiCard(\"Подгузник\") → чипы DIAPER + чипы CONSISTENCY при необходимости"
+  "rendered": "UiCard(\"Подгузник\") → чипы DIAPER + чипы CONSISTENCY при необходимости; в шапке — ссылка на /diary/?c=diapers"
 }

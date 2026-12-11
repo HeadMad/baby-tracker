@@ -153,16 +153,6 @@ export const MODULE_TYPES = {
 		settings: []
 	},
 
-	restlessness: {
-		id: 'restlessness',
-		block: 'child',
-		label: 'Беспокойство',
-		title: 'Беспокойство',
-		icon: 'warn',
-		description: 'Эпизоды беспокойства с силой и заметкой — к ним в дневнике подтягиваются еда родителя и лекарства.',
-		settings: [f.text('title', 'Заголовок карточки', 'Беспокойство')]
-	},
-
 	/* ── Родители ── */
 	meals: {
 		id: 'meals',

@@ -1,4 +1,5 @@
 <script>
+	import { base } from '$app/paths';
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import UiChip from '$lib/svelte/ui/UiChip/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
@@ -31,7 +32,7 @@
 
 <UiCard title={title} icon="diaper" collapsible {cardId}>
 	{#snippet aside()}
-		<span class="muted">Сегодня: {todayCount}</span>
+		<a class="today-link muted" href={`${base}/diary/?c=diapers`}>Сегодня: {todayCount}</a>
 	{/snippet}
 
 	<div class="grid3">
@@ -54,6 +55,13 @@
 </UiSheet>
 
 <style>
+	/* «Сегодня: N» — ссылка в дневник с фильтром этой коллекции */
+	.today-link {
+		text-decoration: none;
+	}
+	.today-link:hover {
+		color: var(--text);
+	}
 	.grid3 {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);

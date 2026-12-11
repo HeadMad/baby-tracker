@@ -5,8 +5,8 @@
 
 import { addDays, dateToStr, fmtT, parseDate, startOfDay } from '../Date/date.js';
 import { fmtDur } from '../Format/format.js';
-import { DIAPER, CONSISTENCY, MEAL, RESTLESS, symptomMeta } from '../Db/db.js';
-import { causesFor, causeLine, medSource } from '../Diary/diary.js';
+import { DIAPER, CONSISTENCY, MEAL, symptomMeta } from '../Db/db.js';
+import { medSource } from '../Diary/diary.js';
 
 const within = (iso, from, to) => {
 	const t = new Date(iso).getTime();
@@ -105,17 +105,6 @@ export function buildDoctorReport(db, days = 3) {
 			);
 		}
 
-		/* Беспокойство: уровень и что было за 12 ч до — врачу важен контекст, а не догадка */
-		const restless = pick(db.restlessness);
-		if (restless.length) {
-			const items = restless.map((r) => {
-				const level = RESTLESS[r.level]?.label || 'эпизод';
-				const causes = causesFor(db, new Date(r.time).getTime());
-				const hint = causes.length ? ` — до этого ${causes.map(causeLine).join(', ')}` : '';
-				return `${level} в ${fmtT(r.time)}${r.note ? ` (${r.note})` : ''}${hint}`;
-			});
-			lines.push(`  Беспокойство: ${items.join('; ')}`);
-		}
 		lines.push('');
 	}
 

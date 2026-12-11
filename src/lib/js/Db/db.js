@@ -64,17 +64,6 @@ export const REACTION = {
 	calm: { label: 'Спокойно', color: 'accent' }
 };
 
-/**
- * Шкала беспокойства ребёнка: одно касание — одна запись.
- * Отдельная коллекция, а не реакция на еду родителя: эпизод может быть
- * и без приёма пищи, и связан с лекарствами или кормлением.
- */
-export const RESTLESS = {
-	mild: { label: 'Лёгкое', color: 'info' },
-	mid: { label: 'Среднее', color: 'lav' },
-	strong: { label: 'Сильное', color: 'danger' }
-};
-
 export const SYMPTOM = {
 	colic: { label: 'Колики / Газы', color: 'info' },
 	cry: { label: 'Плач / Капризы', color: 'lav' },
@@ -138,8 +127,7 @@ export function defaultLayout() {
 			instance('diaper', 'child'),
 			instance('bath', 'child'),
 			instance('meds', 'child', { owner: 'child', title: 'Лекарства' }),
-			instance('symptoms', 'child'),
-			instance('restlessness', 'child')
+			instance('symptoms', 'child')
 		],
 		parent: [
 			instance('meals', 'parent'),
@@ -192,7 +180,9 @@ export function defaultDb() {
 			waterGoal: 8,
 			waterRemind: false,
 			waterRemindAt: null,
-			waterLastAt: null
+			waterLastAt: null,
+			/* Свои симптомы, сохранённые в общий список карточки «Симптомы» */
+			customSymptoms: []
 		},
 		layout: defaultLayout(),
 		water: {},
@@ -201,7 +191,6 @@ export function defaultDb() {
 		diapers: [],
 		meals: [],
 		symptoms: [],
-		restlessness: [],
 		medsChild: [],
 		medsParent: [],
 		medLogs: [],
@@ -293,13 +282,6 @@ function cleanEventBase(x, kind, now) {
 			} else {
 				e.type = SYMPTOM[x.type] ? x.type : 'colic';
 			}
-			e.time = new Date(x.time).toISOString();
-			return withChild(e);
-		}
-		case 'restlessness': {
-			if (!validDate(x.time)) return null;
-			e.level = RESTLESS[x.level] ? x.level : 'mid';
-			e.note = typeof x.note === 'string' ? x.note.trim().slice(0, 200) : '';
 			e.time = new Date(x.time).toISOString();
 			return withChild(e);
 		}
@@ -465,6 +447,16 @@ export function migrate(raw) {
 	db.settings.waterRemind = !!s.waterRemind;
 	db.settings.waterRemindAt = validDate(s.waterRemindAt) ? s.waterRemindAt : null;
 	db.settings.waterLastAt = validDate(s.waterLastAt) ? s.waterLastAt : null;
+	/* Свой список симптомов: строки до 40 символов (как label у записи), без дублей и пустых */
+	const own = Array.isArray(s.customSymptoms) ? s.customSymptoms : [];
+	db.settings.customSymptoms = [
+		...new Set(
+			own
+				.filter((v) => typeof v === 'string')
+				.map((v) => v.trim().slice(0, 40))
+				.filter(Boolean)
+		)
+	].slice(0, 30);
 
 	/* --- раскладка: из v2 как есть, из v1 — дефолт с учётом старых флагов --- */
 	const def = defaultLayout();
@@ -504,18 +496,8 @@ export function migrate(raw) {
 		}
 	}
 
-	/* v5: беспокойство ребёнка стало отдельным модулем. Сохранённые раскладки сами
-	   не обновятся, поэтому добавляем его один раз, если такого модуля ещё нет. */
-	if (Array.isArray(db.layout?.child) && !db.layout.child.some((m) => m.type === 'restlessness')) {
-		db.layout.child.push({
-			id: uid(),
-			block: 'child',
-			enabled: true,
-			slot: 'page',
-			type: 'restlessness',
-			settings: defaultSettings('restlessness')
-		});
-	}
+	/* v6: модуль «Беспокойство» убран — его роль выполняют «Симптомы».
+	   Чистить сохранённые раскладки вручную не нужно: cleanInstance выбрасывает неизвестные типы. */
 
 	/* --- вода --- */
 	if (src.water && typeof src.water === 'object') {
@@ -539,7 +521,7 @@ export function migrate(raw) {
 	}
 
 	// старые записи без childId привязываем к активному ребёнку — иначе выпадут из лент
-	for (const kind of ['sleep', 'feedings', 'diapers', 'baths', 'symptoms', 'restlessness', 'medsChild', 'medsParent']) {
+	for (const kind of ['sleep', 'feedings', 'diapers', 'baths', 'symptoms', 'medsChild', 'medsParent']) {
 		for (const e of db[kind]) if (!e.childId) e.childId = db.activeChildId;
 	}
 

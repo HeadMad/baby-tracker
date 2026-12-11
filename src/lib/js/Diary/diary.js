@@ -6,7 +6,7 @@
 
 import { parseDate, fmtT } from '../Date/index.js';
 import { fmtDur } from '../Format/index.js';
-import { DIAPER, CONSISTENCY, MEAL, RESTLESS, symptomMeta } from '../Db/index.js';
+import { DIAPER, CONSISTENCY, MEAL, symptomMeta } from '../Db/index.js';
 
 const LINK_FROM_MS = 2 * 3600 * 1000;
 const LINK_TO_MS = 12 * 3600 * 1000;
@@ -66,7 +66,7 @@ export function causeLine(c) {
 }
 
 /* Коллекции, привязанные к ребёнку: в ленте показываем только его записи */
-const SCOPED = ['sleep', 'feedings', 'diapers', 'baths', 'symptoms', 'restlessness', 'medsChild', 'medsParent', 'meals', 'notes', 'generic'];
+const SCOPED = ['sleep', 'feedings', 'diapers', 'baths', 'symptoms', 'medsChild', 'medsParent', 'meals', 'notes', 'generic'];
 
 /** Сузить базу до записей одного ребёнка. Записи без childId считаем общими. */
 function scoped(db, childId) {
@@ -201,28 +201,6 @@ export function collectDayEvents(db, day, childId = db.activeChildId) {
 			detail: linked.length ? linked.join('; ') : 'за 2–12 ч до симптома еды и лекарств не отмечено',
 			tone: symptomMeta(s).color,
 			links: linked
-		});
-	}
-
-	for (const r of db.restlessness || []) {
-		if (!inDay(r.time, d0, d1)) continue;
-		const t = new Date(r.time).getTime();
-		const causes = causesFor(db, t);
-		const meta = RESTLESS[r.level] || RESTLESS.mid;
-		const lines = causes.map(causeLine);
-		/* Ближайшее по времени — самое вероятное: остальное остаётся в списке причин */
-		const guess = causes.length ? `возможно, ${CAUSE_KIND[causes[0].kind]}: ${causes[0].label}` : '';
-		out.push({
-			id: r.id,
-			collection: 'restlessness',
-			time: fmtT(r.time),
-			sort: t,
-			icon: 'warn',
-			title: `Беспокойство · ${meta.label.toLowerCase()}`,
-			detail: [r.note, ...lines].filter(Boolean).join(' · ') || 'за 12 ч до эпизода еды и лекарств не отмечено',
-			tone: meta.color,
-			links: lines,
-			guess
 		});
 	}
 

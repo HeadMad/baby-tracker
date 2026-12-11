@@ -50,5 +50,5 @@
     "trackerState.bathStart()",
     "trackerState.bathStop()"
   ],
-  "rendered": "UiCard(\"Купание\") → активный таймер либо кнопка старта + «Сегодня: N» в слоте aside"
+  "rendered": "UiCard(\"Купание\") → активный таймер либо кнопка старта + «Сегодня: N» в слоте aside — ссылка на /diary/?c=baths"
 }

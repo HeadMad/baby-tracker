@@ -8,6 +8,7 @@
 	 * - Правый край (или отдельная строка): дозировка с «ежедневно» и кнопка «Принять» / «Принял»
 	 *   с галочкой (`check`) и временем приёма, прижатая вправо.
 	 */
+	import { base } from '$app/paths';
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
@@ -174,7 +175,7 @@
 	{cardId}
 >
 	{#snippet aside()}
-		<span class="muted">Сегодня: {logs.length}</span>
+		<a class="today-link muted" href={`${base}/diary/?c=medLogs`}>Сегодня: {logs.length}</a>
 	{/snippet}
 
 	{#if meds.length}
@@ -339,6 +340,13 @@
 </UiSheet>
 
 <style>
+	/* «Сегодня: N» — ссылка в дневник с фильтром этой коллекции */
+	.today-link {
+		text-decoration: none;
+	}
+	.today-link:hover {
+		color: var(--text);
+	}
 	.med-list {
 		display: flex;
 		flex-direction: column;

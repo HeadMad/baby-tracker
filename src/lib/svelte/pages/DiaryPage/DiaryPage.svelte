@@ -13,6 +13,9 @@
 	 * Подсчёт диаграмм живёт в js/Stats, текст отчёта — в js/Report: экран только
 	 * отображает, чтобы цифры не разошлись с лентой.
 	 */
+	import { base } from '$app/paths';
+	import { page } from '$app/state';
+	import { replaceState } from '$app/navigation';
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import UiSegmented from '$lib/svelte/ui/UiSegmented/index.js';
@@ -27,11 +30,16 @@
 	import { fmtDateHuman, lastDays, todayStr } from '$lib/js/Date/index.js';
 	import { fmtDur } from '$lib/js/Format/index.js';
 
-	let day = $state(todayStr());
+	/* Состояние фильтров живёт в адресной строке: ссылку из карточки модуля можно
+	   открыть, переслать и обновить страницу — фильтр не сбросится. */
+	const initial = page.url.searchParams;
+	const isDay = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+
+	let day = $state(isDay(initial.get('day')) ? initial.get('day') : todayStr());
 	const days = lastDays(7);
 
 	/** 'today' — лента и сводка дня, 'week' — диаграммы за 7 дней */
-	let tab = $state('today');
+	let tab = $state(initial.get('tab') === 'week' ? 'week' : 'today');
 
 	const shortDate = (s) =>
 		new Date(s + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
@@ -74,9 +82,16 @@
 		baths: { label: 'Купание', icon: 'bath', tone: 'info' },
 		meals: { label: 'Питание', icon: 'food', tone: 'mint' },
 		medLogs: { label: 'Лекарства', icon: 'pill', tone: 'lav' },
-		restlessness: { label: 'Беспокойство', icon: 'warn', tone: 'lav' },
 		notes: { label: 'Заметки', icon: 'note', tone: 'dim' }
 	};
+
+	/** Выбранные чипы. Пусто — показываем всё. Значение приходит из `?c=` */
+	let picked = $state(
+		(initial.get('c') || '')
+			.split(',')
+			.map((k) => k.trim())
+			.filter(Boolean)
+	);
 
 	/** Те же карточки счётчиков, но как чипы: цифра осталась, рамка и отступы компактнее */
 	const dayChips = $derived.by(() => {
@@ -96,6 +111,13 @@
 			const meta = EXTRA_META[coll];
 			if (meta) out.push({ key: coll, ...meta, value: String(n) });
 		}
+		/* Фильтр мог прийти ссылкой из карточки модуля: чип должен быть виден,
+		   даже если записей за день нет — иначе выбор нечем снять */
+		for (const key of picked) {
+			if (out.some((c) => c.key === key)) continue;
+			const meta = EXTRA_META[key];
+			if (meta) out.push({ key, ...meta, value: '0' });
+		}
 		return out;
 	});
 
@@ -106,17 +128,29 @@
 
 	const chips = $derived(tab === 'today' ? dayChips : weekChips);
 
-	/** Выбранные чипы. Пусто — показываем всё */
-	let picked = $state([]);
-
 	function togglePick(key) {
 		picked = picked.includes(key) ? picked.filter((k) => k !== key) : [...picked, key];
 	}
 
-	/* у вкладок разные наборы ключей — при переключении сбрасываем выбор */
+	/* У вкладок разные наборы ключей — при переключении выбор, которого нет
+	   на текущей вкладке, снимаем. Ссылка из карточки (?c=medLogs) не страдает:
+	   её ключ сам добавляется в чипы выше, поэтому проходит проверку. */
 	$effect(() => {
-		void tab;
-		picked = [];
+		const allowed = new Set(chips.map((c) => c.key));
+		const next = picked.filter((k) => allowed.has(k));
+		if (next.length !== picked.length) picked = next;
+	});
+
+	/* Состояние → адресная строка. replaceState, а не goto: навигации нет,
+	   история не засоряется, компонент не перемонтируется. */
+	$effect(() => {
+		const params = new URLSearchParams();
+		if (tab !== 'today') params.set('tab', tab);
+		if (day !== todayStr()) params.set('day', day);
+		if (picked.length) params.set('c', picked.join(','));
+		const search = params.toString();
+		if (page.url.search.replace(/^\?/, '') === search) return;
+		replaceState(`${base}/diary/${search ? `?${search}` : ''}`, {});
 	});
 
 	const shownEvents = $derived(

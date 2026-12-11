@@ -1,4 +1,5 @@
 <script>
+	import { base } from '$app/paths';
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
 	import UiTimer from '$lib/svelte/ui/UiTimer/index.js';
@@ -25,7 +26,7 @@
 
 <UiCard title={title} icon="bath" collapsible {cardId}>
 	{#snippet aside()}
-		<span class="muted">Сегодня: {todayList.length}</span>
+		<a class="today-link muted" href={`${base}/diary/?c=baths`}>Сегодня: {todayList.length}</a>
 	{/snippet}
 
 	{#if active}
@@ -52,6 +53,13 @@
 </UiCard>
 
 <style>
+	/* «Сегодня: N» — ссылка в дневник с фильтром этой коллекции */
+	.today-link {
+		text-decoration: none;
+	}
+	.today-link:hover {
+		color: var(--text);
+	}
 	.bath-active {
 		display: flex;
 		flex-direction: column;

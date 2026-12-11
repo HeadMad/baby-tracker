@@ -5,11 +5,31 @@
   "description": "Symptoms and mood quick logging card",
   "imports": [
     {
+      "name": "base",
+      "from": "$app/paths"
+    },
+    {
       "name": "UiCard",
       "from": "$lib/svelte/ui/index.js"
     },
     {
       "name": "UiChip",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiSheet",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiButton",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiSwitch",
       "from": "$lib/svelte/ui/index.js"
     },
     {
@@ -25,22 +45,35 @@
       "from": "$lib/js/Db/index.js"
     },
     {
-      "name": "fmtT",
+      "name": "eventDay, todayStr",
       "from": "$lib/js/Date/index.js"
-    },
-    {
-      "name": "UiIcon",
-      "from": "$lib/svelte/ui/index.js"
     }
   ],
-  "props": [],
+  "props": [
+    {
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Симптомы",
+      "description": "Заголовок карточки"
+    },
+    {
+      "name": "cardId",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "id инстанса модуля для свёрнутости"
+    }
+  ],
   "reads": [
-    "trackerState.db.symptoms",
-    "SYMPTOM"
+    "trackerState.db.symptoms (за сегодня)",
+    "trackerState.db.settings.customSymptoms — свои названия, сохранённые в общий список"
   ],
   "writes": [
-    "trackerState.addSymptom()",
-    "toastState.push()"
+    "trackerState.addSymptom('colic'|'cry'|'trash'|'spit')",
+    "trackerState.addSymptom('custom', name)",
+    "trackerState.addCustomSymptom(name) — добавить в общий список (без дублей, до 30)",
+    "trackerState.removeCustomSymptom(name) — крестик на чипе, записи в дневнике остаются"
   ],
-  "rendered": "UiCard(\"Симптомы\") → чипы SYMPTOM + лента отметок за сегодня"
+  "rendered": "UiCard(«Симптомы») → 4 чипа справочника, ниже чипы своих симптомов с крестиком (тап по названию — записать, × — убрать из списка), поле «Свой симптом» + кнопка; UiSheet «Свой симптом»: название, UiSwitch «Добавить в общий список» (скрыт, если уже есть), «Отмена»/«Записать» в одну строку; в шапке aside — ссылка на /diary/?c=symptoms"
 }

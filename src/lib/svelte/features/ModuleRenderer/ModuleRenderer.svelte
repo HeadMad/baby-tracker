@@ -15,7 +15,6 @@
 	import BathCard from '../BathCard/index.js';
 	import MedsCard from '../MedsCard/index.js';
 	import SymptomsCard from '../SymptomsCard/index.js';
-	import RestlessnessCard from '../RestlessnessCard/index.js';
 	import MealsCard from '../MealsCard/index.js';
 	import WaterCard from '../WaterCard/index.js';
 	import NotesCard from '../NotesCard/index.js';
@@ -42,8 +41,6 @@
 	<MedsCard owner={settings.owner || 'child'} {title} cardId={instance.id} />
 {:else if instance.type === 'symptoms'}
 	<SymptomsCard {title} cardId={instance.id} />
-{:else if instance.type === 'restlessness'}
-	<RestlessnessCard {title} cardId={instance.id} />
 {:else if instance.type === 'meals'}
 	<MealsCard {title} cardId={instance.id} />
 {:else if instance.type === 'water'}
