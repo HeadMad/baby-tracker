@@ -355,9 +355,10 @@
 		background: var(--card2);
 		border: 1px solid var(--border);
 	}
+	/* flex-start, а не center: при названии в две-три строки меню не съезжает вниз */
 	.med-top {
 		display: flex;
-		align-items: center;
+		align-items: flex-start;
 		justify-content: space-between;
 		gap: var(--sp-3);
 		min-width: 0;
@@ -365,9 +366,9 @@
 	.med-name {
 		font-weight: 700;
 		font-size: var(--fs-md);
+		line-height: 1.3;
 		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
+		overflow-wrap: anywhere;
 	}
 	.med-bottom {
 		display: flex;
@@ -380,16 +381,18 @@
 		font-size: var(--fs-xs);
 		min-width: 0;
 	}
+	/* Кнопка 28px против строки ~19px: отрицательный сдвиг ставит её центр ровно
+	   на первую строку названия, а не на середину всего блока */
 	.dots {
-		width: 32px;
-		height: 32px;
+		width: 36px;
+		height: 28px;
 		display: grid;
 		place-items: center;
 		border-radius: var(--r-sm);
 		color: var(--dim);
 		cursor: pointer;
 		flex-shrink: 0;
-		margin-right: -4px;
+		margin: calc(-1 * var(--sp-2)) -4px 0 0;
 	}
 
 	/* Кнопка-тумблер: неактивная — контур, активная — заливка акцентом */
