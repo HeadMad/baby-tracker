@@ -14,6 +14,7 @@
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import UiChip from '$lib/svelte/ui/UiChip/index.js';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
+	import UiCheck from '$lib/svelte/ui/UiCheck/index.js';
 	import UiSheet from '$lib/svelte/ui/UiSheet/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
@@ -114,10 +115,9 @@
 		</div>
 	{/if}
 
-	<!-- Свой симптом: одна кнопка, ввод и галочки — в шторке -->
-	<button class="add-own" onclick={openForm} type="button">
-		<UiIcon name="plus" size={16} />Добавить симптом
-	</button>
+	<!-- Свой симптом: одна кнопка, ввод и галочки — в шторке. Тот же UiButton ghost,
+	     что у «Добавить лекарство»: одинаковый вес у одинаковых действий -->
+	<UiButton variant="ghost" icon="plus" block small onclick={openForm}>Добавить симптом</UiButton>
 	<p class="hint">
 		В дневнике к симптому автоматически подтягивается еда родителя и лекарства (родителя и ребёнка) за 2–12
 		часов до него.
@@ -214,26 +214,6 @@
 	}
 	.own-x:hover {
 		color: var(--danger);
-	}
-	/* Свой симптом: одна кнопка на всю ширину вместо поля с «+» — ввод ушёл в шторку */
-	.add-own {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: var(--sp-2);
-		width: 100%;
-		min-height: var(--tap);
-		margin-top: var(--sp-5);
-		border-radius: var(--r-md);
-		background: var(--accent-soft);
-		border: 1px solid var(--border);
-		color: var(--accent);
-		font-size: var(--fs-sm);
-		font-weight: 600;
-		cursor: pointer;
-	}
-	.add-own:active {
-		background: var(--card2);
 	}
 	/* Строка формы: чекбокс + подпись, по которой тоже можно кликнуть */
 	.opt {
