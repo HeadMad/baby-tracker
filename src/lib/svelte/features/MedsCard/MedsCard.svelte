@@ -2,14 +2,11 @@
 	/**
 	 * MedsCard — аптечка ребёнка или родителя.
 	 *
-	 * Список — это не справочник препаратов, а режимы приёма: у каждой строки своё время
-	 * и свой признак «Регулярно». Поэтому в меню есть «Дублировать» — второй приём того же
-	 * препарата в другой час. Кнопка приёма работает тумблером: неактивная «Принять»
-	 * записывает приём текущим временем, активная «Принял» по нажатию отменяет запись,
-	 * но только после подтверждения в шторке — случайный тап не должен стирать факт приёма.
-	 *
-	 * В строке списка видно последнее принятое и следующий приём: у разового он исчезает,
-	 * как только приём отмечен, у регулярного всегда пересчитывается на сутки вперёд.
+	 * Новая раскладка карточки:
+	 * - Шапка строки: название препарата и меню (⋮) в правой части.
+	 * - Под названием (или у кнопки): дозировка и «ежедневно» (если регулярный).
+	 * - Правый край (или отдельная строка): дозировка с «ежедневно» и кнопка «Принять» / «Принял»
+	 *   с галочкой (`check`) и временем приёма, прижатая вправо.
 	 */
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
@@ -121,7 +118,6 @@
 		const payload = {
 			name: text,
 			dose: dose.trim(),
-			/* Пустое поле разрешаем: у старых записей времени нет и это не ошибка */
 			time: when ? toIso(when.slice(0, 10), when.slice(11, 16)) : '',
 			repeat: regular ? 'daily' : 'once'
 		};
@@ -180,34 +176,9 @@
 				{@const next = nextDose(med)}
 				{@const moment = taken ? last?.time : next}
 				<li class="med">
-					<!-- Дозировка и режим идут сразу за названием одной линией: строка должна читаться взглядом -->
-					<div class="med-info">
+					<!-- Верхняя строка: название и меню (⋮) в правой части -->
+					<div class="med-top">
 						<span class="med-name">{med.name}</span>
-						{#if med.dose || med.repeat === 'daily'}
-							<span class="med-meta muted">
-								{[med.dose, med.repeat === 'daily' ? 'ежедневно' : ''].filter(Boolean).join(' · ')}
-							</span>
-						{/if}
-					</div>
-
-					<div class="med-actions">
-						<button
-							class="take"
-							class:on={taken}
-							onclick={() => (taken ? (untakeTarget = med) : take(med))}
-							aria-pressed={taken}
-							aria-label={taken
-								? `Отменить приём «${med.name}»${moment ? ` в ${fmtT(moment)}` : ''}`
-								: `Отметить приём «${med.name}»`}
-							type="button"
-						>
-							<UiIcon name={taken ? 'check' : 'plus'} size={16} />
-							<span class="take-label">{taken ? 'Принял' : 'Принять'}</span>
-							{#if moment}
-								<span class="take-time">{shortStamp(moment)}</span>
-							{/if}
-						</button>
-
 						<UiMenu
 							bind:open={() => menuId === med.id, (v) => (menuId = v ? med.id : null)}
 							align="end"
@@ -235,6 +206,34 @@
 								</button>
 							{/snippet}
 						</UiMenu>
+					</div>
+
+					<!-- Нижняя часть: дозировка слева (или над кнопкой) и кнопка с временем справа -->
+					<div class="med-bottom">
+						{#if med.dose || med.repeat === 'daily'}
+							<span class="med-meta muted">
+								{[med.dose, med.repeat === 'daily' ? 'ежедневно' : ''].filter(Boolean).join(' · ')}
+							</span>
+						{:else}
+							<span></span>
+						{/if}
+
+						<button
+							class="take"
+							class:on={taken}
+							onclick={() => (taken ? (untakeTarget = med) : take(med))}
+							aria-pressed={taken}
+							aria-label={taken
+								? `Отменить приём «${med.name}»${moment ? ` в ${fmtT(moment)}` : ''}`
+								: `Отметить приём «${med.name}»`}
+							type="button"
+						>
+							<UiIcon name="check" size={16} />
+							<span class="take-label">{taken ? 'Принял' : 'Принять'}</span>
+							{#if moment}
+								<span class="take-time">{shortStamp(moment)}</span>
+							{/if}
+						</button>
 					</div>
 				</li>
 			{/each}
@@ -349,34 +348,48 @@
 	}
 	.med {
 		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--sp-5);
+		flex-direction: column;
+		gap: var(--sp-3);
 		padding: var(--sp-5) var(--sp-6);
 		border-radius: var(--r-md);
 		background: var(--card2);
 		border: 1px solid var(--border);
 	}
-	/* Одна линия: название жирным, дозировка и режим — приглушённо сразу за ним */
-	.med-info {
+	.med-top {
 		display: flex;
-		align-items: baseline;
-		flex-wrap: wrap;
-		gap: 0 var(--sp-3);
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--sp-3);
 		min-width: 0;
 	}
 	.med-name {
 		font-weight: 700;
 		font-size: var(--fs-md);
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.med-bottom {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--sp-4);
+		min-width: 0;
 	}
 	.med-meta {
 		font-size: var(--fs-xs);
+		min-width: 0;
 	}
-	.med-actions {
-		display: flex;
-		align-items: center;
-		gap: var(--sp-3);
+	.dots {
+		width: 32px;
+		height: 32px;
+		display: grid;
+		place-items: center;
+		border-radius: var(--r-sm);
+		color: var(--dim);
+		cursor: pointer;
 		flex-shrink: 0;
+		margin-right: -4px;
 	}
 
 	/* Кнопка-тумблер: неактивная — контур, активная — заливка акцентом */
@@ -394,8 +407,14 @@
 		font-weight: 700;
 		white-space: nowrap;
 		cursor: pointer;
+		margin-left: auto;
 	}
-	/* Время приёма живёт в самой кнопке: отдельная колонка справа остаётся меню */
+	.take.on {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+	/* Время приёма живёт в самой кнопке: отдельная колонка */
 	.take-time {
 		padding-left: var(--sp-3);
 		border-left: 1px solid var(--border);
@@ -407,20 +426,6 @@
 	.take.on .take-time {
 		border-left-color: color-mix(in srgb, var(--accent) 45%, transparent);
 		opacity: 1;
-	}
-	.take.on {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-	.dots {
-		width: 40px;
-		height: 40px;
-		display: grid;
-		place-items: center;
-		border-radius: var(--r-sm);
-		color: var(--dim);
-		cursor: pointer;
 	}
 
 	.form {
@@ -487,20 +492,19 @@
 	.actions :global(.btn) {
 		flex: 1;
 	}
-	/* Кнопка с временем шире прежней: на узких экранах отпускаем её на свою строку */
-	@media (max-width: 430px) {
-		.med {
-			flex-wrap: wrap;
-			row-gap: var(--sp-4);
-		}
-		.med-actions {
-			margin-left: auto;
-		}
-	}
 	@media (max-width: 380px) {
 		.med {
 			padding: var(--sp-4) var(--sp-5);
-			gap: var(--sp-4);
+			gap: var(--sp-3);
+		}
+		.med-bottom {
+			flex-wrap: wrap;
+			gap: var(--sp-2);
+		}
+		.take {
+			margin-left: 0;
+			width: 100%;
+			justify-content: center;
 		}
 		.row {
 			gap: var(--sp-3);
