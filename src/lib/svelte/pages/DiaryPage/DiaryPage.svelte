@@ -356,6 +356,56 @@
 		</div>
 	{/if}
 
+	<!-- Строка выделения — над чипами, мелким шрифтом: статус слева, выход справа.
+	   Действия стоят здесь же, чтобы не занимать место внутри карточки списка -->
+	{#if selectMode}
+		<div class="sel-head">
+			<UiCheck
+				checked={allSelected}
+				indeterminate={someSelected}
+				label="Выбрать все видимые записи"
+				onChange={toggleAll}
+			/>
+			<span class="sel-count">Выделено {selected.length}</span>
+
+			<div class="sel-actions">
+				{#if hasHidden}
+					<button
+						type="button"
+						class="sel-btn"
+						onclick={() => ask('restore')}
+						title="Вернуть выделенные записи в отчёт"
+						aria-label="Вернуть в отчёт"
+					>
+						<UiIcon name="eye" size={15} /><span class="lbl">Вернуть</span>
+					</button>
+				{/if}
+				{#if hasVisible}
+					<button
+						type="button"
+						class="sel-btn"
+						onclick={() => ask('hide')}
+						title="Не включать выделенные записи в отчёт педиатру"
+						aria-label="Скрыть из отчёта"
+					>
+						<UiIcon name="eyeOff" size={15} /><span class="lbl">Скрыть</span>
+					</button>
+				{/if}
+				<button
+					type="button"
+					class="sel-btn danger"
+					disabled={!selected.length}
+					onclick={() => ask('delete')}
+					title="Удалить выделенные записи"
+					aria-label="Удалить"
+				>
+					<UiIcon name="trash" size={15} /><span class="lbl">Удалить</span>
+				</button>
+				<button type="button" class="sel-link" onclick={exitSelect}>Снять выделение</button>
+			</div>
+		</div>
+	{/if}
+
 	{#if chips.length && (tab === 'week' || showSummary)}
 		<div class="chips" role="group" aria-label="Фильтр по событиям">
 			{#each chips as c (c.key)}
@@ -380,61 +430,6 @@
 				{#snippet aside()}
 					<span class="muted">{shownEvents.length} событий</span>
 				{/snippet}
-
-				{#if selectMode}
-					<div class="sel-bar">
-						<UiCheck
-							checked={allSelected}
-							indeterminate={someSelected}
-							label="Выбрать все видимые записи"
-							onChange={toggleAll}
-						/>
-						<span class="sel-count" title="Выбрано из видимых">{selected.length}/{visibleIds.length}</span>
-						<div class="sel-actions">
-							{#if hasHidden}
-								<button
-									type="button"
-									class="sel-btn"
-									onclick={() => ask('restore')}
-									title="Вернуть выделенные записи в отчёт"
-									aria-label="Вернуть в отчёт"
-								>
-									<UiIcon name="eye" size={16} /><span class="lbl">Вернуть</span>
-								</button>
-							{/if}
-							{#if hasVisible}
-								<button
-									type="button"
-									class="sel-btn"
-									onclick={() => ask('hide')}
-									title="Не включать выделенные записи в отчёт педиатру"
-									aria-label="Скрыть из отчёта"
-								>
-									<UiIcon name="eyeOff" size={16} /><span class="lbl">Скрыть</span>
-								</button>
-							{/if}
-							<button
-								type="button"
-								class="sel-btn danger"
-								disabled={!selected.length}
-								onclick={() => ask('delete')}
-								title="Удалить выделенные записи"
-								aria-label="Удалить"
-							>
-								<UiIcon name="trash" size={16} /><span class="lbl">Удалить</span>
-							</button>
-							<button
-								type="button"
-								class="sel-btn ghost"
-								onclick={exitSelect}
-								title="Выйти из режима выделения"
-								aria-label="Отмена"
-							>
-								<UiIcon name="x" size={16} />
-							</button>
-						</div>
-					</div>
-				{/if}
 
 				{#if shownEvents.length}
 					<ul class="feed">
@@ -542,17 +537,15 @@
 		color: var(--accent);
 	}
 	/* контейнер ленты: сами строки рисует DiaryRow */
-	/* Панель выделения — одна строка: чекбокс стоит ровно над колонкой чекбоксов строк,
-	   действия прижаты вправо и не переносятся. На узких экранах подписи кнопок
-	   прячутся, остаются иконки в тех же 30px — строка не разъезжается */
-	.sel-bar {
+	/* Строка выделения — тонкая, во всю ширину: слева чекбокс «все» и счётчик,
+	   справа действия и выход. Не переносится; на узких экранах у кнопок
+	   остаются только иконки — строка держится в одну линию */
+	.sel-head {
 		display: flex;
 		align-items: center;
 		gap: var(--sp-3);
 		flex-wrap: nowrap;
-		margin-bottom: var(--sp-5);
-		padding-bottom: var(--sp-4);
-		border-bottom: 1px solid var(--border);
+		margin-bottom: var(--sp-3);
 	}
 	.sel-count {
 		font-size: var(--fs-xs);
@@ -596,6 +589,23 @@
 		opacity: 0.45;
 		cursor: default;
 	}
+	/* Выход из режима — текстом, без рамки: это не действие над записями */
+	.sel-link {
+		padding: 0 var(--sp-2);
+		min-height: 30px;
+		border: none;
+		background: transparent;
+		color: var(--dim);
+		font-size: var(--fs-xs);
+		font-weight: 600;
+		white-space: nowrap;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		cursor: pointer;
+	}
+	.sel-link:active {
+		color: var(--accent);
+	}
 	@media (max-width: 560px) {
 		.sel-btn {
 			padding: 0 var(--sp-2);
@@ -616,13 +626,23 @@
 		margin-bottom: var(--sp-6);
 	}
 	/* Чипы-фильтры: компактнее прежних карточек, но с той же цифрой */
+	/* Чипы — одна строка с горизонтальной прокруткой: фильтров много,
+	   перенос на вторую строку съедал пол-экрана. Скроллбар скрыт, как у дат */
 	.chips {
 		display: flex;
-		flex-wrap: wrap;
+		flex-wrap: nowrap;
 		gap: var(--sp-3);
 		margin-bottom: var(--sp-6);
+		overflow-x: auto;
+		padding-bottom: var(--sp-2);
+		scrollbar-width: none;
+		-webkit-overflow-scrolling: touch;
+	}
+	.chips::-webkit-scrollbar {
+		display: none;
 	}
 	.fchip {
+		flex: 0 0 auto;
 		display: inline-flex;
 		align-items: center;
 		gap: var(--sp-2);
