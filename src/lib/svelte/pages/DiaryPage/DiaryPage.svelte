@@ -159,6 +159,39 @@
 	);
 	const shownCharts = $derived(picked.length ? charts.filter((c) => picked.includes(c.key)) : charts);
 
+	/* Полоса дат прокручивается по горизонтали. Активный день держим в кадре и по
+	   возможности по центру: на узком экране выбранная дата иначе уезжала за край.
+	   Первый показ — без анимации, чтобы страница не «прыгала» при загрузке. */
+	let daysEl = $state(null);
+	let daysScrolled = false;
+
+	$effect(() => {
+		void day;
+		void tab;
+		const box = daysEl;
+		if (!box || tab !== 'today') return;
+
+		const smooth =
+			daysScrolled && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		daysScrolled = true;
+
+		requestAnimationFrame(() => {
+			if (box.scrollWidth <= box.clientWidth) return; // прокручивать нечего
+			const item = box.querySelector('[aria-selected="true"]');
+			if (!item) return;
+
+			/* Центрируем по разнице прямоугольников: offsetLeft считался бы от другого
+			   родителя, а тут не важно, кто offsetParent */
+			const b = box.getBoundingClientRect();
+			const t = item.getBoundingClientRect();
+			const delta = t.left - b.left - (box.clientWidth - t.width) / 2;
+			box.scrollTo({
+				left: box.scrollLeft + delta,
+				behavior: smooth ? 'smooth' : 'auto'
+			});
+		});
+	});
+
 	/* Подпись над чипами. Приоритет у выделения записей: там справа стоят действия над
 	   ними. Если выделения нет, но выбраны теги — показываем, сколько тегов выбрано
 	   (не записей: чипы — это типы событий). Ничего не выбрано — подсказка про фильтр. */
@@ -363,7 +396,7 @@
 
 	<!-- Даты выше чипов: сначала выбираем день, потом сужаем ленту фильтрами -->
 	{#if tab === 'today'}
-		<div class="days" role="tablist" aria-label="Выбор дня">
+		<div class="days" role="tablist" aria-label="Выбор дня" bind:this={daysEl}>
 			{#each days as d (d)}
 				<button
 					role="tab"
