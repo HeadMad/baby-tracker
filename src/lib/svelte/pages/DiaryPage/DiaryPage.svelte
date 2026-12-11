@@ -160,13 +160,13 @@
 	const shownCharts = $derived(picked.length ? charts.filter((c) => picked.includes(c.key)) : charts);
 
 	/* Подпись над чипами. Приоритет у выделения записей: там справа стоят действия над
-	   ними. Если выделения нет, но выбраны теги — показываем, сколько событий осталось
-	   на экране. Ничего не выбрано — подсказка про фильтр. */
+	   ними. Если выделения нет, но выбраны теги — показываем, сколько тегов выбрано
+	   (не записей: чипы — это типы событий). Ничего не выбрано — подсказка про фильтр. */
 	const feedLabel = $derived(
 		selected.length
 			? `Выделено ${selected.length}`
 			: picked.length
-				? `Выбрано событий ${shownEvents.length}`
+				? `Выбрано событий ${picked.length}`
 				: 'Фильтр событий'
 	);
 
@@ -437,7 +437,10 @@
 						class="sel-link"
 						onclick={clearPicked}
 						title="Снять фильтр по событиям"
-					>Отменить</button>
+						aria-label="Отменить фильтр"
+					>
+						<UiIcon name="x" size={13} />Отменить
+					</button>
 				</div>
 			{/if}
 		</div>
@@ -576,11 +579,14 @@
 	/* контейнер ленты: сами строки рисует DiaryRow */
 	/* Строка над чипами — тонкая, во всю ширину: слева состояние ленты, справа действия
 	   и «Сброс». Не переносится; на узких экранах у кнопок остаются только иконки */
+	/* Высота строки задана жёстко: справа то появляется ссылка, то нет, и без этого
+	   строка прыгала вверх-вниз при выборе первого чипа */
 	.feed-head {
 		display: flex;
 		align-items: center;
 		gap: var(--sp-3);
 		flex-wrap: nowrap;
+		min-height: 32px;
 		margin-bottom: var(--sp-3);
 	}
 	.fh-left {
@@ -633,8 +639,12 @@
 		opacity: 0.45;
 		cursor: default;
 	}
-	/* Выход из режима — текстом, без рамки: это не действие над записями */
+	/* Выход из режима и снятие фильтра — текстом, без рамки и подчёркивания:
+	   это не действие над записями */
 	.sel-link {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--sp-1);
 		padding: 0 var(--sp-2);
 		min-height: 30px;
 		border: none;
@@ -643,8 +653,6 @@
 		font-size: var(--fs-xs);
 		font-weight: 600;
 		white-space: nowrap;
-		text-decoration: underline;
-		text-underline-offset: 3px;
 		cursor: pointer;
 	}
 	.sel-link:active {
