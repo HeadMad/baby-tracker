@@ -14,7 +14,6 @@
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import UiChip from '$lib/svelte/ui/UiChip/index.js';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
-	import UiCheck from '$lib/svelte/ui/UiCheck/index.js';
 	import UiSheet from '$lib/svelte/ui/UiSheet/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
@@ -31,12 +30,6 @@
 	/** Черновик формы; 40 символов — тот же предел, что в addSymptom */
 	let draft = $state('');
 	let formOpen = $state(false);
-	/** Класть ли название в общий список (первый чекбокс формы) */
-	let keep = $state(true);
-	/** Писать ли запись в дневник. Галочка неактивна, но выбор хранится в настройках
-	   и переживает перезагрузку: когда отключать запись станет можно, он уже будет учтён */
-	const diaryRecord = $derived(trackerState.db.settings.symptomDiaryRecord !== false);
-
 	const exists = (name) =>
 		saved.some((v) => v.toLowerCase() === String(name || '').trim().toLowerCase());
 
@@ -50,24 +43,26 @@
 		toastState.push(`${name} — записано`, 'ok');
 	}
 
-	/** Пустая форма: имя вводится уже в шторке, галочки — по умолчанию */
+	/** Пустая форма: единственное поле — название */
 	function openForm() {
 		draft = '';
-		keep = true;
 		formOpen = true;
 	}
 
+	/**
+	 * Форма только пополняет список симптомов. Записи в дневнике здесь нет намеренно:
+	 * её делает отдельное нажатие по кнопке симптома — случайный символ в поле
+	 * не должен оставлять след в истории.
+	 */
 	function saveOwn() {
 		const text = draft.trim();
 		if (!text) return;
-		if (diaryRecord) trackerState.addSymptom('custom', text);
-		if (keep && !exists(text)) trackerState.addCustomSymptom(text);
-		/* Выбор галочки про дневник фиксируем в настройках: значение переживёт перезагрузку */
-		trackerState.patchSettings({ symptomDiaryRecord: diaryRecord });
-		toastState.push(
-			diaryRecord ? `${text} — записано` : `«${text}» — добавлен в список`,
-			'ok'
-		);
+		if (exists(text)) {
+			toastState.push('Такой симптом уже есть в списке', 'warn');
+			return;
+		}
+		trackerState.addCustomSymptom(text);
+		toastState.push(`«${text}» — добавлен в список`, 'ok');
 		draft = '';
 		formOpen = false;
 	}
@@ -115,9 +110,11 @@
 		</div>
 	{/if}
 
-	<!-- Свой симптом: одна кнопка, ввод и галочки — в шторке. Тот же UiButton ghost,
-	     что у «Добавить лекарство»: одинаковый вес у одинаковых действий -->
-	<UiButton variant="ghost" icon="plus" block small onclick={openForm}>Добавить симптом</UiButton>
+	<!-- Свой симптом: кнопка в цвете симптомов (обводка и текст цветом, фон — его же
+	     полупрозрачная заливка), ввод — в шторке. Отступ сверху отделяет её от сетки -->
+	<div class="add">
+		<UiChip label="Добавить симптом" icon="plus" full active onclick={openForm} />
+	</div>
 	<p class="hint">
 		В дневнике к симптому автоматически подтягивается еда родителя и лекарства (родителя и ребёнка) за 2–12
 		часов до него.
@@ -127,7 +124,7 @@
 <UiSheet
 	bind:open={formOpen}
 	title="Новый симптом"
-	description="Запишется сейчас — время подставится автоматически"
+	description="Появится кнопкой в списке — отметите его отдельным нажатием"
 	onclose={() => (formOpen = false)}
 >
 	<div class="form">
@@ -140,24 +137,6 @@
 			aria-label="Название симптома"
 			onkeydown={(e) => e.key === 'Enter' && saveOwn()}
 		/>
-
-		<div class="opt">
-			<UiCheck
-				checked={keep}
-				onChange={(v) => (keep = v)}
-				label="Добавить в список симптомов"
-			/>
-			<button class="opt-txt" type="button" onclick={() => (keep = !keep)}>
-				Добавить в список симптомов
-			</button>
-		</div>
-
-		<!-- Пока запись в дневнике обязательна, поэтому галочка неактивна. Значение читается
-		     из настроек и пишется обратно при сохранении — выбор не теряется -->
-		<div class="opt">
-			<UiCheck checked={diaryRecord} disabled label="Добавить запись в дневнике" />
-			<span class="opt-txt dim">Добавить запись в дневнике</span>
-		</div>
 
 		{#if exists(draft)}
 			<p class="hint muted">Такой симптом уже есть в списке — вторым чипом он не появится.</p>
@@ -215,26 +194,10 @@
 	.own-x:hover {
 		color: var(--danger);
 	}
-	/* Строка формы: чекбокс + подпись, по которой тоже можно кликнуть */
-	.opt {
-		display: flex;
-		align-items: center;
-		gap: var(--sp-3);
-	}
-	.opt-txt {
-		padding: 0;
-		border: none;
-		background: none;
-		font-family: inherit;
-		font-size: var(--fs-sm);
-		font-weight: 500;
-		color: var(--text);
-		text-align: left;
-		cursor: pointer;
-	}
-	.opt-txt.dim {
-		color: var(--dim);
-		cursor: default;
+	/* Кнопка своего симптома отделена от сетки готовых: зазор сетки 8px, здесь 16px —
+	   действие «добавить» не сливается с готовыми симптомами */
+	.add {
+		margin-top: var(--sp-8);
 	}
 	.form {
 		display: flex;
