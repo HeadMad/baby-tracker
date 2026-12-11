@@ -94,6 +94,36 @@ export function collectDayEvents(db, day, childId = db.activeChildId) {
 	const d1 = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate(), 23, 59, 59, 999);
 	const out = [];
 
+	/**
+	 * Приём пищи и приём лекарства в форме элемента ленты. Билдеры общие для двух мест:
+	 * список дня и причины симптома — иначе подпись записи пришлось бы держать в двух копиях.
+	 */
+	const mealEvent = (m) => ({
+		id: m.id,
+		collection: 'meals',
+		time: fmtT(m.time),
+		sort: new Date(m.time).getTime(),
+		icon: 'food',
+		title: `Мама · ${MEAL[m.mealType]?.label || 'приём пищи'}`,
+		detail: [m.products, m.isNew ? 'новый продукт' : ''].filter(Boolean).join(' · ') || 'приём пищи',
+		tone: 'info'
+	});
+
+	const medEvent = (l) => {
+		const parent = l.owner === 'parent' || l.owner === 'mom';
+		const med = medSource(db, l.owner).find((m) => m.id === l.medId);
+		return {
+			id: l.id,
+			collection: 'medLogs',
+			time: fmtT(l.time),
+			sort: new Date(l.time).getTime(),
+			icon: 'pill',
+			title: `${parent ? 'Мама' : 'Малыш'} · ${med?.name || 'препарат'}`,
+			detail: med?.dose || 'приём препарата',
+			tone: 'mint'
+		};
+	};
+
 	for (const s of db.sleep || []) {
 		if (!inDay(s.start, d0, d1)) continue;
 		out.push({
@@ -145,52 +175,29 @@ export function collectDayEvents(db, day, childId = db.activeChildId) {
 
 	for (const m of db.meals || []) {
 		if (!inDay(m.time, d0, d1)) continue;
-		out.push({
-			id: m.id,
-			collection: 'meals',
-			time: fmtT(m.time),
-			sort: new Date(m.time).getTime(),
-			icon: 'food',
-			title: `Мама · ${MEAL[m.mealType]?.label || 'приём пищи'}`,
-			detail: [m.products, m.isNew ? 'новый продукт' : ''].filter(Boolean).join(' · ') || 'приём пищи',
-			tone: 'info'
-		});
+		out.push(mealEvent(m));
 	}
 
 	for (const l of db.medLogs || []) {
 		if (!inDay(l.time, d0, d1)) continue;
-		const parent = l.owner === 'parent' || l.owner === 'mom';
-		const med = medSource(db, l.owner).find((m) => m.id === l.medId);
-		out.push({
-			id: l.id,
-			collection: 'medLogs',
-			time: fmtT(l.time),
-			sort: new Date(l.time).getTime(),
-			icon: 'pill',
-			title: `${parent ? 'Мама' : 'Малыш'} · ${med?.name || 'препарат'}`,
-			detail: med?.dose || 'приём препарата',
-			tone: 'mint'
-		});
+		out.push(medEvent(l));
 	}
 
 	for (const s of db.symptoms || []) {
 		if (!inDay(s.time, d0, d1)) continue;
 		const t = new Date(s.time).getTime();
-		const linked = [];
+		/* Причины отдаём записями, а не строкой: лента показывает ссылку, а сами записи
+		   раскрываются под симптомом. Порядок — от ближней к дальней */
+		const causes = [];
 		for (const m of db.meals || []) {
 			const dt = t - new Date(m.time).getTime();
-			if (dt >= LINK_FROM_MS && dt <= LINK_TO_MS) {
-				linked.push(`еда: ${m.products || MEAL[m.mealType]?.label} (${fmtT(m.time)})`);
-			}
+			if (dt >= LINK_FROM_MS && dt <= LINK_TO_MS) causes.push(mealEvent(m));
 		}
 		for (const l of db.medLogs || []) {
 			const dt = t - new Date(l.time).getTime();
-			if (dt >= LINK_FROM_MS && dt <= LINK_TO_MS) {
-				const med = medSource(db, l.owner).find((m) => m.id === l.medId);
-				const parent = l.owner === 'parent' || l.owner === 'mom';
-				linked.push(`${parent ? 'мама' : 'малыш'}: ${med?.name || 'препарат'} (${fmtT(l.time)})`);
-			}
+			if (dt >= LINK_FROM_MS && dt <= LINK_TO_MS) causes.push(medEvent(l));
 		}
+		causes.sort((a, b) => b.sort - a.sort);
 		out.push({
 			id: s.id,
 			collection: 'symptoms',
@@ -198,9 +205,9 @@ export function collectDayEvents(db, day, childId = db.activeChildId) {
 			sort: t,
 			icon: 'warn',
 			title: symptomMeta(s).label,
-			detail: linked.length ? linked.join('; ') : 'за 2–12 ч до симптома еды и лекарств не отмечено',
+			detail: causes.length ? '' : 'за 2–12 ч до симптома еды и лекарств не отмечено',
 			tone: symptomMeta(s).color,
-			links: linked
+			causes
 		});
 	}
 

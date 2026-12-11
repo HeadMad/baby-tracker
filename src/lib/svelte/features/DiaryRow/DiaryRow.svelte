@@ -42,6 +42,14 @@
 	let noteDraft = $state('');
 	let editOpen = $state(false);
 	let confirmOpen = $state(false);
+
+	/** Возможные причины симптома: раскрыты — под записью лежат сами записи из дневника */
+	let causesOpen = $state(false);
+	/** Контейнер спойлера: выход фокуса за его пределы спойлер закрывает */
+	let causesEl = $state(null);
+	/** Последнее нажатие было внутри выноски — тап по ней тоже уводит фокус на body, но это не уход */
+	let tapInside = false;
+	const causes = $derived(event.causes ?? []);
 	let reportConfirm = $state(false);
 
 	/** Черновик правки: только те поля, что реально есть у записи */
@@ -196,6 +204,33 @@
 		if (longFired || selectionMode) e.preventDefault();
 	}
 
+	/* Потеря фокуса закрывает спойлер; переход фокуса внутрь него (на строку причины) — нет */
+	function causesBlur(e) {
+		if (!causesOpen) return;
+		if (e.relatedTarget && causesEl?.contains(e.relatedTarget)) return;
+		/* Нажатие по самим записям фокус на кнопке не держит — сворачивать из-за него нельзя */
+		if (tapInside) {
+			tapInside = false;
+			return;
+		}
+		causesOpen = false;
+	}
+
+	/* На телефоне тап мимо не всегда переносит фокус, поэтому закрываем ещё и по нажатию снаружи.
+	   Тот же слушатель помечает нажатие внутри выноски. Живёт только пока спойлер открыт */
+	$effect(() => {
+		if (!causesOpen || !causesEl) return;
+		const onDown = (e) => {
+			if (causesEl.contains(e.target)) {
+				tapInside = true;
+				return;
+			}
+			causesOpen = false;
+		};
+		document.addEventListener('pointerdown', onDown, true);
+		return () => document.removeEventListener('pointerdown', onDown, true);
+	});
+
 	/* Исключение записи из отчёта педиатру: флаг на самой записи */
 	function hideFromReport() {
 		if (!rec) return;
@@ -254,6 +289,36 @@
 			</span>
 		</div>
 		{#if event.detail}<span class="detail muted">{event.detail}</span>{/if}
+		{#if causes.length}
+			<!-- Вместо перечисления причин строкой — ссылка: раскрывает под симптомом сами записи -->
+			<div class="causes" bind:this={causesEl} onfocusout={causesBlur}>
+				<button
+					class="causes-toggle"
+					class:open={causesOpen}
+					type="button"
+					onclick={() => (causesOpen = !causesOpen)}
+					aria-expanded={causesOpen}
+					title={causesOpen ? 'Свернуть причины' : 'Показать записи за 2–12 ч до симптома'}
+				>
+					<UiIcon name="chevronDown" size={13} />
+					Возможные причины <span class="cnt">{causes.length}</span>
+				</button>
+				{#if causesOpen}
+					<div class="causes-list">
+						{#each causes as c (c.collection + c.id)}
+							<div class="cause">
+								<span class="cic tone-{c.tone}"><UiIcon name={c.icon} size={13} /></span>
+								<span class="cbody">
+									<strong>{c.title}</strong>
+									{#if c.detail}<span class="muted">{c.detail}</span>{/if}
+								</span>
+								<span class="ctime muted mono">{c.time}</span>
+							</div>
+						{/each}
+					</div>
+				{/if}
+			</div>
+		{/if}
 		{#if event.guess}<span class="guess">↳ {event.guess}</span>{/if}
 		{#if rec?.note}
 			<button
@@ -471,6 +536,73 @@
 	.detail {
 		line-height: 1.45;
 		overflow-wrap: anywhere;
+	}
+
+	/* Ссылка на причины: тот же вес, что у деталей, но цветом действия */
+	.causes {
+		align-self: flex-start;
+		max-width: 100%;
+	}
+	.causes-toggle {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--sp-2);
+		padding: 0;
+		border: none;
+		background: none;
+		font-family: inherit;
+		font-size: var(--fs-sm);
+		font-weight: 600;
+		color: var(--accent);
+		cursor: pointer;
+	}
+	.causes-toggle :global(svg) {
+		transition: transform 0.15s var(--ease);
+	}
+	.causes-toggle.open :global(svg) {
+		transform: rotate(180deg);
+	}
+	.cnt {
+		padding: 0 var(--sp-2);
+		border-radius: var(--r-pill);
+		background: var(--accent-soft);
+		font-size: var(--fs-xs);
+		color: var(--accent);
+	}
+	/* Записи-причины: слева черта, чтобы спойлер читался как выноска под симптомом */
+	.causes-list {
+		margin-top: var(--sp-3);
+		padding-left: var(--sp-4);
+		border-left: 2px solid var(--border);
+		display: flex;
+		flex-direction: column;
+		gap: var(--sp-3);
+	}
+	.cause {
+		display: flex;
+		align-items: baseline;
+		gap: var(--sp-3);
+		font-size: var(--fs-sm);
+	}
+	.cic {
+		display: inline-flex;
+		flex-shrink: 0;
+	}
+	.cbody {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--sp-2);
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+	.cbody strong {
+		font-weight: 600;
+		color: var(--text);
+	}
+	.ctime {
+		margin-left: auto;
+		flex-shrink: 0;
+		font-size: var(--fs-xs);
 	}
 	/* примечание — мельче описания: это сноска к записи, а не её данные.
 	   В покое три строки, тап раскрывает полностью, тап мимо — снова три строки */

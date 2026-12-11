@@ -30,6 +30,9 @@
 	/** Черновик формы; 40 символов — тот же предел, что в addSymptom */
 	let draft = $state('');
 	let formOpen = $state(false);
+	/** Имя, которое убираем: шторка подтверждения держит его, чтобы вопрос был про конкретную кнопку */
+	let removeName = $state('');
+	let removeOpen = $state(false);
 	const exists = (name) =>
 		saved.some((v) => v.toLowerCase() === String(name || '').trim().toLowerCase());
 
@@ -67,7 +70,17 @@
 		formOpen = false;
 	}
 
-	function forget(name) {
+	/* Крестик стоит вплотную к кнопке записи, поэтому удаление — только через подтверждение */
+	function askForget(name) {
+		removeName = name;
+		removeOpen = true;
+	}
+
+	function forget() {
+		const name = removeName;
+		removeName = '';
+		removeOpen = false;
+		if (!name) return;
 		trackerState.removeCustomSymptom(name);
 		toastState.push(`«${name}» убран из списка`, 'info');
 	}
@@ -98,7 +111,7 @@
 					</button>
 					<button
 						class="own-x"
-						onclick={() => forget(name)}
+						onclick={() => askForget(name)}
 						aria-label={`Убрать «${name}» из списка`}
 						title="Убрать из списка"
 						type="button"
@@ -115,6 +128,23 @@
 	<div class="add">
 		<UiChip label="Добавить симптом" icon="plus" full active onclick={openForm} />
 	</div>
+
+	<!-- Подтверждение удаления: крестик маленький и стоит рядом с кнопкой записи,
+	     случайный тап не должен убирать симптом из списка -->
+	<UiSheet
+		bind:open={removeOpen}
+		title="Убрать из списка?"
+		description="Кнопка исчезнет из карточки, записи в дневнике останутся"
+		onclose={() => (removeName = '')}
+	>
+		<p class="confirm-txt">«{removeName}»</p>
+		{#snippet footer()}
+			<div class="actions">
+				<UiButton variant="ghost" onclick={() => (removeOpen = false)}>Отмена</UiButton>
+				<UiButton variant="danger" icon="trash" onclick={forget}>Убрать</UiButton>
+			</div>
+		{/snippet}
+	</UiSheet>
 	<p class="hint">
 		В дневнике к симптому автоматически подтягивается еда родителя и лекарства (родителя и ребёнка) за 2–12
 		часов до него.
@@ -211,6 +241,10 @@
 	}
 	.form .hint {
 		margin-top: 0;
+	}
+	.confirm-txt {
+		font-size: var(--fs-md);
+		overflow-wrap: anywhere;
 	}
 	.today-link {
 		text-decoration: none;
