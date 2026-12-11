@@ -16,7 +16,6 @@
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import UiSheet from '$lib/svelte/ui/UiSheet/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
-	import UiSwitch from '$lib/svelte/ui/UiSwitch/index.js';
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
 	import { SYMPTOM } from '$lib/js/Db/index.js';
 	import { eventDay, todayStr } from '$lib/js/Date/index.js';
@@ -28,10 +27,14 @@
 	/** Свои названия, сохранённые в общий список */
 	const saved = $derived(trackerState.db.settings.customSymptoms ?? []);
 
-	/** Свой симптом; 40 символов — тот же предел, что в addSymptom */
+	/** Черновик формы; 40 символов — тот же предел, что в addSymptom */
 	let draft = $state('');
-	let modalOpen = $state(false);
+	let formOpen = $state(false);
+	/** Класть ли название в общий список (первый чекбокс формы) */
 	let keep = $state(true);
+	/** Писать ли запись в дневник. Галочка неактивна, но выбор хранится в настройках
+	   и переживает перезагрузку: когда отключать запись станет можно, он уже будет учтён */
+	const diaryRecord = $derived(trackerState.db.settings.symptomDiaryRecord !== false);
 
 	const exists = (name) =>
 		saved.some((v) => v.toLowerCase() === String(name || '').trim().toLowerCase());
@@ -46,22 +49,26 @@
 		toastState.push(`${name} — записано`, 'ok');
 	}
 
-	/** Из поля ввода — в модалку: там решаем, сохранять ли название в общий список */
-	function openOwn() {
-		const text = draft.trim();
-		if (!text) return;
-		keep = !exists(text);
-		modalOpen = true;
+	/** Пустая форма: имя вводится уже в шторке, галочки — по умолчанию */
+	function openForm() {
+		draft = '';
+		keep = true;
+		formOpen = true;
 	}
 
 	function saveOwn() {
 		const text = draft.trim();
 		if (!text) return;
-		trackerState.addSymptom('custom', text);
+		if (diaryRecord) trackerState.addSymptom('custom', text);
 		if (keep && !exists(text)) trackerState.addCustomSymptom(text);
-		toastState.push(`${text} — записано`, 'ok');
+		/* Выбор галочки про дневник фиксируем в настройках: значение переживёт перезагрузку */
+		trackerState.patchSettings({ symptomDiaryRecord: diaryRecord });
+		toastState.push(
+			diaryRecord ? `${text} — записано` : `«${text}» — добавлен в список`,
+			'ok'
+		);
 		draft = '';
-		modalOpen = false;
+		formOpen = false;
 	}
 
 	function forget(name) {
@@ -107,19 +114,10 @@
 		</div>
 	{/if}
 
-	<div class="own">
-		<input
-			class="input"
-			bind:value={draft}
-			placeholder="Свой симптом"
-			maxlength="40"
-			aria-label="Свой симптом"
-			onkeydown={(e) => e.key === 'Enter' && openOwn()}
-		/>
-		<button class="add" onclick={openOwn} disabled={!draft.trim()} aria-label="Записать симптом" type="button">
-			<UiIcon name="plus" size={18} />
-		</button>
-	</div>
+	<!-- Свой симптом: одна кнопка, ввод и галочки — в шторке -->
+	<button class="add-own" onclick={openForm} type="button">
+		<UiIcon name="plus" size={16} />Добавить симптом
+	</button>
 	<p class="hint">
 		В дневнике к симптому автоматически подтягивается еда родителя и лекарства (родителя и ребёнка) за 2–12
 		часов до него.
@@ -127,30 +125,49 @@
 </UiCard>
 
 <UiSheet
-	bind:open={modalOpen}
-	title="Свой симптом"
-	description="Записывается сейчас — время подставится автоматически"
-	onclose={() => (modalOpen = false)}
+	bind:open={formOpen}
+	title="Новый симптом"
+	description="Запишется сейчас — время подставится автоматически"
+	onclose={() => (formOpen = false)}
 >
 	<div class="form">
+		<!-- Название: единственное обязательное поле формы -->
 		<input
 			class="input"
 			bind:value={draft}
 			placeholder="Например, икота"
 			maxlength="40"
 			aria-label="Название симптома"
+			onkeydown={(e) => e.key === 'Enter' && saveOwn()}
 		/>
+
+		<div class="opt">
+			<UiCheck
+				checked={keep}
+				onChange={(v) => (keep = v)}
+				label="Добавить в список симптомов"
+			/>
+			<button class="opt-txt" type="button" onclick={() => (keep = !keep)}>
+				Добавить в список симптомов
+			</button>
+		</div>
+
+		<!-- Пока запись в дневнике обязательна, поэтому галочка неактивна. Значение читается
+		     из настроек и пишется обратно при сохранении — выбор не теряется -->
+		<div class="opt">
+			<UiCheck checked={diaryRecord} disabled label="Добавить запись в дневнике" />
+			<span class="opt-txt dim">Добавить запись в дневнике</span>
+		</div>
+
 		{#if exists(draft)}
-			<p class="hint muted">Этот симптом уже есть в списке — он останется чипом на карточке.</p>
-		{:else}
-			<UiSwitch bind:checked={keep} label="Добавить в общий список" hint="Появится чипом — отметка одним касанием" />
+			<p class="hint muted">Такой симптом уже есть в списке — вторым чипом он не появится.</p>
 		{/if}
 	</div>
 
 	{#snippet footer()}
 		<div class="actions">
-			<UiButton variant="ghost" onclick={() => (modalOpen = false)}>Отмена</UiButton>
-			<UiButton variant="primary" onclick={saveOwn}>Записать</UiButton>
+			<UiButton variant="ghost" onclick={() => (formOpen = false)}>Отмена</UiButton>
+			<UiButton variant="primary" onclick={saveOwn}>Сохранить</UiButton>
 		</div>
 	{/snippet}
 </UiSheet>
@@ -198,29 +215,45 @@
 	.own-x:hover {
 		color: var(--danger);
 	}
-	.own {
+	/* Свой симптом: одна кнопка на всю ширину вместо поля с «+» — ввод ушёл в шторку */
+	.add-own {
 		display: flex;
-		gap: var(--sp-4);
+		align-items: center;
+		justify-content: center;
+		gap: var(--sp-2);
+		width: 100%;
+		min-height: var(--tap);
 		margin-top: var(--sp-5);
-	}
-	.own .input {
-		flex: 1;
-		min-width: 0;
-	}
-	.add {
-		width: var(--tap);
-		height: var(--tap);
-		flex-shrink: 0;
 		border-radius: var(--r-md);
-		display: grid;
-		place-items: center;
 		background: var(--accent-soft);
 		border: 1px solid var(--border);
 		color: var(--accent);
+		font-size: var(--fs-sm);
+		font-weight: 600;
 		cursor: pointer;
 	}
-	.add:disabled {
-		opacity: 0.5;
+	.add-own:active {
+		background: var(--card2);
+	}
+	/* Строка формы: чекбокс + подпись, по которой тоже можно кликнуть */
+	.opt {
+		display: flex;
+		align-items: center;
+		gap: var(--sp-3);
+	}
+	.opt-txt {
+		padding: 0;
+		border: none;
+		background: none;
+		font-family: inherit;
+		font-size: var(--fs-sm);
+		font-weight: 500;
+		color: var(--text);
+		text-align: left;
+		cursor: pointer;
+	}
+	.opt-txt.dim {
+		color: var(--dim);
 		cursor: default;
 	}
 	.form {

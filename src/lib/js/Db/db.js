@@ -182,7 +182,10 @@ export function defaultDb() {
 			waterRemindAt: null,
 			waterLastAt: null,
 			/* Свои симптомы, сохранённые в общий список карточки «Симптомы» */
-			customSymptoms: []
+			customSymptoms: [],
+			/* Писать ли запись в дневник при добавлении своего симптома: галочка в форме
+			   пока неактивна, но выбор хранится здесь и переживает перезагрузку */
+			symptomDiaryRecord: true
 		},
 		layout: defaultLayout(),
 		water: {},
@@ -459,6 +462,8 @@ export function migrate(raw) {
 				.filter(Boolean)
 		)
 	].slice(0, 30);
+	/* Флаг записи в дневник: всё, кроме явного false, считаем включённым */
+	db.settings.symptomDiaryRecord = s.symptomDiaryRecord !== false;
 
 	/* --- раскладка: из v2 как есть, из v1 — дефолт с учётом старых флагов --- */
 	const def = defaultLayout();
