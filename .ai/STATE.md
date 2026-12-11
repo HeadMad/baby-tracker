@@ -1,6 +1,17 @@
 # AI State
 
-## Сделано (текущая задача: выделение отдельно от фильтра)
+## Сделано (текущая задача: пустое выделение и липкая шапка карточки)
+- «Удалить» обёрнута в `{#if selected.length}`: при пустом выделении в панели остаётся
+  только крестик выхода, `disabled` больше не нужен.
+- UiCard получил проп `stickyHead` → класс `.stick-head` на `.card-head`: `position: sticky`,
+  `top: 0`, `background: var(--card)`, `padding-top: var(--sp-8)` + `margin-top: -var(--sp-8)`
+  (блок вырастает в отступ карточки, геометрия не меняется).
+- В DiaryPage карточка ленты обёрнута в `<div class="feed-card" bind:this={feedCardEl}>`,
+  `--head-h` вычисляется `ResizeObserver`'ом по `.card-head` в режиме выделения;
+  `.sel-bar` липнет на `top: var(--head-h, 56px)`, `z-index: 5`, фон карточки.
+- `stickyHead={selectMode}` — липкость только в режиме выделения, обычный просмотр не тронут.
+
+## Предыдущая задача (выделение отдельно от фильтра)
 - Панель выделения вернулась внутрь `UiCard` (`.sel-bar` перед `{#if shownEvents.length}`):
   чекбокс «все», `Выделено N`, кнопки скрыть/вернуть/удалить и выход крестиком.
   CSS: `.sel-bar` (min-height 32px, border-bottom) и `.sel-count`.

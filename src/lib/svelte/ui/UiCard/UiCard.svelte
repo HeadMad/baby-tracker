@@ -27,6 +27,7 @@
 		class: className = '',
 		collapsible = false,
 		cardId = '',
+		stickyHead = false,
 		children,
 		aside
 	} = $props();
@@ -50,7 +51,10 @@
 </script>
 
 <section class="card {flush ? 'card-flush' : ''} {className}" class:collapsed>
-	<div class="card-head" role={foldable ? 'button' : undefined} tabindex={foldable ? 0 : undefined} onclick={foldable ? toggleFold : undefined} onkeydown={foldable ? (e => e.key === 'Enter' && toggleFold()) : undefined} style={foldable ? 'cursor: pointer;' : ''}>
+	<div
+	class="card-head"
+	class:stick-head={stickyHead}
+	role={foldable ? 'button' : undefined} tabindex={foldable ? 0 : undefined} onclick={foldable ? toggleFold : undefined} onkeydown={foldable ? (e => e.key === 'Enter' && toggleFold()) : undefined} style={foldable ? 'cursor: pointer;' : ''}>
 		<h2>
 			{#if icon}<UiIcon name={icon} />{/if}
 			{title}
@@ -108,5 +112,16 @@
 	/* у свёрнутой карточки шапка последняя — нижний отступ не нужен */
 	.collapsed .card-head {
 		margin-bottom: 0;
+	}
+	/* Липкая шапка включается точечно, там где список длинный (режим выделения в дневнике).
+	   Верхний padding гасит margin-top: блок вырастает в отступ карточки, поэтому её
+	   геометрия не меняется, а строки уходят под фон шапки, а не проскакивают над ней */
+	.card-head.stick-head {
+		position: sticky;
+		top: 0;
+		z-index: 6;
+		background: var(--card);
+		padding-top: var(--sp-8);
+		margin-top: calc(-1 * var(--sp-8));
 	}
 </style>
