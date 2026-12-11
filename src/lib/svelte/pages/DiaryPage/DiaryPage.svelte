@@ -188,6 +188,12 @@
 		selected = [];
 	}
 
+	/* «Сброс» над чипами: снимаем выделение и фильтры — лента возвращается к полному дню */
+	function resetAll() {
+		picked = [];
+		exitSelect();
+	}
+
 	/** Применить действие к выделенным: только к видимым строкам, у которых есть запись в базе */
 	function eachSelected(fn) {
 		let n = 0;
@@ -356,53 +362,61 @@
 		</div>
 	{/if}
 
-	<!-- Строка выделения — над чипами, мелким шрифтом: статус слева, выход справа.
-	   Действия стоят здесь же, чтобы не занимать место внутри карточки списка -->
-	{#if selectMode}
-		<div class="sel-head">
-			<UiCheck
-				checked={allSelected}
-				indeterminate={someSelected}
-				label="Выбрать все видимые записи"
-				onChange={toggleAll}
-			/>
-			<span class="sel-count">Выделено {selected.length}</span>
-
-			<div class="sel-actions">
-				{#if hasHidden}
-					<button
-						type="button"
-						class="sel-btn"
-						onclick={() => ask('restore')}
-						title="Вернуть выделенные записи в отчёт"
-						aria-label="Вернуть в отчёт"
-					>
-						<UiIcon name="eye" size={15} /><span class="lbl">Вернуть</span>
-					</button>
+	<!-- Строка над чипами, мелким шрифтом: слева состояние ленты, справа действия и сброс.
+	   Видна всегда — без выделения на месте счётчика стоит подсказка, а сбрасывать нечего,
+	   поэтому справа пусто (кроме режима выделения, где остаётся только чекбокс «все») -->
+	{#if selectMode || (chips.length && (tab === 'week' || showSummary))}
+		<div class="feed-head">
+			<div class="fh-left">
+				{#if selectMode}
+					<UiCheck
+						checked={allSelected}
+						indeterminate={someSelected}
+						label="Выбрать все видимые записи"
+						onChange={toggleAll}
+					/>
 				{/if}
-				{#if hasVisible}
-					<button
-						type="button"
-						class="sel-btn"
-						onclick={() => ask('hide')}
-						title="Не включать выделенные записи в отчёт педиатру"
-						aria-label="Скрыть из отчёта"
-					>
-						<UiIcon name="eyeOff" size={15} /><span class="lbl">Скрыть</span>
-					</button>
-				{/if}
-				<button
-					type="button"
-					class="sel-btn danger"
-					disabled={!selected.length}
-					onclick={() => ask('delete')}
-					title="Удалить выделенные записи"
-					aria-label="Удалить"
-				>
-					<UiIcon name="trash" size={15} /><span class="lbl">Удалить</span>
-				</button>
-				<button type="button" class="sel-link" onclick={exitSelect}>Снять выделение</button>
+				<span class="fh-label">
+					{#if selected.length}Выделено {selected.length}{:else}Фильтр событий{/if}
+				</span>
 			</div>
+
+			{#if selected.length}
+				<div class="sel-actions">
+					{#if hasHidden}
+						<button
+							type="button"
+							class="sel-btn"
+							onclick={() => ask('restore')}
+							title="Вернуть выделенные записи в отчёт"
+							aria-label="Вернуть в отчёт"
+						>
+							<UiIcon name="eye" size={15} /><span class="lbl">Вернуть</span>
+						</button>
+					{/if}
+					{#if hasVisible}
+						<button
+							type="button"
+							class="sel-btn"
+							onclick={() => ask('hide')}
+							title="Не включать выделенные записи в отчёт педиатру"
+							aria-label="Скрыть из отчёта"
+						>
+							<UiIcon name="eyeOff" size={15} /><span class="lbl">Скрыть</span>
+						</button>
+					{/if}
+					<button
+						type="button"
+						class="sel-btn danger"
+						onclick={() => ask('delete')}
+						title="Удалить выделенные записи"
+						aria-label="Удалить"
+					>
+						<UiIcon name="trash" size={15} /><span class="lbl">Удалить</span>
+					</button>
+					<button type="button" class="sel-link" onclick={resetAll}>Сброс</button>
+				</div>
+			{/if}
 		</div>
 	{/if}
 
@@ -537,22 +551,29 @@
 		color: var(--accent);
 	}
 	/* контейнер ленты: сами строки рисует DiaryRow */
-	/* Строка выделения — тонкая, во всю ширину: слева чекбокс «все» и счётчик,
-	   справа действия и выход. Не переносится; на узких экранах у кнопок
-	   остаются только иконки — строка держится в одну линию */
-	.sel-head {
+	/* Строка над чипами — тонкая, во всю ширину: слева состояние ленты, справа действия
+	   и «Сброс». Не переносится; на узких экранах у кнопок остаются только иконки */
+	.feed-head {
 		display: flex;
 		align-items: center;
 		gap: var(--sp-3);
 		flex-wrap: nowrap;
 		margin-bottom: var(--sp-3);
 	}
-	.sel-count {
+	.fh-left {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--sp-2);
+		min-width: 0;
+	}
+	.fh-label {
 		font-size: var(--fs-xs);
 		font-weight: 600;
 		color: var(--dim);
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 	.sel-actions {
 		display: flex;
