@@ -2,7 +2,7 @@
   "name": "UiCheck",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Checkbox with indeterminate state for list selection",
+  "description": "Управляемый чекбокс с третьим состоянием для выделения списков",
   "imports": [],
   "props": [
     {
@@ -10,8 +10,8 @@
       "type": "boolean",
       "required": false,
       "defaultValue": false,
-      "isBindable": true,
-      "description": "On/off state of the checkbox"
+      "isBindable": false,
+      "description": "Состояние «включён». Своей копии у компонента нет: значение всегда приходит от родителя"
     },
     {
       "name": "indeterminate",
@@ -50,5 +50,5 @@
       "description": "Called after the user toggles the checkbox"
     }
   ],
-  "rendered": "<label class=\"check\"> → <input type=\"checkbox\" accent-color>; indeterminate ставится через DOM-свойство в $effect"
+  "rendered": "<label class=\"check\"> → <input type=\"checkbox\" accent-color>; indeterminate и checked синхронизируются через DOM-свойства в $effect"
 }

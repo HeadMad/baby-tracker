@@ -6,24 +6,34 @@
 	 * и сам умеет третье состояние. `indeterminate` — свойство DOM, атрибута для него
 	 * нет, поэтому ставим его в эффекте, а не в разметке. Подпись уходит в aria-label:
 	 * визуально рядом с чекбоксом стоит текст, который описывает всю строку.
+	 *
+	 * Компонент управляемый: своего состояния у него нет, источник правды — родитель.
+	 * Поэтому после клика input возвращается к тому значению, которое решил родитель:
+	 * так чекбокс не может «залипнуть» в состоянии, расходящемся с набором выделенных.
+	 * Колбэк называется onChange (как у UiSwitch); onchange опечаткой не сработает.
 	 */
-	let {
-		checked = $bindable(false),
-		indeterminate = false,
-		disabled = false,
-		label = '',
-		onChange = null
-	} = $props();
+	let { checked = false, indeterminate = false, disabled = false, label = '', onChange = null } =
+		$props();
 
 	let el = $state(null);
 
+	function sync() {
+		if (!el) return;
+		el.checked = checked;
+		el.indeterminate = indeterminate;
+	}
+
 	$effect(() => {
-		if (el) el.indeterminate = indeterminate;
+		void checked;
+		void indeterminate;
+		sync();
 	});
 
 	function change(e) {
-		checked = e.currentTarget.checked;
-		onChange?.(checked);
+		onChange?.(e.currentTarget.checked);
+		/* Родитель мог решить оставить состояние прежним — тогда input уже переключён
+		   браузером, и его нужно вернуть к правде родителя */
+		queueMicrotask(sync);
 	}
 </script>
 

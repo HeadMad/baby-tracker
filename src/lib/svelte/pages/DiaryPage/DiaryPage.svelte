@@ -200,16 +200,67 @@
 		return n;
 	}
 
-	function hideSelected() {
-		const n = eachSelected((e) => trackerState.updateRecord(e.collection, e.id, { noReport: true }));
-		selected = [];
-		toastState.push(`Скрыто из отчёта: ${n}`, 'ok');
+	/* Что вообще есть в выделении: от этого зависят кнопки в панели — у скрытых
+	   появляется «Вернуть в отчёт», у видимых «Скрыть из отчёта» */
+	const selectedRecords = $derived(
+		shownEvents
+			.filter((e) => selected.includes(e.id))
+			.map((e) => trackerState.findRecord(e.collection, e.id))
+			.filter(Boolean)
+	);
+	const hasVisible = $derived(selectedRecords.some((r) => !r.noReport));
+	const hasHidden = $derived(selectedRecords.some((r) => r.noReport));
+
+	/* Удаление и скрытие проходят через шторку подтверждения */
+	let confirmKind = $state(null);
+	let confirmOpen = $state(false);
+
+	const confirmTitle = $derived(
+		confirmKind === 'delete'
+			? 'Удалить выделенные записи?'
+			: confirmKind === 'restore'
+				? 'Вернуть записи в отчёт?'
+				: 'Не включать в отчёт?'
+	);
+	const confirmText = $derived(
+		confirmKind === 'delete'
+			? `Будет удалено записей: ${selectedRecords.length}. Действие необратимо.`
+			: confirmKind === 'restore'
+				? `Вернётся в отчёт педиатру записей: ${selectedRecords.length}.`
+				: `Останется в дневнике, но не попадёт в отчёт педиатру записей: ${selectedRecords.length}.`
+	);
+
+	function ask(kind) {
+		if (!selectedRecords.length) return;
+		confirmKind = kind;
+		confirmOpen = true;
 	}
 
-	function deleteSelected() {
-		const n = eachSelected((e) => trackerState.removeRecord(e.collection, e.id));
-		exitSelect();
-		toastState.push(`Удалено записей: ${n}`, 'ok');
+	/* Скрытие и возврат выделение не сбрасывают: после смены состояния в панели
+	   сразу появляется обратное действие */
+	function setReportFlag(hide) {
+		const n = eachSelected((e) =>
+			trackerState.updateRecord(e.collection, e.id, { noReport: hide })
+		);
+		toastState.push(
+			hide ? `Скрыто из отчёта: ${n}` : `Возвращено в отчёт: ${n}`,
+			hide ? 'info' : 'ok'
+		);
+	}
+
+	function runConfirm() {
+		const kind = confirmKind;
+		confirmOpen = false;
+		confirmKind = null;
+		if (!kind) return;
+
+		if (kind === 'delete') {
+			const n = eachSelected((e) => trackerState.removeRecord(e.collection, e.id));
+			exitSelect();
+			toastState.push(`Удалено записей: ${n}`, 'ok');
+			return;
+		}
+		setReportFlag(kind === 'hide');
 	}
 
 	/* Фильтр сменился — из выделения убираем строки, которых больше не видно */
@@ -335,29 +386,52 @@
 						<UiCheck
 							checked={allSelected}
 							indeterminate={someSelected}
-							label="Выбрать все записи на экране"
-							onchange={toggleAll}
+							label="Выбрать все видимые записи"
+							onChange={toggleAll}
 						/>
-						<span class="sel-count">Выбрано: {selected.length}</span>
+						<span class="sel-count" title="Выбрано из видимых">{selected.length}/{visibleIds.length}</span>
 						<div class="sel-actions">
-							<button
-								type="button"
-								class="sel-btn"
-								disabled={!selected.length}
-								onclick={hideSelected}
-								title="Не включать выделенные записи в отчёт педиатру"
-							>
-								<UiIcon name="chart" size={15} /> Скрыть из отчёта
-							</button>
+							{#if hasHidden}
+								<button
+									type="button"
+									class="sel-btn"
+									onclick={() => ask('restore')}
+									title="Вернуть выделенные записи в отчёт"
+									aria-label="Вернуть в отчёт"
+								>
+									<UiIcon name="eye" size={16} /><span class="lbl">Вернуть</span>
+								</button>
+							{/if}
+							{#if hasVisible}
+								<button
+									type="button"
+									class="sel-btn"
+									onclick={() => ask('hide')}
+									title="Не включать выделенные записи в отчёт педиатру"
+									aria-label="Скрыть из отчёта"
+								>
+									<UiIcon name="eyeOff" size={16} /><span class="lbl">Скрыть</span>
+								</button>
+							{/if}
 							<button
 								type="button"
 								class="sel-btn danger"
 								disabled={!selected.length}
-								onclick={deleteSelected}
+								onclick={() => ask('delete')}
+								title="Удалить выделенные записи"
+								aria-label="Удалить"
 							>
-								<UiIcon name="trash" size={15} /> Удалить
+								<UiIcon name="trash" size={16} /><span class="lbl">Удалить</span>
 							</button>
-							<button type="button" class="sel-btn ghost" onclick={exitSelect}>Отмена</button>
+							<button
+								type="button"
+								class="sel-btn ghost"
+								onclick={exitSelect}
+								title="Выйти из режима выделения"
+								aria-label="Отмена"
+							>
+								<UiIcon name="x" size={16} />
+							</button>
 						</div>
 					</div>
 				{/if}
@@ -408,6 +482,20 @@
 	{/if}
 </div>
 
+<UiSheet bind:open={confirmOpen} title={confirmTitle} description={confirmText}>
+	<div class="sheet-actions">
+		<UiButton variant="ghost" block onclick={() => (confirmOpen = false)}>Отменить</UiButton>
+		<UiButton
+			variant={confirmKind === 'delete' ? 'danger' : 'primary'}
+			block
+			icon={confirmKind === 'delete' ? 'trash' : confirmKind === 'restore' ? 'eye' : 'eyeOff'}
+			onclick={runConfirm}
+		>
+			{confirmKind === 'delete' ? 'Удалить' : confirmKind === 'restore' ? 'Вернуть' : 'Скрыть'}
+		</UiButton>
+	</div>
+</UiSheet>
+
 <UiSheet bind:open={reportOpen} title="Отчёт для педиатра" description="За последние 3 дня">
 	<pre class="report">{reportText}</pre>
 	<div class="sheet-actions">
@@ -454,38 +542,47 @@
 		color: var(--accent);
 	}
 	/* контейнер ленты: сами строки рисует DiaryRow */
-	/* Панель выделения над списком: чекбокс встаёт ровно над колонкой чекбоксов строк */
+	/* Панель выделения — одна строка: чекбокс стоит ровно над колонкой чекбоксов строк,
+	   действия прижаты вправо и не переносятся. На узких экранах подписи кнопок
+	   прячутся, остаются иконки в тех же 30px — строка не разъезжается */
 	.sel-bar {
 		display: flex;
 		align-items: center;
-		gap: var(--sp-4);
-		flex-wrap: wrap;
+		gap: var(--sp-3);
+		flex-wrap: nowrap;
 		margin-bottom: var(--sp-5);
 		padding-bottom: var(--sp-4);
 		border-bottom: 1px solid var(--border);
 	}
 	.sel-count {
-		font-size: var(--fs-sm);
+		font-size: var(--fs-xs);
+		font-weight: 600;
 		color: var(--dim);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
 	}
 	.sel-actions {
 		display: flex;
-		gap: var(--sp-3);
+		align-items: center;
+		gap: var(--sp-2);
 		margin-left: auto;
-		flex-wrap: wrap;
+		flex-wrap: nowrap;
+		flex-shrink: 0;
 	}
 	.sel-btn {
 		display: inline-flex;
 		align-items: center;
+		justify-content: center;
 		gap: var(--sp-2);
-		min-height: 34px;
-		padding: 0 var(--sp-4);
+		min-height: 30px;
+		padding: 0 var(--sp-3);
 		border-radius: var(--r-sm);
 		border: 1px solid var(--border);
 		background: var(--card2);
 		color: var(--text);
-		font-size: var(--fs-sm);
+		font-size: var(--fs-xs);
 		font-weight: 600;
+		white-space: nowrap;
 		cursor: pointer;
 	}
 	.sel-btn.danger {
@@ -498,6 +595,15 @@
 	.sel-btn:disabled {
 		opacity: 0.45;
 		cursor: default;
+	}
+	@media (max-width: 560px) {
+		.sel-btn {
+			padding: 0 var(--sp-2);
+			min-width: 30px;
+		}
+		.sel-btn .lbl {
+			display: none;
+		}
 	}
 	.feed {
 		list-style: none;

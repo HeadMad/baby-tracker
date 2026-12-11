@@ -42,6 +42,7 @@
 	let noteDraft = $state('');
 	let editOpen = $state(false);
 	let confirmOpen = $state(false);
+	let reportConfirm = $state(false);
 
 	/** Черновик правки: только те поля, что реально есть у записи */
 	let draft = $state({});
@@ -58,12 +59,10 @@
 	const menuItems = $derived([
 		{ label: rec?.note ? 'Примечание: изменить' : 'Примечание', icon: 'note', onclick: openNote },
 		{ label: 'Редактировать', icon: 'edit', onclick: openEdit },
-		{
-			label: rec?.noReport ? 'Включать в отчёт' : 'Не включать в отчёт',
-			icon: 'chart',
-			check: !!rec?.noReport,
-			onclick: toggleReport
-		},
+		/* Скрытие спрашиваем подтверждением, возврат в отчёт — сразу */
+		rec?.noReport
+			? { label: 'Вернуть в отчёт', icon: 'eye', check: true, onclick: restoreReport }
+			: { label: 'Не включать в отчёт', icon: 'eyeOff', onclick: () => (reportConfirm = true) },
 		{ label: 'Выделить', icon: 'check', onclick: () => onenter?.(event.id) },
 		{ label: 'Удалить', icon: 'trash', danger: true, onclick: () => (confirmOpen = true) }
 	]);
@@ -197,15 +196,18 @@
 		if (longFired || selectionMode) e.preventDefault();
 	}
 
-	/** Исключение записи из отчёта педиатру: флаг на самой записи */
-	function toggleReport() {
+	/* Исключение записи из отчёта педиатру: флаг на самой записи */
+	function hideFromReport() {
 		if (!rec) return;
-		const next = !rec.noReport;
-		trackerState.updateRecord(event.collection, event.id, { noReport: next });
-		toastState.push(
-			next ? 'Не попадёт в отчёт врачу' : 'Снова попадёт в отчёт',
-			next ? 'info' : 'ok'
-		);
+		trackerState.updateRecord(event.collection, event.id, { noReport: true });
+		reportConfirm = false;
+		toastState.push('Не попадёт в отчёт врачу', 'info');
+	}
+
+	function restoreReport() {
+		if (!rec) return;
+		trackerState.updateRecord(event.collection, event.id, { noReport: false });
+		toastState.push('Снова попадёт в отчёт', 'ok');
 	}
 
 	function remove() {
@@ -233,7 +235,7 @@
 		<UiCheck
 			checked={selected}
 			label="Выбрать запись"
-			onchange={() => onselect?.(event.id)}
+			onChange={() => onselect?.(event.id)}
 		/>
 	{/if}
 
@@ -242,11 +244,17 @@
 	<div class="body">
 		<div class="head">
 			<strong>{event.title}</strong>
-			<span class="muted mono">{event.time}</span>
+			<span class="right">
+				{#if rec?.noReport}
+					<span class="off" title="Не включается в отчёт педиатру">
+						<UiIcon name="eyeOff" size={14} />
+					</span>
+				{/if}
+				<span class="muted mono">{event.time}</span>
+			</span>
 		</div>
 		{#if event.detail}<span class="detail muted">{event.detail}</span>{/if}
 		{#if event.guess}<span class="guess">↳ {event.guess}</span>{/if}
-		{#if rec?.noReport}<span class="skip">не в отчёте</span>{/if}
 		{#if rec?.note}
 			<button
 				class="note"
@@ -348,6 +356,20 @@
 	</div>
 </UiSheet>
 
+<UiSheet
+	bind:open={reportConfirm}
+	title="Не включать в отчёт?"
+	description="Запись останется в дневнике, но не попадёт в отчёт педиатру"
+>
+	<p class="confirm-txt">
+		{event.title}{event.detail ? ` — ${event.detail}` : ''} · {event.time}
+	</p>
+	<div class="sheet-actions">
+		<UiButton variant="ghost" block onclick={() => (reportConfirm = false)}>Отменить</UiButton>
+		<UiButton variant="primary" block icon="eyeOff" onclick={hideFromReport}>Скрыть</UiButton>
+	</div>
+</UiSheet>
+
 <UiSheet bind:open={confirmOpen} title="Удалить запись?" description="Действие необратимо">
 	<p class="confirm-txt">
 		{event.title}{event.detail ? ` — ${event.detail}` : ''} · {event.time}
@@ -387,12 +409,27 @@
 		box-shadow: -10px 0 0 var(--accent-soft), 10px 0 0 var(--accent-soft);
 		border-radius: var(--r-sm);
 	}
-	/* Исключённая из отчёта запись остаётся в ленте, но приглушена */
-	li.excluded .body {
+	/* Исключённая из отчёта запись остаётся в ленте, но чуть приглушена:
+	   тускнеют заголовок и кружок, детали остаются читаемыми */
+	li.excluded .ic {
 		opacity: 0.55;
+		filter: grayscale(0.5);
 	}
-	.skip {
-		font-size: var(--fs-xs);
+	li.excluded .head strong {
+		color: var(--dim);
+	}
+	li.excluded .detail,
+	li.excluded .note {
+		opacity: 0.72;
+	}
+	.right {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--sp-2);
+		flex-shrink: 0;
+	}
+	.off {
+		display: inline-flex;
 		color: var(--dim);
 	}
 	.ic {
