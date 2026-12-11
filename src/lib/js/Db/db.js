@@ -307,6 +307,10 @@ function cleanEventBase(x, kind, now) {
 			if (typeof x.medId !== 'string' || !x.medId) return null;
 			e.medId = x.medId;
 			e.owner = x.owner === 'parent' || x.owner === 'mom' ? 'parent' : 'child';
+			/* Копия названия и дозы на момент приёма: препарат могут удалить из аптечки,
+			   а запись в дневнике и отчёте должна остаться понятной */
+			e.label = typeof x.label === 'string' ? x.label.trim().slice(0, 80) : '';
+			e.dose = typeof x.dose === 'string' ? x.dose.trim().slice(0, 80) : '';
 			e.time = new Date(x.time).toISOString();
 			return e;
 		}
@@ -530,6 +534,17 @@ export function migrate(raw) {
 	// старые записи без childId привязываем к активному ребёнку — иначе выпадут из лент
 	for (const kind of ['sleep', 'feedings', 'diapers', 'baths', 'symptoms', 'medsChild', 'medsParent']) {
 		for (const e of db[kind]) if (!e.childId) e.childId = db.activeChildId;
+	}
+
+	/* v7: в записях о приёме не было названия препарата — дописываем его из аптечки, пока
+	   препарат ещё существует. Дальше имя живёт в самой записи и переживёт удаление */
+	const medById = new Map();
+	for (const list of [db.medsChild, db.medsParent]) for (const m of list) medById.set(m.id, m);
+	for (const l of db.medLogs) {
+		const med = medById.get(l.medId);
+		if (!med) continue;
+		if (!l.label) l.label = med.name || '';
+		if (!l.dose) l.dose = med.dose || '';
 	}
 
 	return db;

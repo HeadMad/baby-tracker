@@ -6,7 +6,7 @@
 import { addDays, dateToStr, fmtT, parseDate, startOfDay } from '../Date/date.js';
 import { fmtDur } from '../Format/format.js';
 import { DIAPER, CONSISTENCY, MEAL, symptomMeta } from '../Db/db.js';
-import { medSource } from '../Diary/diary.js';
+import { findMed } from '../Diary/diary.js';
 
 const within = (iso, from, to) => {
 	const t = new Date(iso).getTime();
@@ -96,8 +96,10 @@ export function buildDoctorReport(db, days = 3) {
 		}
 		if (medLogs.length) {
 			const names = medLogs.map((l) => {
-				const med = medSource(db, l.owner).find((m) => m.id === l.medId);
-				return `${med?.name || 'препарат'}${med?.dose ? ` (${med.dose})` : ''} в ${fmtT(l.time)}`;
+				const med = findMed(db, l.medId);
+				const name = med?.name || l.label || 'препарат';
+				const dose = med?.dose || l.dose || '';
+				return `${name}${dose ? ` (${dose})` : ''} в ${fmtT(l.time)}`;
 			});
 			lines.push(`  Лекарства: ${names.join('; ')}`);
 		}

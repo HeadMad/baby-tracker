@@ -503,12 +503,18 @@ export default function createTrackerState() {
 	/** Фиксирует факт приёма с точным временем */
 	function takeMed(owner, medId) {
 		const iso = nowIso();
+		const norm = owner === 'parent' || owner === 'mom' ? 'parent' : 'child';
+		const med = (db[medCollection(norm)] || []).find((m) => m.id === medId);
 		db.medLogs.push(
 			touch({
 				id: uid(),
 				medId,
-				owner: owner === 'parent' || owner === 'mom' ? 'parent' : 'child',
+				owner: norm,
 				time: iso,
+				/* Копия названия и дозы: в дневнике и отчёте строка остаётся читаемой,
+				   даже если препарат потом удалят из аптечки */
+				label: med?.name || '',
+				dose: med?.dose || '',
 				updatedAt: iso
 			})
 		);

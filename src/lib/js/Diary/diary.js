@@ -43,7 +43,7 @@ export function causesFor(db, t) {
 
 	for (const l of db.medLogs || []) {
 		const parent = l.owner === 'parent' || l.owner === 'mom';
-		push(parent ? 'medParent' : 'medChild', medSource(db, l.owner).find((m) => m.id === l.medId)?.name, l.time);
+		push(parent ? 'medParent' : 'medChild', findMed(db, l.medId)?.name || l.label, l.time);
 	}
 
 	return out.sort((a, b) => b.at - a.at);
@@ -51,14 +51,17 @@ export function causesFor(db, t) {
 
 /** Строка для ленты: «еда мамы: овсянка (12:30)» */
 /**
- * Аптечка по владельцу записи. `owner` в логах бывает 'child' | 'parent' | 'mom'
- * (последнее — legacy v1), поэтому и источник, и подпись берём из одного правила.
+ * Препарат по id записи приёма. Ищем во всех аптечках, а не только в «своей» по owner:
+ * запись могла остаться после смены ребёнка или удаления препарата, и тогда имя
+ * берём из самой записи (`label`) — оно копируется туда при отметке приёма.
  */
-export function medSource(db, owner) {
-	const parent = owner === 'parent' || owner === 'mom';
-	if (!parent) return db.medsChild || [];
-	/* Пустой массив — это тоже «нет данных», иначе аптечка v1 (medsMom) не видна */
-	return db.medsParent?.length ? db.medsParent : db.medsMom || [];
+export function findMed(db, medId) {
+	if (!medId) return null;
+	for (const list of [db.medsChild, db.medsParent, db.medsMom]) {
+		const med = (list || []).find((m) => m.id === medId);
+		if (med) return med;
+	}
+	return null;
 }
 
 export function causeLine(c) {
@@ -66,7 +69,9 @@ export function causeLine(c) {
 }
 
 /* Коллекции, привязанные к ребёнку: в ленте показываем только его записи */
-const SCOPED = ['sleep', 'feedings', 'diapers', 'baths', 'symptoms', 'medsChild', 'medsParent', 'meals', 'notes', 'generic'];
+/* Аптечки здесь намеренно нет: это справочник, а не событие дня — фильтр по ребёнку
+   спрятал бы препарат от записи приёма, сделанной до смены профиля */
+const SCOPED = ['sleep', 'feedings', 'diapers', 'baths', 'symptoms', 'meals', 'notes', 'generic'];
 
 /** Сузить базу до записей одного ребёнка. Записи без childId считаем общими. */
 function scoped(db, childId) {
@@ -109,17 +114,21 @@ export function collectDayEvents(db, day, childId = db.activeChildId) {
 		tone: 'info'
 	});
 
+	/* Название — главное в строке приёма, поэтому оно в заголовке; в деталях только доза,
+	   иначе там появлялось бессмысленное «приём препарата». Имя берём из аптечки, а если
+	   препарат уже удалён — из снимка в самой записи */
 	const medEvent = (l) => {
 		const parent = l.owner === 'parent' || l.owner === 'mom';
-		const med = medSource(db, l.owner).find((m) => m.id === l.medId);
+		const med = findMed(db, l.medId);
+		const name = med?.name || l.label || 'препарат';
 		return {
 			id: l.id,
 			collection: 'medLogs',
 			time: fmtT(l.time),
 			sort: new Date(l.time).getTime(),
 			icon: 'pill',
-			title: `${parent ? 'Мама' : 'Малыш'} · ${med?.name || 'препарат'}`,
-			detail: med?.dose || 'приём препарата',
+			title: `${parent ? 'Мама' : 'Малыш'} · ${name}`,
+			detail: med?.dose || l.dose || '',
 			tone: 'mint'
 		};
 	};
