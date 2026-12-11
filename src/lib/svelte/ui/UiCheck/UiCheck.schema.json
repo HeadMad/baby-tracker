@@ -1,0 +1,54 @@
+{
+  "name": "UiCheck",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Checkbox with indeterminate state for list selection",
+  "imports": [],
+  "props": [
+    {
+      "name": "checked",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": false,
+      "isBindable": true,
+      "description": "On/off state of the checkbox"
+    },
+    {
+      "name": "indeterminate",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": false,
+      "description": "Third state: part of the set is selected"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": false,
+      "description": "Blocks interaction and dims the box"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "Accessible label, also used as tooltip"
+    },
+    {
+      "name": "onChange",
+      "type": "function",
+      "required": false,
+      "defaultValue": null,
+      "isEvent": true,
+      "arguments": [
+        {
+          "name": "checked",
+          "type": "boolean",
+          "description": "State after the click"
+        }
+      ],
+      "description": "Called after the user toggles the checkbox"
+    }
+  ],
+  "rendered": "<label class=\"check\"> → <input type=\"checkbox\" accent-color>; indeterminate ставится через DOM-свойство в $effect"
+}

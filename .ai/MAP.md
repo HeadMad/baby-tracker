@@ -28,6 +28,7 @@
 - `UiBars/` (`UiBars.svelte`) — Bar chart component for statistics visualization
 - `UiButton/` (`UiButton.svelte`) — Base button component with variants and loading states
 - `UiCard/` (`UiCard.svelte`) — Container card component with header and footer
+- `UiCheck/` (`UiCheck.svelte`) — Checkbox with indeterminate state for list selection
 - `UiChip/` (`UiChip.svelte`) — Chip/pill selection button component for tags and options
 - `UiField/` (`UiField.svelte`) — Form field component with label, error state, and input wrapper
 - `UiIcon/` (`UiIcon.svelte`) — Registry SVG icon component
@@ -51,7 +52,7 @@
 - `BellMenu/` (`BellMenu.svelte`) — Header notification bell menu popover
 - `ChildEditModal/` (`ChildEditModal.svelte`) — Child profile edit modal component
 - `DiaperCard/` (`DiaperCard.svelte`) — Diaper change tracking card component
-- `DiaryRow/` (`DiaryRow.svelte`) — Строка ленты дневника с меню: примечание, редактирование, удаление
+- `DiaryRow/` (`DiaryRow.svelte`) — Строка ленты дневника с меню: примечание, правка, исключение из отчёта
 - `FeedCard/` (`FeedCard.svelte`) — Модуль «Кормление»: таймеры груди с настройкой «двумя одновременно» и бутылочка
 - `GenericCard/` (`GenericCard.svelte`) — Generic wrapper card for tracker modules
 - `HeaderModules/` (`HeaderModules.svelte`) — Header modules settings menu popover

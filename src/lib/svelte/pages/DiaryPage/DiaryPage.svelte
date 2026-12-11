@@ -17,6 +17,7 @@
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
+	import UiCheck from '$lib/svelte/ui/UiCheck/index.js';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import UiSegmented from '$lib/svelte/ui/UiSegmented/index.js';
 	import UiBars from '$lib/svelte/ui/UiBars/index.js';
@@ -158,6 +159,84 @@
 	);
 	const shownCharts = $derived(picked.length ? charts.filter((c) => picked.includes(c.key)) : charts);
 
+	/* ═══ Режим выделения записей ═══ */
+
+	/* Выделяются только видимые строки: если включён фильтр — набор ограничен им */
+	let selectMode = $state(false);
+	let selected = $state([]);
+
+	const visibleIds = $derived(shownEvents.map((e) => e.id));
+	const allSelected = $derived(visibleIds.length > 0 && visibleIds.every((id) => selected.includes(id)));
+	/* Чекбокс «выбрать все» в третьем состоянии: часть видимых строк уже отмечена */
+	const someSelected = $derived(!allSelected && visibleIds.some((id) => selected.includes(id)));
+
+	function enterSelect(id) {
+		selectMode = true;
+		selected = [id];
+	}
+
+	function toggleSelect(id) {
+		selected = selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id];
+	}
+
+	function toggleAll() {
+		selected = allSelected ? [] : [...visibleIds];
+	}
+
+	function exitSelect() {
+		selectMode = false;
+		selected = [];
+	}
+
+	/** Применить действие к выделенным: только к видимым строкам, у которых есть запись в базе */
+	function eachSelected(fn) {
+		let n = 0;
+		for (const e of shownEvents) {
+			if (!selected.includes(e.id)) continue;
+			if (!trackerState.findRecord(e.collection, e.id)) continue;
+			fn(e);
+			n++;
+		}
+		return n;
+	}
+
+	function hideSelected() {
+		const n = eachSelected((e) => trackerState.updateRecord(e.collection, e.id, { noReport: true }));
+		selected = [];
+		toastState.push(`Скрыто из отчёта: ${n}`, 'ok');
+	}
+
+	function deleteSelected() {
+		const n = eachSelected((e) => trackerState.removeRecord(e.collection, e.id));
+		exitSelect();
+		toastState.push(`Удалено записей: ${n}`, 'ok');
+	}
+
+	/* Фильтр сменился — из выделения убираем строки, которых больше не видно */
+	$effect(() => {
+		const ids = new Set(visibleIds);
+		const next = selected.filter((id) => ids.has(id));
+		if (next.length !== selected.length) selected = next;
+	});
+
+	/* Другой день — другой набор строк: выделение сбрасываем */
+	$effect(() => {
+		void tab;
+		void day;
+		selectMode = false;
+		selected = [];
+	});
+
+	/* Esc выходит из режима выделения */
+	$effect(() => {
+		if (!selectMode) return;
+		const onKey = (e) => {
+			if (e.key === 'Escape') exitSelect();
+		};
+		window.addEventListener('keydown', onKey);
+		return () => window.removeEventListener('keydown', onKey);
+	});
+
 	/* ═══ Отчёт для педиатра — кнопка в шапке экрана ═══ */
 
 	let reportOpen = $state(false);
@@ -251,10 +330,48 @@
 					<span class="muted">{shownEvents.length} событий</span>
 				{/snippet}
 
+				{#if selectMode}
+					<div class="sel-bar">
+						<UiCheck
+							checked={allSelected}
+							indeterminate={someSelected}
+							label="Выбрать все записи на экране"
+							onchange={toggleAll}
+						/>
+						<span class="sel-count">Выбрано: {selected.length}</span>
+						<div class="sel-actions">
+							<button
+								type="button"
+								class="sel-btn"
+								disabled={!selected.length}
+								onclick={hideSelected}
+								title="Не включать выделенные записи в отчёт педиатру"
+							>
+								<UiIcon name="chart" size={15} /> Скрыть из отчёта
+							</button>
+							<button
+								type="button"
+								class="sel-btn danger"
+								disabled={!selected.length}
+								onclick={deleteSelected}
+							>
+								<UiIcon name="trash" size={15} /> Удалить
+							</button>
+							<button type="button" class="sel-btn ghost" onclick={exitSelect}>Отмена</button>
+						</div>
+					</div>
+				{/if}
+
 				{#if shownEvents.length}
 					<ul class="feed">
 						{#each shownEvents as e (e.id)}
-							<DiaryRow event={e} />
+							<DiaryRow
+								event={e}
+								selectionMode={selectMode}
+								selected={selected.includes(e.id)}
+								onselect={toggleSelect}
+								onenter={enterSelect}
+							/>
 						{/each}
 					</ul>
 				{:else if events.length}
@@ -337,6 +454,51 @@
 		color: var(--accent);
 	}
 	/* контейнер ленты: сами строки рисует DiaryRow */
+	/* Панель выделения над списком: чекбокс встаёт ровно над колонкой чекбоксов строк */
+	.sel-bar {
+		display: flex;
+		align-items: center;
+		gap: var(--sp-4);
+		flex-wrap: wrap;
+		margin-bottom: var(--sp-5);
+		padding-bottom: var(--sp-4);
+		border-bottom: 1px solid var(--border);
+	}
+	.sel-count {
+		font-size: var(--fs-sm);
+		color: var(--dim);
+	}
+	.sel-actions {
+		display: flex;
+		gap: var(--sp-3);
+		margin-left: auto;
+		flex-wrap: wrap;
+	}
+	.sel-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--sp-2);
+		min-height: 34px;
+		padding: 0 var(--sp-4);
+		border-radius: var(--r-sm);
+		border: 1px solid var(--border);
+		background: var(--card2);
+		color: var(--text);
+		font-size: var(--fs-sm);
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.sel-btn.danger {
+		color: var(--danger);
+	}
+	.sel-btn.ghost {
+		background: transparent;
+		color: var(--dim);
+	}
+	.sel-btn:disabled {
+		opacity: 0.45;
+		cursor: default;
+	}
 	.feed {
 		list-style: none;
 		display: flex;

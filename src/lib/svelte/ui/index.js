@@ -3,6 +3,7 @@ export { default as UiAvatar } from './UiAvatar/index.js';
 export { default as UiBars } from './UiBars/index.js';
 export { default as UiButton } from './UiButton/index.js';
 export { default as UiCard } from './UiCard/index.js';
+export { default as UiCheck } from './UiCheck/index.js';
 export { default as UiChip } from './UiChip/index.js';
 export { default as UiField } from './UiField/index.js';
 export { default as UiIcon } from './UiIcon/index.js';

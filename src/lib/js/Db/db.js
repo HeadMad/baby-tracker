@@ -211,6 +211,8 @@ export function cleanEvent(x, kind, now = new Date().toISOString()) {
 	   Добавляем после switch, чтобы не дублировать его в каждой ветке. */
 	const note = typeof x.note === 'string' ? x.note.trim().slice(0, 1000) : '';
 	if (note) e.note = note;
+	/* Ручное исключение из отчёта педиатру: флаг живёт на самой записи */
+	if (x.noReport === true) e.noReport = true;
 	return e;
 }
 

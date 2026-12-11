@@ -8,7 +8,12 @@
 	 *
 	 * Данные не считает: событие приходит готовым из js/Diary, правки уходят в
 	 * trackerState.updateRecord / removeRecord по имени коллекции.
+	 *
+	 * Режим выделения живёт в родителе: строка только сообщает «меня выделяют»
+	 * (долгое нажатие или пункт «Выделить») и «меня выбрали», а набор выделенных
+	 * и массовые действия — забота страницы, потому что там же лежит список.
 	 */
+	import UiCheck from '$lib/svelte/ui/UiCheck/index.js';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import UiMenu from '$lib/svelte/ui/UiMenu/index.js';
 	import UiSheet from '$lib/svelte/ui/UiSheet/index.js';
@@ -16,8 +21,17 @@
 	import { MEAL } from '$lib/js/Db/index.js';
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
 
-	/** @type {{ event: object }} */
-	let { event } = $props();
+	let {
+		event,
+		/** Режим выделения включён: слева от иконки показан чекбокс */
+		selectionMode = false,
+		/** Эта строка входит в набор выделенных */
+		selected = false,
+		/** Тап по строке в режиме выделения */
+		onselect = null,
+		/** Войти в режим выделения с этой строкой (долгое нажатие, пункт «Выделить») */
+		onenter = null
+	} = $props();
 
 	/* Запись берём из стора по collection+id, а не из снимка ленты:
 	   так после правки или смены заметки строка перерисовывается сразу. */
@@ -39,6 +53,20 @@
 	const timeKey = $derived(rec && 'start' in rec ? 'start' : 'time');
 
 	const mealOptions = Object.entries(MEAL).map(([value, meta]) => ({ value, label: meta.label }));
+
+	/** Пункты меню. `check` рисует галочку на пункте — так видно, что запись уже исключена */
+	const menuItems = $derived([
+		{ label: rec?.note ? 'Примечание: изменить' : 'Примечание', icon: 'note', onclick: openNote },
+		{ label: 'Редактировать', icon: 'edit', onclick: openEdit },
+		{
+			label: rec?.noReport ? 'Включать в отчёт' : 'Не включать в отчёт',
+			icon: 'chart',
+			check: !!rec?.noReport,
+			onclick: toggleReport
+		},
+		{ label: 'Выделить', icon: 'check', onclick: () => onenter?.(event.id) },
+		{ label: 'Удалить', icon: 'trash', danger: true, onclick: () => (confirmOpen = true) }
+	]);
 
 	/* ── Примечание: свёрнуто до трёх строк, раскрывается тапом ── */
 	let noteEl = $state(null);
@@ -127,6 +155,59 @@
 		toastState.push('Запись обновлена', 'ok');
 	}
 
+	/* ── Долгое нажатие: вход в режим выделения, как в списках на телефоне ── */
+	const LONG_PRESS_MS = 450;
+	let pressTimer = null;
+	let longFired = false;
+
+	function pressStart(e) {
+		if (selectionMode) return;
+		if (e.pointerType === 'mouse' && e.button !== 0) return;
+		/* Кнопки внутри строки (точки, примечание) живут своей жизнью */
+		if (e.target.closest?.('button, a, input, label, textarea, select')) return;
+		longFired = false;
+		pressTimer = setTimeout(() => {
+			pressTimer = null;
+			longFired = true;
+			onenter?.(event.id);
+		}, LONG_PRESS_MS);
+	}
+
+	function pressEnd() {
+		clearTimeout(pressTimer);
+		pressTimer = null;
+	}
+
+	/* Отпустили палец/ушли из строки — таймер не должен дожить до срабатывания */
+	$effect(() => () => pressEnd());
+
+	function rowClick(e) {
+		/* Клик сразу после долгого нажатия — это тот же жест, а не выбор строки */
+		if (longFired) {
+			longFired = false;
+			return;
+		}
+		if (!selectionMode) return;
+		if (e?.target?.closest?.('button, a, input, label, textarea, select')) return;
+		onselect?.(event.id);
+	}
+
+	/* На телефоне долгое нажатие открывает системное меню и сбивает жест */
+	function stopContext(e) {
+		if (longFired || selectionMode) e.preventDefault();
+	}
+
+	/** Исключение записи из отчёта педиатру: флаг на самой записи */
+	function toggleReport() {
+		if (!rec) return;
+		const next = !rec.noReport;
+		trackerState.updateRecord(event.collection, event.id, { noReport: next });
+		toastState.push(
+			next ? 'Не попадёт в отчёт врачу' : 'Снова попадёт в отчёт',
+			next ? 'info' : 'ok'
+		);
+	}
+
 	function remove() {
 		if (!rec) return;
 		trackerState.removeRecord(event.collection, event.id);
@@ -135,7 +216,27 @@
 	}
 </script>
 
-<li>
+<li
+	class:sel={selectionMode}
+	class:selected={selectionMode && selected}
+	class:excluded={rec?.noReport}
+	role={selectionMode ? 'option' : undefined}
+	aria-selected={selectionMode ? selected : undefined}
+	onpointerdown={pressStart}
+	onpointerup={pressEnd}
+	onpointercancel={pressEnd}
+	onpointerleave={pressEnd}
+	onclick={rowClick}
+	oncontextmenu={stopContext}
+>
+	{#if selectionMode}
+		<UiCheck
+			checked={selected}
+			label="Выбрать запись"
+			onchange={() => onselect?.(event.id)}
+		/>
+	{/if}
+
 	<span class="ic tone-{event.tone}"><UiIcon name={event.icon} size={16} /></span>
 
 	<div class="body">
@@ -145,6 +246,7 @@
 		</div>
 		{#if event.detail}<span class="detail muted">{event.detail}</span>{/if}
 		{#if event.guess}<span class="guess">↳ {event.guess}</span>{/if}
+		{#if rec?.noReport}<span class="skip">не в отчёте</span>{/if}
 		{#if rec?.note}
 			<button
 				class="note"
@@ -158,11 +260,7 @@
 	</div>
 
 	{#if rec}
-		<UiMenu bind:open={menuOpen} items={[
-			{ label: rec.note ? 'Примечание: изменить' : 'Примечание', icon: 'note', onclick: openNote },
-			{ label: 'Редактировать', icon: 'edit', onclick: openEdit },
-			{ label: 'Удалить', icon: 'trash', danger: true, onclick: () => (confirmOpen = true) }
-		]} align="end">
+		<UiMenu bind:open={menuOpen} items={menuItems} align="end">
 			{#snippet trigger({ toggle })}
 				<button class="dots" onclick={toggle} aria-label="Действия с записью" aria-haspopup="menu" aria-expanded={menuOpen}>
 					<UiIcon name="moreVertical" size={18} />
@@ -270,6 +368,32 @@
 	li:first-child {
 		border-top: none;
 		padding-top: 0;
+	}
+	/* В режиме выделения чекбокс стоит первым — он же задаёт левый край колонки,
+	   по которому выравнивается «выбрать все» в панели над списком */
+	li.sel {
+		align-items: flex-start;
+		cursor: pointer;
+		/* Долгое нажатие не должно тянуть системное выделение текста */
+		user-select: none;
+		-webkit-user-select: none;
+		touch-action: manipulation;
+	}
+	li.sel :global(.check) {
+		margin-top: 7px;
+	}
+	li.selected {
+		background: var(--accent-soft);
+		box-shadow: -10px 0 0 var(--accent-soft), 10px 0 0 var(--accent-soft);
+		border-radius: var(--r-sm);
+	}
+	/* Исключённая из отчёта запись остаётся в ленте, но приглушена */
+	li.excluded .body {
+		opacity: 0.55;
+	}
+	.skip {
+		font-size: var(--fs-xs);
+		color: var(--dim);
 	}
 	.ic {
 		width: 32px;

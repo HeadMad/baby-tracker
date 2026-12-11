@@ -60,13 +60,15 @@
 					<button
 						class="item"
 						class:danger={item.danger}
-						role="menuitem"
+						role={item.check !== undefined ? 'menuitemcheckbox' : 'menuitem'}
+						aria-checked={item.check !== undefined ? !!item.check : undefined}
 						disabled={item.disabled}
 						onclick={() => pick(item)}
 					>
 						{#if item.icon}<UiIcon name={item.icon} size={17} />{/if}
 						<span>{item.label}</span>
 						{#if item.meta}<em>{item.meta}</em>{/if}
+						{#if item.check}<span class="mark" aria-hidden="true"><UiIcon name="check" size={16} /></span>{/if}
 					</button>
 				{/if}
 				{/each}
@@ -128,6 +130,11 @@
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+	/* Отметка состояния пункта: галочка справа, вне flex-растяжки текста */
+	.item span.mark {
+		flex: 0 0 auto;
+		color: var(--accent);
 	}
 	.item em {
 		font-style: normal;

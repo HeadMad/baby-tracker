@@ -48,7 +48,9 @@ export function buildDoctorReport(db, days = 3) {
 		const dayStr = dateToStr(day);
 		const d0 = parseDate(dayStr);
 		const d1 = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 23, 59, 59, 999);
-		const pick = (list, field = 'time') => (list || []).filter((e) => within(e[field], d0, d1));
+		/* noReport — запись вручную исключена родителем из отчёта: её нет ни в числах, ни в деталях */
+		const pick = (list, field = 'time') =>
+			(list || []).filter((e) => !e.noReport && within(e[field], d0, d1));
 
 		const sleeps = pick(db.sleep, 'start');
 		const feeds = pick(db.feedings, 'start');
@@ -108,15 +110,30 @@ export function buildDoctorReport(db, days = 3) {
 		lines.push('');
 	}
 
+	const keep = (e) => !e.noReport;
 	const totals = {
-		sleepMs: sumDur((db.sleep || []).filter((e) => within(e.start, from, to))),
-		feeds: (db.feedings || []).filter((e) => within(e.start, from, to)).length,
-		diapers: (db.diapers || []).filter((e) => within(e.time, from, to)).length
+		sleepMs: sumDur((db.sleep || []).filter((e) => keep(e) && within(e.start, from, to))),
+		feeds: (db.feedings || []).filter((e) => keep(e) && within(e.start, from, to)).length,
+		diapers: (db.diapers || []).filter((e) => keep(e) && within(e.time, from, to)).length
 	};
+
+	/* Отчёт неполный — врач должен это видеть, а не догадываться по округлым числам */
+	const skipped = (list, field = 'time') =>
+		(list || []).filter((e) => e.noReport && within(e[field], from, to)).length;
+	const skippedTotal = [
+		skipped(db.sleep, 'start'),
+		skipped(db.feedings, 'start'),
+		skipped(db.diapers),
+		skipped(db.symptoms),
+		skipped(db.baths, 'start'),
+		skipped(db.meals),
+		skipped(db.medLogs)
+	].reduce((a, n) => a + n, 0);
 	const dayCount = days;
 	lines.push(
 		`Итого в сутки: сон ≈ ${fmtDur(totals.sleepMs / dayCount)}, кормлений ${(totals.feeds / dayCount).toFixed(1)}, подгузников ${(totals.diapers / dayCount).toFixed(1)}`
 	);
+	if (skippedTotal) lines.push(`Не включено по просьбе родителя: ${skippedTotal} запис(ей).`);
 	lines.push('');
 	lines.push(`Отчёт подготовлен приложением «Малыш» (данные с устройства родителя).`);
 
