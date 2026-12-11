@@ -14,6 +14,7 @@
 	 * отображает, чтобы цифры не разошлись с лентой.
 	 */
 	import { base } from '$app/paths';
+	import { plural } from '$lib/js/Format/index.js';
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
@@ -192,15 +193,10 @@
 		});
 	});
 
-	/* Подпись над чипами. Приоритет у выделения записей: там справа стоят действия над
-	   ними. Если выделения нет, но выбраны теги — показываем, сколько тегов выбрано
-	   (не записей: чипы — это типы событий). Ничего не выбрано — подсказка про фильтр. */
-	const feedLabel = $derived(
-		selected.length
-			? `Выделено ${selected.length}`
-			: picked.length
-				? `Выбрано событий ${picked.length}`
-				: 'Фильтр событий'
+	/* Подпись над чипами — только про фильтр, чтобы не смешиваться с режимом выделения
+	   записей. Считаем выбранные теги (чипы — это типы событий), а не строки после фильтра. */
+	const filterLabel = $derived(
+		picked.length ? `Выбрано событий ${picked.length}` : 'Фильтр событий'
 	);
 
 	/* ═══ Режим выделения записей ═══ */
@@ -235,12 +231,6 @@
 	/* Снятие фильтра: чипы нужно «погасить», выделение записей не трогаем */
 	function clearPicked() {
 		picked = [];
-	}
-
-	/* «Сброс» над чипами: снимаем выделение и фильтры — лента возвращается к полному дню */
-	function resetAll() {
-		picked = [];
-		exitSelect();
 	}
 
 	/** Применить действие к выделенным: только к видимым строкам, у которых есть запись в базе */
@@ -411,59 +401,15 @@
 		</div>
 	{/if}
 
-	<!-- Строка над чипами, мелким шрифтом: слева состояние ленты, справа действия и сброс.
-	   Видна всегда — без выделения на месте счётчика стоит подсказка, а сбрасывать нечего,
-	   поэтому справа пусто (кроме режима выделения, где остаётся только чекбокс «все») -->
-	{#if selectMode || (chips.length && (tab === 'week' || showSummary))}
+	<!-- Строка над чипами, мелким шрифтом: слева состояние фильтра, справа его снятие.
+	   Выделение записей живёт отдельно — своей панелью внутри карточки ленты -->
+	{#if chips.length && (tab === 'week' || showSummary)}
 		<div class="feed-head">
 			<div class="fh-left">
-				{#if selectMode}
-					<UiCheck
-						checked={allSelected}
-						indeterminate={someSelected}
-						label="Выбрать все видимые записи"
-						onChange={toggleAll}
-					/>
-				{/if}
-				<span class="fh-label">{feedLabel}</span>
+				<span class="fh-label">{filterLabel}</span>
 			</div>
 
-			{#if selected.length}
-				<div class="sel-actions">
-					{#if hasHidden}
-						<button
-							type="button"
-							class="sel-btn"
-							onclick={() => ask('restore')}
-							title="Вернуть выделенные записи в отчёт"
-							aria-label="Вернуть в отчёт"
-						>
-							<UiIcon name="eye" size={15} /><span class="lbl">Вернуть</span>
-						</button>
-					{/if}
-					{#if hasVisible}
-						<button
-							type="button"
-							class="sel-btn"
-							onclick={() => ask('hide')}
-							title="Не включать выделенные записи в отчёт педиатру"
-							aria-label="Скрыть из отчёта"
-						>
-							<UiIcon name="eyeOff" size={15} /><span class="lbl">Скрыть</span>
-						</button>
-					{/if}
-					<button
-						type="button"
-						class="sel-btn danger"
-						onclick={() => ask('delete')}
-						title="Удалить выделенные записи"
-						aria-label="Удалить"
-					>
-						<UiIcon name="trash" size={15} /><span class="lbl">Удалить</span>
-					</button>
-					<button type="button" class="sel-link" onclick={resetAll}>Сброс</button>
-				</div>
-			{:else if picked.length}
+			{#if picked.length}
 				<div class="sel-actions">
 					<button
 						type="button"
@@ -501,8 +447,69 @@
 		{#if showTimeline}
 			<UiCard title={day === todayStr() ? 'Сегодня' : fmtDateHuman(day)} icon="book">
 				{#snippet aside()}
-					<span class="muted">{shownEvents.length} событий</span>
+					<span class="muted">
+						{shownEvents.length}
+						{plural(shownEvents.length, 'запись', 'записи', 'записей')}
+					</span>
 				{/snippet}
+
+				{#if selectMode}
+					<!-- Панель выделения живёт внутри карточки ленты: это действия над списком,
+						   и рядом с ним они читаются, а над чипами смешивались с фильтром -->
+					<div class="sel-bar">
+						<UiCheck
+							checked={allSelected}
+							indeterminate={someSelected}
+							label="Выбрать все видимые записи"
+							onChange={toggleAll}
+						/>
+						<span class="sel-count">Выделено {selected.length}</span>
+
+						<div class="sel-actions">
+							{#if hasHidden}
+								<button
+									type="button"
+									class="sel-btn"
+									onclick={() => ask('restore')}
+									title="Вернуть выделенные записи в отчёт"
+									aria-label="Вернуть в отчёт"
+								>
+									<UiIcon name="eye" size={15} /><span class="lbl">Вернуть</span>
+								</button>
+							{/if}
+							{#if hasVisible}
+								<button
+									type="button"
+									class="sel-btn"
+									onclick={() => ask('hide')}
+									title="Не включать выделенные записи в отчёт педиатру"
+									aria-label="Скрыть из отчёта"
+								>
+									<UiIcon name="eyeOff" size={15} /><span class="lbl">Скрыть</span>
+								</button>
+							{/if}
+							<button
+								type="button"
+								class="sel-btn danger"
+								onclick={() => ask('delete')}
+								title="Удалить выделенные записи"
+								aria-label="Удалить"
+							>
+								<UiIcon name="trash" size={15} /><span class="lbl">Удалить</span>
+							</button>
+							<!-- Выход из режима — крестиком: слово «Сброс» уже занято фильтром над чипами -->
+							<button
+								type="button"
+								class="sel-btn ghost"
+								onclick={exitSelect}
+								title="Снять выделение"
+								aria-label="Снять выделение"
+							>
+								<UiIcon name="x" size={15} />
+							</button>
+						</div>
+					</div>
+				{/if}
 
 				{#if shownEvents.length}
 					<ul class="feed">
@@ -621,6 +628,25 @@
 		flex-wrap: nowrap;
 		min-height: 32px;
 		margin-bottom: var(--sp-3);
+	}
+	/* Панель выделения внутри карточки: та же строка, что была снаружи, но с отбивкой
+	   от заголовка карточки и линией снизу — она отделяет действия от списка */
+	.sel-bar {
+		display: flex;
+		align-items: center;
+		gap: var(--sp-3);
+		flex-wrap: nowrap;
+		min-height: 32px;
+		margin-bottom: var(--sp-4);
+		padding-bottom: var(--sp-3);
+		border-bottom: 1px solid var(--border);
+	}
+	.sel-count {
+		font-size: var(--fs-xs);
+		font-weight: 600;
+		color: var(--dim);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
 	}
 	.fh-left {
 		display: inline-flex;
