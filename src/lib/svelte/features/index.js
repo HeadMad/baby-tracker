@@ -4,7 +4,6 @@
 export { default as AppTabBar } from './AppTabBar/index.js';
 export { default as AppHeader } from './AppHeader/index.js';
 export { default as BellMenu } from './BellMenu/index.js';
-export { default as HeaderModules } from './HeaderModules/index.js';
 
 /* профили */
 export { default as AvatarPicker } from './AvatarPicker/index.js';
@@ -22,6 +21,7 @@ export { default as SymptomsCard } from './SymptomsCard/index.js';
 export { default as MealsCard } from './MealsCard/index.js';
 export { default as WaterCard } from './WaterCard/index.js';
 export { default as NotesCard } from './NotesCard/index.js';
+export { default as NoiseCard } from './NoiseCard/index.js';
 export { default as RemindersCard } from './RemindersCard/index.js';
 export { default as GenericCard } from './GenericCard/index.js';
 

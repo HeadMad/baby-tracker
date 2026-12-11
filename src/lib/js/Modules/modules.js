@@ -20,19 +20,13 @@
 /* ─────────────────────── Блоки страницы настроек ─────────────────────── */
 
 export const BLOCKS = {
-	header: {
-		key: 'header',
-		label: 'Общие',
-		icon: 'moreVertical',
-		hint: 'Кнопки в шапке: меню из трёх точек справа от колокольчика'
-	},
 	child: { key: 'child', label: 'Дети', icon: 'baby', hint: 'Карточки на экране детей' },
 	parent: { key: 'parent', label: 'Родители', icon: 'mom', hint: 'Карточки на экране родителей' },
 	stats: { key: 'stats', label: 'Статистика', icon: 'chart', hint: 'Сводки в дневнике' }
 };
 
 /** Порядок блоков на экране настроек */
-export const BLOCK_ORDER = ['header', 'child', 'parent', 'stats'];
+export const BLOCK_ORDER = ['child', 'parent', 'stats'];
 
 /* ─────────────────────── Типы полей настроек ─────────────────────── */
 
@@ -75,18 +69,6 @@ const OWNER_OPTIONS = [
 /* ─────────────────────── Реестр типов ─────────────────────── */
 
 export const MODULE_TYPES = {
-	/* ── Общие модули шапки ── */
-	noise: {
-		id: 'noise',
-		block: 'header',
-		label: 'Белый шум',
-		title: 'Белый шум',
-		icon: 'noise',
-		view: 'noise',
-		description: 'Пункт в меню шапки: открывает шторку с шумом, громкостью и запуском.',
-		settings: []
-	},
-
 	/* ── Дети ── */
 	sleep: {
 		id: 'sleep',
@@ -190,6 +172,16 @@ export const MODULE_TYPES = {
 			f.icons('icon', 'Иконка', 'bell', ICON_OPTIONS)
 		]
 	},
+	/* Шум был пунктом меню шапки — теперь такая же карточка родителей, как заметки и напоминания */
+	noise: {
+		id: 'noise',
+		block: 'parent',
+		label: 'Белый шум',
+		title: 'Белый шум',
+		icon: 'noise',
+		description: 'Карточка на экране родителей: вид шума, громкость и запуск на всю ночь.',
+		settings: []
+	},
 	notes: {
 		id: 'notes',
 		block: 'parent',
@@ -288,11 +280,6 @@ export function hasSettings(instance) {
 /** Универсальный модуль (конструктор) */
 export function isGeneric(instance) {
 	return !!typeOf(instance.type)?.generic;
-}
-
-/** Что открывает модуль шапки: 'noise' — шторка шума, иначе null */
-export function viewOf(instance) {
-	return typeOf(instance.type)?.view || null;
 }
 
 /** Заголовок по умолчанию для нового модуля блока */

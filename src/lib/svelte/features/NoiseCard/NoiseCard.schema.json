@@ -1,0 +1,20 @@
+{
+  "name": "NoiseCard",
+  "type": "feature",
+  "framework": "svelte5",
+  "description": "Белый шум: вид, громкость и запуск. Карточка экрана родителей",
+  "props": [
+    { "name": "title", "type": "string", "default": "Белый шум", "description": "Заголовок карточки из настроек модуля" },
+    { "name": "cardId", "type": "string", "default": "", "description": "id экземпляра модуля — по нему запоминается свёрнутость" }
+  ],
+  "imports": [
+    { "name": "UiCard", "from": "$lib/svelte/ui/UiCard/index.js" },
+    { "name": "UiChip", "from": "$lib/svelte/ui/UiChip/index.js" },
+    { "name": "UiButton", "from": "$lib/svelte/ui/UiButton/index.js" },
+    { "name": "noiseState", "from": "$lib/svelte/state/index.js" },
+    { "name": "NOISE_KINDS", "from": "$lib/js/Db/index.js" }
+  ],
+  "state": {
+    "noiseState": ["kind", "volume", "playing", "supported", "setKind", "setVolume", "toggle"]
+  }
+}

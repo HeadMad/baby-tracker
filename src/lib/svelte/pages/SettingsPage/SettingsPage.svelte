@@ -14,6 +14,7 @@
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import ModuleList from '$lib/svelte/features/ModuleList/index.js';
+	import AppHeader from '$lib/svelte/features/AppHeader/index.js';
 	import { trackerState, toastState, noiseState, uiState } from '$lib/svelte/state/index.js';
 	import { BLOCK_ORDER } from '$lib/js/Modules/index.js';
 	import { THEMES, applyTheme, nextTheme, themeIcon } from '$lib/js/Theme/index.js';
@@ -31,6 +32,13 @@
 		trackerState.patchSettings({ theme: next });
 		applyTheme(next);
 	}
+
+	/* Тема — действие страницы в шапке: та же круглая кнопка, что и колокольчик */
+	const themeAction = $derived({
+		icon: themeIcon(settings.theme),
+		label: `Тема: ${THEMES[settings.theme]?.label ?? 'Тёмная'}, переключить`,
+		onclick: cycleTheme
+	});
 
 	function importFile(e) {
 		const file = e.currentTarget.files?.[0];
@@ -57,18 +65,9 @@
 	}
 </script>
 
+<AppHeader title="Настройки" action={themeAction} />
+
 <div class="page-enter">
-	<div class="page-head">
-		<h2 class="page-title">Настройки</h2>
-		<button
-			class="theme-btn"
-			onclick={cycleTheme}
-			title="Тема: {THEMES[settings.theme]?.label ?? 'Тёмная'}"
-			aria-label="Тема: {THEMES[settings.theme]?.label ?? 'Тёмная'}, переключить"
-		>
-			<UiIcon name={themeIcon(settings.theme)} size={20} />
-		</button>
-	</div>
 	<p class="lead muted">
 		Приложение собирается как конструктор: включите модули, перетащите их в нужном
 		порядке — так они и встанут на страницах.
@@ -169,31 +168,6 @@
 		flex-direction: column;
 		gap: var(--sp-6);
 		padding-bottom: var(--sp-12);
-	}
-	.page-head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-	}
-	.page-title {
-		font-size: var(--fs-2xl);
-		font-weight: 700;
-		color: var(--text);
-		margin: 0;
-	}
-	.theme-btn {
-		width: 40px;
-		height: 40px;
-		border-radius: 50%;
-		display: grid;
-		place-items: center;
-		background: var(--card2);
-		border: none;
-		color: var(--text);
-		cursor: pointer;
-	}
-	.theme-btn:active {
-		transform: scale(0.95);
 	}
 	.lead {
 		font-size: var(--fs-md);

@@ -1,32 +1,38 @@
 <script>
 	/**
-	 * AppHeader — единственная шапка приложения.
+	 * AppHeader — единственная шапка приложения, одна на все страницы.
 	 *
-	 * Одинаковая у детей и у родителей: отличие только в том, чей профиль слева
-	 * и какой список открывает поповер. Слева — аватарка и имя (без стрелки:
-	 * она намекала на переход, а перехода нет), справа — колокольчик уведомлений
-	 * и, если в настройках включены общие модули, «три точки» с их меню.
+	 * Устроена одинаково везде: слева — то, что обозначает страницу (профиль ребёнка/родителя
+	 * или её заголовок), справа — действие страницы, если оно есть, и всегда колокольчик
+	 * уведомлений. Меню «три точки» убрано вместе с блоком общих модулей: единственный его
+	 * пункт (белый шум) переехал карточкой на экран родителей.
 	 *
-	 * Колокольчик — не модуль: уведомления есть всегда. Модули (например, белый шум)
-	 * живут в меню из трёх точек и открываются шторкой снизу.
+	 * Отступы не свои: шапка лежит внутри `.app-main`, поэтому поля от краёв окна у неё те же,
+	 * что у карточек под ней. Свой вклад — только зазор до контента (`--sp-6`), тоже одинаковый.
+	 *
+	 * Два вида левой части:
+	 *   • профиль (scope) — аватарка и имя, клик открывает переключение профилей;
+	 *   • заголовок (title) — у страниц без профиля: «Дневник», «Настройки».
 	 */
 	import UiAvatar from '$lib/svelte/ui/UiAvatar/index.js';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import UiMenu from '$lib/svelte/ui/UiMenu/index.js';
 	import BellMenu from '../BellMenu/index.js';
-	import HeaderModules from '../HeaderModules/index.js';
 	import { trackerState, uiState } from '$lib/svelte/state/index.js';
 	import { ageLabel } from '$lib/js/Format/index.js';
 
-	/** 'child' — экран детей, 'parent' — экран родителей. Всё остальное одинаково */
-	let { scope = 'child' } = $props();
+	/**
+	 * scope — чей профиль слева ('child' | 'parent'); title — заголовок страницы вместо профиля;
+	 * subtitle — вторая строка; action — { icon, label, onclick } — кнопка слева от колокольчика.
+	 */
+	let { scope = 'child', title = '', subtitle = '', action = null } = $props();
 
 	const child = $derived(trackerState.activeChild);
 	const parent = $derived(trackerState.activeParent);
 
 	const person = $derived(scope === 'child' ? child : parent);
 	const name = $derived(person?.name || (scope === 'child' ? 'Малыш' : 'Родитель'));
-	const subtitle = $derived(
+	const line = $derived(
 		scope === 'child' ? `Возраст: ${ageLabel(child?.birthDate)}` : parent?.status || ''
 	);
 	const icon = $derived(scope === 'child' ? 'baby' : 'mom');
@@ -68,47 +74,56 @@
 						icon: 'edit',
 						onclick: () => uiState.openParent(parent?.id)
 					},
-					{ label: 'Добавить родителя', icon: 'plus', onclick: () => uiState.openParent(null) },
-					{ separator: true },
-					trackerState.auth.status === 'signed'
-						? { label: 'Выйти', icon: 'x', onclick: () => trackerState.signOut() }
-						: { label: 'Войти', icon: 'shield', onclick: () => uiState.openAuth() }
+					{ label: 'Добавить родителя', icon: 'plus', onclick: () => uiState.openParent(null) }
 				]
 	);
 </script>
 
 <header class="app-header">
-	<div class="header-row">
+	{#if title}
+		<div class="head-txt">
+			<h1>{title}</h1>
+			{#if subtitle}<span class="muted">{subtitle}</span>{/if}
+		</div>
+	{:else}
 		<UiMenu bind:open {items}>
 			{#snippet trigger({ toggle })}
-				<button class="header-id" onclick={toggle} aria-haspopup="menu" aria-expanded={open}>
+				<button class="head-id" onclick={toggle} aria-haspopup="menu" aria-expanded={open}>
 					<UiAvatar avatar={person?.avatar} size={44} {icon} {tone} />
-					<span class="header-txt">
+					<span class="head-txt">
 						<h1>{name}</h1>
-						{#if subtitle}<span class="muted">{subtitle}</span>{/if}
+						{#if line}<span class="muted">{line}</span>{/if}
 					</span>
 				</button>
 			{/snippet}
 		</UiMenu>
+	{/if}
 
-		<div class="header-actions">
-			<BellMenu />
-			<HeaderModules />
-		</div>
+	<div class="head-actions">
+		{#if action}
+			<button
+				class="icon-btn"
+				onclick={action.onclick}
+				aria-label={action.label}
+				title={action.label}
+			>
+				<UiIcon name={action.icon} size={20} />
+			</button>
+		{/if}
+		<BellMenu />
 	</div>
 </header>
 
 <style>
+	/* Полей по краям нет: их даёт .app-main, иначе шапка съезжала вправо относительно карточек */
 	.app-header {
-		padding: var(--sp-6) var(--sp-7) var(--sp-2);
-	}
-	.header-row {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--sp-4);
+		margin-bottom: var(--sp-6);
 	}
-	.header-id {
+	.head-id {
 		display: flex;
 		align-items: center;
 		gap: var(--sp-5);
@@ -120,7 +135,7 @@
 		text-align: left;
 		cursor: pointer;
 	}
-	.header-txt {
+	.head-txt {
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
@@ -134,11 +149,12 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
-	.header-txt .muted {
+	.head-txt .muted {
 		font-size: var(--fs-sm);
 	}
-	.header-actions {
+	.head-actions {
 		display: flex;
+		align-items: center;
 		gap: var(--sp-3);
 		flex-shrink: 0;
 	}

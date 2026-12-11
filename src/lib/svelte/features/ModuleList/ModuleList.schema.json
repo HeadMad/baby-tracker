@@ -36,7 +36,7 @@
   "props": [
     {
       "name": "block",
-      "type": "'header'|'child'|'parent'|'stats'",
+      "type": "'child'|'parent'|'stats'",
       "required": true,
       "description": "Module list block for settings screen"
     }

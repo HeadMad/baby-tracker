@@ -118,6 +118,25 @@
 	width: 100%;
 }
 
+/* Круглая кнопка-иконка шапки: колокольчик и действие страницы одного размера */
+.icon-btn {
+	position: relative;
+	width: 40px;
+	height: 40px;
+	flex-shrink: 0;
+	display: grid;
+	place-items: center;
+	border: none;
+	border-radius: 50%;
+	background: var(--card2);
+	color: var(--text);
+	cursor: pointer;
+}
+
+.icon-btn:active {
+	transform: scale(0.95);
+}
+
 .card .btn-block + .btn-block {
 	margin-top: var(--sp-5);
 }

@@ -316,10 +316,6 @@
       "collections": {
         "type": "object",
         "description": "Single source of truth for tracker state and localStorage sync"
-      },
-      "headerModules": {
-        "type": "function",
-        "description": "Single source of truth for tracker state and localStorage sync"
       }
     }
   },

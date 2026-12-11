@@ -2,7 +2,7 @@
   "name": "AppHeader",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Main application header with child avatar and quick actions",
+  "description": "Единая шапка всех страниц: профиль или заголовок слева, действие страницы и колокольчик справа",
   "imports": [
     {
       "name": "UiAvatar",
@@ -19,10 +19,6 @@
     {
       "name": "BellMenu",
       "from": "$lib/svelte/features/BellMenu/index.js"
-    },
-    {
-      "name": "HeaderModules",
-      "from": "$lib/svelte/features/HeaderModules/index.js"
     },
     {
       "name": "trackerState",
@@ -42,8 +38,29 @@
       "name": "scope",
       "type": "'child'|'parent'",
       "required": false,
-      "description": "Main application header with child avatar and quick actions",
+      "description": "Чей профиль слева: ребёнок или родитель",
       "defaultValue": "'child'"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "description": "Заголовок страницы вместо профиля (Дневник, Настройки)",
+      "defaultValue": "''"
+    },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "required": false,
+      "description": "Вторая строка под заголовком",
+      "defaultValue": "''"
+    },
+    {
+      "name": "action",
+      "type": "{ icon: string, label: string, onclick: () => void }|null",
+      "required": false,
+      "description": "Кнопка страницы слева от колокольчика",
+      "defaultValue": "null"
     }
   ]
 }

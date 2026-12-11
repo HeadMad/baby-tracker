@@ -69,5 +69,5 @@
     "noiseState.toggle()",
     "navigator.serviceWorker.register()"
   ],
-  "rendered": "<div class=\"app\"> → main {@render children()} + AppTabBar + ToastHost + NoiseSheet + RemindersSheet"
+  "rendered": "<div class=\"app\"> → main {@render children()} + AppTabBar + ToastHost"
 }

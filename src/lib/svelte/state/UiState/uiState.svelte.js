@@ -13,9 +13,6 @@ export default function createUiState() {
 	/** id модуля, чьи настройки открыты в модалке; null — закрыто */
 	let moduleSettingsId = $state(null);
 
-	/** id модуля шапки, открытого шторкой; null — закрыто */
-	let headerModuleId = $state(null);
-
 	/** 'child' | 'parent' | 'auth' | null */
 	let modal = $state(null);
 
@@ -28,14 +25,6 @@ export default function createUiState() {
 
 	const closeModuleSettings = () => {
 		moduleSettingsId = null;
-	};
-
-	const openHeaderModule = (id) => {
-		headerModuleId = id;
-	};
-
-	const closeHeaderModule = () => {
-		headerModuleId = null;
 	};
 
 	const openChild = (id = null) => {
@@ -63,12 +52,6 @@ export default function createUiState() {
 		},
 		openModuleSettings,
 		closeModuleSettings,
-
-		get headerModuleId() {
-			return headerModuleId;
-		},
-		openHeaderModule,
-		closeHeaderModule,
 
 		get modal() {
 			return modal;

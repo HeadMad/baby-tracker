@@ -10,7 +10,6 @@
 	import AuthModal from '$lib/svelte/features/AuthModal/index.js';
 	import ModuleSettingsHost from '$lib/svelte/features/ModuleSettingsHost/index.js';
 	import ToastHost from '$lib/svelte/widgets/ToastHost/index.js';
-	import HeaderModuleHost from '$lib/svelte/widgets/HeaderModuleHost/index.js';
 
 	let { children } = $props();
 
@@ -50,7 +49,6 @@
 <!-- Оверлеи: одна точка правды в uiState, поэтому любые карточки и шапки
      открывают одни и те же формы -->
 <ModuleSettingsHost />
-<HeaderModuleHost />
 {#if uiState.modal === 'child'}
 	<ChildEditModal onclose={uiState.close} />
 {:else if uiState.modal === 'parent'}

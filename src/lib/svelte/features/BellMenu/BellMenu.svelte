@@ -31,7 +31,7 @@
 
 <UiMenu bind:open align="end" wide>
 	{#snippet trigger({ toggle })}
-		<button class="round" onclick={toggle} aria-label="Уведомления" aria-expanded={open}>
+		<button class="icon-btn" onclick={toggle} aria-label="Уведомления" aria-expanded={open}>
 			<UiIcon name="bell" size={20} />
 			{#if pending > 0}<span class="badge">{pending}</span>{/if}
 		</button>
@@ -73,22 +73,7 @@
 </UiMenu>
 
 <style>
-	.round {
-		position: relative;
-		width: 44px;
-		height: 44px;
-		border-radius: 50%;
-		display: grid;
-		place-items: center;
-		background: var(--card2);
-		border: none;
-		color: var(--text);
-		cursor: pointer;
-	}
-	.round:active {
-		transform: scale(0.95);
-	}
-	.badge {
+		.badge {
 		position: absolute;
 		top: 4px;
 		right: 4px;

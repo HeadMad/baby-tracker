@@ -44,7 +44,7 @@
 - `UiToggle/` (`UiToggle.svelte`) — Custom toggle switch with side labels and icon thumb
 
 ## src/lib/svelte/features/
-- `AppHeader/` (`AppHeader.svelte`) — Main application header with child avatar and quick actions
+- `AppHeader/` (`AppHeader.svelte`) — Единая шапка всех страниц: профиль или заголовок слева, действие страницы
 - `AppTabBar/` (`AppTabBar.svelte`) — Bottom navigation bar for main app sections
 - `AuthModal/` (`AuthModal.svelte`) — Authentication form with email code verification
 - `AvatarPicker/` (`AvatarPicker.svelte`) — Avatar picker component with preview and selection
@@ -55,7 +55,6 @@
 - `DiaryRow/` (`DiaryRow.svelte`) — Строка ленты дневника: меню с примечанием, правкой, скрытием из отчёта
 - `FeedCard/` (`FeedCard.svelte`) — Модуль «Кормление»: таймеры груди с настройкой «двумя одновременно» и бутылочка
 - `GenericCard/` (`GenericCard.svelte`) — Generic wrapper card for tracker modules
-- `HeaderModules/` (`HeaderModules.svelte`) — Header modules settings menu popover
 - `MealsCard/` (`MealsCard.svelte`) — Mom nutrition tracking card component
 - `MedsCard/` (`MedsCard.svelte`) — Medication and vitamins tracking card component
 - `ModuleList/` (`ModuleList.svelte`) — Module list block for settings screen
@@ -63,6 +62,7 @@
 - `ModuleRow/` (`ModuleRow.svelte`) — Module row item component for settings drag and drop
 - `ModuleSettingsForm/` (`ModuleSettingsForm.svelte`) — Module configuration settings form component
 - `ModuleSettingsHost/` (`ModuleSettingsHost.svelte`) — Host container for module settings modal
+- `NoiseCard/` (`NoiseCard.svelte`) — Белый шум: вид, громкость и запуск
 - `NotesCard/` (`NotesCard.svelte`) — Mom notes list tracking card component
 - `ParentEditModal/` (`ParentEditModal.svelte`) — Parent profile edit modal component
 - `RemindersCard/` (`RemindersCard.svelte`) — Reminders module card component
@@ -71,8 +71,6 @@
 - `WaterCard/` (`WaterCard.svelte`) — Mom water intake tracking card component
 
 ## src/lib/svelte/widgets/
-- `HeaderModuleHost/` (`HeaderModuleHost.svelte`) — Header module settings modal host container
-- `NoiseSheet/` (`NoiseSheet.svelte`) — Noise generator bottom sheet with volume and sleep timer
 - `ToastHost/` (`ToastHost.svelte`) — Toast notifications container host
 
 ## src/lib/svelte/pages/

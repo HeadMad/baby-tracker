@@ -25,6 +25,7 @@
 	import UiSheet from '$lib/svelte/ui/UiSheet/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
 	import DiaryRow from '$lib/svelte/features/DiaryRow/index.js';
+	import AppHeader from '$lib/svelte/features/AppHeader/index.js';
 	import { trackerState, toastState, clockState } from '$lib/svelte/state/index.js';
 	import { collectDayEvents, daySummary } from '$lib/js/Diary/diary.js';
 	import { buildDoctorReport } from '$lib/js/Report/report.js';
@@ -353,6 +354,13 @@
 
 	let reportOpen = $state(false);
 
+	/* Кнопка отчёта — обычное действие страницы в шапке: та же круглая кнопка, что и колокольчик */
+	const reportAction = {
+		icon: 'chart',
+		label: 'Отчёт для педиатра',
+		onclick: () => (reportOpen = true)
+	};
+
 	/** Текст отчёта пересобирается вместе с базой: его видит врач, а не только буфер обмена */
 	const reportText = $derived.by(() => {
 		void clockState.now;
@@ -380,22 +388,9 @@
 	}
 </script>
 
-<div class="page-enter">
-	<div class="page-head">
-		<div class="head-txt">
-			<h2 class="page-title">Дневник</h2>
-			<p class="lead muted">{child?.name || 'Малыш'}</p>
-		</div>
-		<button
-			class="head-btn"
-			onclick={() => (reportOpen = true)}
-			aria-label="Отчёт для педиатра"
-			title="Отчёт для педиатра"
-		>
-			<UiIcon name="chart" size={20} />
-		</button>
-	</div>
+<AppHeader title="Дневник" subtitle={child?.name || 'Малыш'} action={reportAction} />
 
+<div class="page-enter">
 	<div class="tabs">
 		<UiSegmented bind:value={tab} options={tabs} ariaLabel="Вкладка дневника" />
 	</div>
@@ -605,41 +600,6 @@
 </UiSheet>
 
 <style>
-	.page-head {
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: var(--sp-4);
-	}
-	.head-txt {
-		min-width: 0;
-	}
-	/* заголовок и имя ребёнка держим плотной парой — кнопка отчёта справа не должна их разгонять */
-	.head-txt .page-title {
-		margin: var(--sp-2) 0 2px;
-	}
-	.head-txt .lead {
-		margin: 0 0 14px;
-	}
-	.head-btn {
-		width: 40px;
-		height: 40px;
-		flex-shrink: 0;
-		border-radius: 50%;
-		display: grid;
-		place-items: center;
-		background: var(--card);
-		border: 1px solid var(--border);
-		color: var(--dim);
-		cursor: pointer;
-		transition:
-			color var(--dur-fast) ease,
-			background var(--dur-fast) ease;
-	}
-	.head-btn:active {
-		background: var(--card2);
-		color: var(--accent);
-	}
 	/* контейнер ленты: сами строки рисует DiaryRow */
 	/* Строка над чипами — тонкая, во всю ширину: слева состояние ленты, справа действия
 	   и «Сброс». Не переносится; на узких экранах у кнопок остаются только иконки */

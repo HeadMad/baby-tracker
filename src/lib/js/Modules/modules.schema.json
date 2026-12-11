@@ -125,20 +125,6 @@
       }
     },
     {
-      "name": "viewOf",
-      "description": "Pluggable modules registry",
-      "parameters": [
-        {
-          "name": "instance",
-          "type": "object"
-        }
-      ],
-      "returns": {
-        "type": "string|null",
-        "description": "Pluggable modules registry"
-      }
-    },
-    {
       "name": "newModuleTitle",
       "description": "Pluggable modules registry",
       "parameters": [

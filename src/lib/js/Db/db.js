@@ -111,7 +111,6 @@ function instance(type, block, settings = {}) {
 		id: uid(),
 		block,
 		enabled: true,
-		slot: block === 'header' ? 'header' : 'page',
 		type,
 		settings: { ...defaultSettings(type), ...settings }
 	};
@@ -120,7 +119,6 @@ function instance(type, block, settings = {}) {
 /** Начальная раскладка: то, что раньше было захардкожено по страницам */
 export function defaultLayout() {
 	return {
-		header: [instance('noise', 'header')],
 		child: [
 			instance('sleep', 'child'),
 			instance('feed', 'child'),
@@ -134,7 +132,8 @@ export function defaultLayout() {
 			instance('water', 'parent'),
 			instance('reminders', 'parent'),
 			instance('meds', 'parent', { owner: 'parent', title: 'Лекарства' }),
-			instance('notes', 'parent')
+			instance('notes', 'parent'),
+			instance('noise', 'parent')
 		],
 		stats: [instance('summary', 'stats'), instance('timeline', 'stats')]
 	};
@@ -400,7 +399,6 @@ function cleanInstance(x, block) {
 		type: x.type,
 		block,
 		enabled: x.enabled !== false,
-		slot: block === 'header' ? 'header' : 'page',
 		settings: { ...defaultSettings(x.type), ...(x.settings && typeof x.settings === 'object' ? x.settings : {}) }
 	};
 }
@@ -473,18 +471,22 @@ export function migrate(raw) {
 	const def = defaultLayout();
 	const srcLayout = src.layout && typeof src.layout === 'object' ? src.layout : null;
 	if (srcLayout) {
-		for (const block of ['child', 'parent', 'stats', 'header']) {
+		for (const block of ['child', 'parent', 'stats']) {
 			const list = Array.isArray(srcLayout[block]) ? srcLayout[block] : [];
 			const cleaned = list.map((x) => cleanInstance(x, block)).filter(Boolean);
 			db.layout[block] = cleaned.length ? cleaned : def[block];
 		}
 
-		/* Белый шум раньше жил кнопкой в блоке детей — переносим в общие модули шапки.
-		   Колокольчик был модулем, теперь это неотключаемая часть шапки: запись отсеялась
-		   в cleanInstance, потому что типа bell больше нет. */
-		const noiseWasInChild = (srcLayout.child || []).some((m) => m?.type === 'noise');
-		if (noiseWasInChild && !db.layout.header.some((m) => m.type === 'noise')) {
-			db.layout.header = [...db.layout.header, cleanInstance({ type: 'noise' }, 'header')];
+		/* v8: блок «Общие» убран — белый шум стал карточкой родителей. Старые базы ещё хранят
+		   layout.header, поэтому переносим оттуда шум один раз (после этой загрузки блока в базе
+		   уже не будет). Колокольчик когда-то был модулем, но его запись отсеялась в cleanInstance:
+		   типа bell больше нет. */
+		const oldHeader = Array.isArray(srcLayout.header) ? srcLayout.header : [];
+		if (oldHeader.length) {
+			const noiseWasOn = oldHeader.some((m) => m?.type === 'noise' && m.enabled !== false);
+			const noiseInParent = db.layout.parent.find((m) => m.type === 'noise');
+			if (noiseInParent) noiseInParent.enabled = noiseWasOn;
+			else if (noiseWasOn) db.layout.parent.push(cleanInstance({ type: 'noise' }, 'parent'));
 		}
 	} else {
 		// v1: settings.modules { noise, bell, bath, medschild, medsmom, water, notes }

@@ -198,17 +198,9 @@ export default function createTrackerState() {
 
 	const layout = $derived(db.layout);
 
-	/**
-	 * Модули блока header — то, что живёт в меню «три точки» справа от колокольчика.
-	 * Колокольчик сюда не входит: уведомления есть всегда, это не модуль.
-	 */
-	function headerModules() {
-		return (db.layout.header || []).filter((m) => m.enabled);
-	}
-
 	/** Модули блока, которые рендерятся как карточки */
 	function pageModules(block) {
-		return (db.layout[block] || []).filter((m) => m.slot !== 'header' && m.enabled);
+		return (db.layout[block] || []).filter((m) => m.enabled);
 	}
 
 	/** Все модули блока, включая выключенные — для экрана настроек */
@@ -269,7 +261,6 @@ export default function createTrackerState() {
 			type,
 			block,
 			enabled: true,
-			slot: meta.slot || 'page',
 			settings
 		});
 
@@ -765,7 +756,7 @@ export default function createTrackerState() {
 		/* Сначала типовой модуль, потом старый конструктор `reminder`:
 		   записи без moduleId должны найти свой список на прошлой раскладке. */
 		for (const type of ['reminders', 'reminder']) {
-			for (const block of ['child', 'parent', 'header']) {
+			for (const block of ['child', 'parent', 'stats']) {
 				const found = (db.layout[block] || []).find(
 					(m) => m.type === type && m.enabled !== false
 				);
@@ -866,7 +857,6 @@ export default function createTrackerState() {
 		get layout() {
 			return layout;
 		},
-		headerModules,
 		pageModules,
 		allModules,
 		findModule,

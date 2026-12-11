@@ -44,16 +44,8 @@
         "type": "function",
         "description": "Transient UI state for open menus, active tabs, and modals"
       },
-      "headerModuleId": {
+      "moduleSettingsId": {
         "type": "string|null",
-        "description": "Transient UI state for open menus, active tabs, and modals"
-      },
-      "openHeaderModule": {
-        "type": "function",
-        "description": "Transient UI state for open menus, active tabs, and modals"
-      },
-      "closeHeaderModule": {
-        "type": "function",
         "description": "Transient UI state for open menus, active tabs, and modals"
       }
     }
