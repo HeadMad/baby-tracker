@@ -11,6 +11,7 @@
 - `Image/` (`image.js`) — Local profile image processor: canvas compression and data URL
 - `Modules/` (`modules.js`) — Pluggable modules registry
 - `Noise/` (`noise.js`) — Web Audio sound generator: white/pink/brown noise and heartbeat
+- `Notifications/` (`notifications.js`) — Notification feed for the header bell: missed and upcoming events from
 - `Report/` (`report.js`) — Plain text pediatrician report generator for N days
 - `Stats/` (`stats.js`) — Numeric data series for reports charts grouped by module type
 - `Storage/` (`storage.js`) — Safe localStorage wrapper with quota handling
@@ -49,7 +50,7 @@
 - `AuthModal/` (`AuthModal.svelte`) — Authentication form with email code verification
 - `AvatarPicker/` (`AvatarPicker.svelte`) — Avatar picker component with preview and selection
 - `BathCard/` (`BathCard.svelte`) — Bath event tracking card component
-- `BellMenu/` (`BellMenu.svelte`) — Header notification bell menu popover
+- `BellMenu/` (`BellMenu.svelte`) — Header notification bell popover with missed and scheduled tabs
 - `ChildEditModal/` (`ChildEditModal.svelte`) — Child profile edit modal component
 - `DiaperCard/` (`DiaperCard.svelte`) — Diaper change tracking card component
 - `DiaryRow/` (`DiaryRow.svelte`) — Строка ленты дневника: меню с примечанием, правкой, скрытием из отчёта

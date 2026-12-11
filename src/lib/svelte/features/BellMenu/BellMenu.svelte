@@ -1,79 +1,177 @@
 <script>
 	/**
-	 * BellMenu — колокольчик в шапке с попапом уведомлений.
+	 * BellMenu — колокольчик в шапке с поповером уведомлений.
 	 *
-	 * Раньше колокольчик открывал шторку с формой создания напоминания. Формы здесь
-	 * больше нет: напоминания создаются в модуле «Напоминания» на экране родителей,
-	 * как препараты в аптечке. Колокольчик показывает только то, что уже есть —
-	 * список и то, что наступило.
+	 * Две вкладки:
+	 *   • «Пропущенные» — запланированные, но вовремя не принятые события: приём лекарств,
+	 *     напоминания. Вкладка появляется только если такие события есть; бейдж на колокольчике
+	 *     считает именно их.
+	 *   • «Запланированные» — все предстоящие события.
+	 *
+	 * Сама лента собирается в `js/Notifications`: компонент не решает, что «просрочено» —
+	 * он только рисует и вызывает действия стора.
 	 *
 	 * Колокольчик не является модулем: его нельзя выключить в настройках, потому что
 	 * это часть шапки, а не карточка.
 	 */
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import UiMenu from '$lib/svelte/ui/UiMenu/index.js';
-	import { trackerState } from '$lib/svelte/state/index.js';
+	import { trackerState, toastState, clockState } from '$lib/svelte/state/index.js';
+	import { buildBellFeed } from '$lib/js/Notifications/index.js';
 	import { fmtT, fmtDateHuman, eventDay, todayStr } from '$lib/js/Date/index.js';
+	import { fmtDur } from '$lib/js/Format/index.js';
 
 	let open = $state(false);
+	/** 'missed' | 'upcoming' */
+	let tab = $state('upcoming');
 
-	const pending = $derived(trackerState.pendingReminders.length);
+	const feed = $derived.by(() => {
+		/* Тикающее «сейчас» как зависимость: событие переезжает из предстоящих в пропущенные само */
+		void clockState.now;
+		return buildBellFeed(trackerState.db, clockState.now);
+	});
 
-	const list = $derived(
-		[...trackerState.db.reminders].sort((a, b) => new Date(a.time) - new Date(b.time))
-	);
+	const missed = $derived(feed.missed);
+	const upcoming = $derived(feed.upcoming);
+	const hasMissed = $derived(missed.length > 0);
+	const list = $derived(tab === 'missed' ? missed : upcoming);
+
+	/* Отметили последнее пропущенное — вкладки больше нет, показываем предстоящие */
+	$effect(() => {
+		if (tab === 'missed' && !hasMissed) tab = 'upcoming';
+	});
+
+	function toggleSheet(toggle) {
+		tab = hasMissed ? 'missed' : 'upcoming';
+		toggle();
+	}
+
+	function take(item) {
+		trackerState.takeMed(item.owner, item.refId);
+		toastState.push(`${item.title} — приём записан`, 'ok');
+	}
 
 	const dayLabel = (iso) => {
 		const day = eventDay(iso);
 		return day === todayStr() ? 'Сегодня' : fmtDateHuman(day);
 	};
+
+	const meta = (item) =>
+		[`${dayLabel(item.time)}, ${fmtT(item.time)}`, item.who, item.note].filter(Boolean).join(' · ');
 </script>
 
 <UiMenu bind:open align="end" wide>
 	{#snippet trigger({ toggle })}
-		<button class="icon-btn" onclick={toggle} aria-label="Уведомления" aria-expanded={open}>
+		<button
+			class="icon-btn"
+			onclick={() => toggleSheet(toggle)}
+			aria-label="Уведомления"
+			aria-expanded={open}
+		>
 			<UiIcon name="bell" size={20} />
-			{#if pending > 0}<span class="badge">{pending}</span>{/if}
+			{#if hasMissed}<span class="badge">{missed.length}</span>{/if}
 		</button>
 	{/snippet}
 
-	{#snippet content({ close })}
+	{#snippet content()}
 		<div class="pop">
-			<h4>Уведомления</h4>
+			<div class="tabs" role="tablist">
+				{#if hasMissed}
+					<button
+						class="tab"
+						class:on={tab === 'missed'}
+						role="tab"
+						aria-selected={tab === 'missed'}
+						onclick={() => (tab = 'missed')}
+					>
+						Пропущенные <span class="num">{missed.length}</span>
+					</button>
+				{/if}
+				<button
+					class="tab"
+					class:on={tab === 'upcoming'}
+					role="tab"
+					aria-selected={tab === 'upcoming'}
+					onclick={() => (tab = 'upcoming')}
+				>
+					Запланированные
+					{#if upcoming.length}<span class="num">{upcoming.length}</span>{/if}
+				</button>
+			</div>
+
 			{#if list.length}
 				<ul class="list">
-					{#each list as r (r.id)}
-						<li class:done={r.done}>
-							<button
-								class="mark"
-								onclick={() => trackerState.setReminderDone(r.id, !r.done)}
-								aria-label="Отметить выполненным"
-							>
-								<UiIcon name={r.done ? 'check' : 'clock'} size={15} />
-							</button>
+					{#each list as item (item.id)}
+						<li>
+							{#if item.source === 'med'}
+								<button
+									class="mark med"
+									type="button"
+									onclick={(e) => {
+										/* Запись исчезает из списка: клик не должен дойти до документа,
+										   иначе UiMenu закроет поповер вместе с кнопкой */
+										e.stopPropagation();
+										take(item);
+									}}
+									aria-label="Отметить приём"
+									title="Отметить приём"
+								>
+									<UiIcon name="pill" size={15} />
+								</button>
+							{:else}
+								<button
+									class="mark"
+									type="button"
+									onclick={(e) => {
+										e.stopPropagation();
+										trackerState.setReminderDone(item.refId, true);
+									}}
+									aria-label="Отметить выполненным"
+									title="Отметить выполненным"
+								>
+									<UiIcon name="check" size={15} />
+								</button>
+							{/if}
+
 							<span class="txt">
-								<strong>{r.title}</strong>
-								<em>{dayLabel(r.time)} · {fmtT(r.time)}</em>
+								<strong>{item.title}</strong>
+								<em>{meta(item)}</em>
+								{#if item.kind === 'missed'}
+									<em class="late">Просрочено {fmtDur(item.late)}</em>
+								{/if}
 							</span>
-							<button
-								class="del"
-								onclick={() => trackerState.removeReminder(r.id)}
-								aria-label="Удалить"
-							>
-								<UiIcon name="x" size={14} />
-							</button>
+
+							{#if item.source === 'reminder'}
+								<button
+									class="del"
+									type="button"
+									onclick={(e) => {
+										e.stopPropagation();
+										trackerState.removeReminder(item.refId);
+									}}
+									aria-label="Удалить"
+									title="Удалить"
+								>
+									<UiIcon name="x" size={14} />
+								</button>
+							{/if}
 						</li>
 					{/each}
 				</ul>
+			{:else if tab === 'missed'}
+				<p class="empty muted">Всё принято вовремя — пропущенных уведомлений нет.</p>
 			{:else}
-				<p class="empty muted">Пока ничего не наступило. Напоминания создаются в модуле «Напоминания» на экране родителей.</p>
+				<p class="empty muted">
+					Предстоящих событий нет. Напоминания создаются в модуле «Напоминания» на экране родителей,
+					приём лекарств — в модуле «Лекарства».
+				</p>
 			{/if}
 		</div>
 	{/snippet}
 </UiMenu>
 
 <style>
-		.badge {
+	.badge {
 		position: absolute;
 		top: 4px;
 		right: 4px;
@@ -93,11 +191,41 @@
 		flex-direction: column;
 		gap: var(--sp-3);
 	}
-	h4 {
+	.tabs {
+		display: flex;
+		gap: var(--sp-5);
+		padding: 0;
+		border-bottom: 1px solid var(--border);
+	}
+	.tab {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--sp-2);
+		padding: var(--sp-4) var(--sp-1) var(--sp-3);
+		border: none;
+		border-bottom: 2px solid transparent;
+		margin-bottom: -1px;
+		background: transparent;
+		color: var(--dim);
 		font-size: var(--fs-sm);
+		font-weight: 600;
+		white-space: nowrap;
+		cursor: pointer;
+	}
+	.tab.on {
+		color: var(--text);
+		border-bottom-color: var(--accent);
+	}
+	.num {
+		font-size: var(--fs-xs);
 		font-weight: 700;
 		color: var(--dim);
-		padding: var(--sp-2) var(--sp-3) 0;
+	}
+	.tab.on .num {
+		color: var(--accent);
 	}
 	.list {
 		list-style: none;
@@ -113,12 +241,6 @@
 		gap: var(--sp-3);
 		padding: var(--sp-3);
 		border-radius: var(--r-sm);
-	}
-	li.done {
-		opacity: 0.5;
-	}
-	li.done .txt strong {
-		text-decoration: line-through;
 	}
 	.mark,
 	.del {
@@ -136,11 +258,15 @@
 	.mark {
 		background: var(--card2);
 	}
+	.mark.med {
+		color: var(--accent);
+	}
 	.txt {
 		flex: 1;
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
+		gap: 1px;
 	}
 	.txt strong {
 		font-size: var(--fs-md);
@@ -153,6 +279,9 @@
 		font-style: normal;
 		font-size: var(--fs-xs);
 		color: var(--dim);
+	}
+	.txt em.late {
+		color: var(--danger);
 	}
 	.empty {
 		padding: var(--sp-4) var(--sp-3) var(--sp-5);

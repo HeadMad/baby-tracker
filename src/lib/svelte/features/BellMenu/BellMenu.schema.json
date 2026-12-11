@@ -2,7 +2,7 @@
   "name": "BellMenu",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Header notification bell menu popover",
+  "description": "Header notification bell popover with missed and scheduled tabs",
   "imports": [
     {
       "name": "UiIcon",
@@ -15,6 +15,18 @@
     {
       "name": "trackerState",
       "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "toastState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "clockState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "buildBellFeed",
+      "from": "$lib/js/Notifications/index.js"
     },
     {
       "name": "fmtT",
@@ -31,7 +43,25 @@
     {
       "name": "todayStr",
       "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "fmtDur",
+      "from": "$lib/js/Format/index.js"
     }
   ],
-  "props": []
+  "props": [],
+  "reads": [
+    "trackerState.db (reminders, medsChild, medsParent, medLogs, дети и родители)",
+    "clockState.now — тикающее «сейчас», от него событие переезжает из предстоящих в пропущенные"
+  ],
+  "writes": [
+    "trackerState.setReminderDone(id, true) — напоминание выполнено",
+    "trackerState.removeReminder(id) — удаление напоминания (крестик)",
+    "trackerState.takeMed(owner, medId) — приём лекарства из «Пропущенных»/«Запланированных»"
+  ],
+  "tabs": [
+    "missed — «Пропущенные»: вкладка рендерится только при наличии событий, по умолчанию открывается она; бейдж на колокольчике = количество пропущенных",
+    "upcoming — «Запланированные»: все предстоящие события"
+  ],
+  "rendered": "UiMenu(wide, align=end) → колокольчик с бейджем → переключатель вкладок → список: кнопка действия слева (лекарство — «принять», напоминание — «выполнено»), название, «Сегодня · 18:00», у пропущенных дополнительно «Просрочено 2 ч 10 мин» справа-снизу, крестик удаления только у напоминаний"
 }

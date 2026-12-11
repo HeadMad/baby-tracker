@@ -1,0 +1,57 @@
+{
+  "name": "NotificationsModule",
+  "type": "utility",
+  "framework": "vanilla-js",
+  "description": "Notification feed for the header bell: missed and upcoming events from reminders and medication schedules",
+  "imports": [
+    {
+      "name": "dateToStr",
+      "from": "../Date/date.js"
+    }
+  ],
+  "exports": [
+    {
+      "name": "buildBellFeed",
+      "type": "function",
+      "description": "Split reminders and medication slots into missed and upcoming lists",
+      "arguments": [
+        {
+          "name": "db",
+          "type": "object",
+          "description": "Tracker database (reminders, medsChild, medsParent, medLogs, children, parents)"
+        },
+        {
+          "name": "now",
+          "type": "number",
+          "optional": true,
+          "default": "Date.now()",
+          "description": "Текущий момент, мс — всё считается от него, таймеров внутри нет"
+        }
+      ],
+      "returns": "{missed: FeedItem[], upcoming: FeedItem[]}",
+      "item": {
+        "id": "string — `reminder:<id>` или `med:<id>`",
+        "refId": "string — id записи в базе",
+        "source": "'reminder' | 'med'",
+        "kind": "'missed' | 'upcoming'",
+        "title": "string",
+        "time": "string — ISO ближайшего наступления",
+        "late": "number — мс просрочки, только у missed",
+        "repeat": "'once' | 'daily'",
+        "note": "string — дозировка или «ежедневно»",
+        "who": "string — имя ребёнка/родителя, только у лекарств",
+        "owner": "'child' | 'parent' — только у лекарств, нужно для takeMed(owner, id)"
+      }
+    },
+    {
+      "name": "MISSED_ONCE_DAYS",
+      "type": "number",
+      "description": "Разовый приём старше N дней в «Пропущенных» не показывается"
+    }
+  ],
+  "rules": [
+    "Напоминание с done: true в ленту не попадает",
+    "Ежедневный приём даёт одно событие: просроченный сегодняшний приём, а если он уже принят — завтрашний",
+    "Приём считается принятым по medLogs: за сегодня для серии, за любой день для разового"
+  ]
+}
