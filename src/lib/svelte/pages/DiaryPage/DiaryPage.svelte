@@ -159,6 +159,17 @@
 	);
 	const shownCharts = $derived(picked.length ? charts.filter((c) => picked.includes(c.key)) : charts);
 
+	/* Подпись над чипами. Приоритет у выделения записей: там справа стоят действия над
+	   ними. Если выделения нет, но выбраны теги — показываем, сколько событий осталось
+	   на экране. Ничего не выбрано — подсказка про фильтр. */
+	const feedLabel = $derived(
+		selected.length
+			? `Выделено ${selected.length}`
+			: picked.length
+				? `Выбрано событий ${shownEvents.length}`
+				: 'Фильтр событий'
+	);
+
 	/* ═══ Режим выделения записей ═══ */
 
 	/* Выделяются только видимые строки: если включён фильтр — набор ограничен им */
@@ -186,6 +197,11 @@
 	function exitSelect() {
 		selectMode = false;
 		selected = [];
+	}
+
+	/* Снятие фильтра: чипы нужно «погасить», выделение записей не трогаем */
+	function clearPicked() {
+		picked = [];
 	}
 
 	/* «Сброс» над чипами: снимаем выделение и фильтры — лента возвращается к полному дню */
@@ -376,9 +392,7 @@
 						onChange={toggleAll}
 					/>
 				{/if}
-				<span class="fh-label">
-					{#if selected.length}Выделено {selected.length}{:else}Фильтр событий{/if}
-				</span>
+				<span class="fh-label">{feedLabel}</span>
 			</div>
 
 			{#if selected.length}
@@ -415,6 +429,15 @@
 						<UiIcon name="trash" size={15} /><span class="lbl">Удалить</span>
 					</button>
 					<button type="button" class="sel-link" onclick={resetAll}>Сброс</button>
+				</div>
+			{:else if picked.length}
+				<div class="sel-actions">
+					<button
+						type="button"
+						class="sel-link"
+						onclick={clearPicked}
+						title="Снять фильтр по событиям"
+					>Отменить</button>
 				</div>
 			{/if}
 		</div>
