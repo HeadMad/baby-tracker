@@ -209,6 +209,23 @@
 		<UiSegmented bind:value={tab} options={tabs} ariaLabel="Вкладка дневника" />
 	</div>
 
+	<!-- Даты выше чипов: сначала выбираем день, потом сужаем ленту фильтрами -->
+	{#if tab === 'today'}
+		<div class="days" role="tablist" aria-label="Выбор дня">
+			{#each days as d (d)}
+				<button
+					role="tab"
+					aria-selected={d === day}
+					class:active={d === day}
+					onclick={() => (day = d)}
+				>
+					<span class="dow">{new Date(d + 'T12:00:00').toLocaleDateString('ru-RU', { weekday: 'short' })}</span>
+					<span class="num">{new Date(d + 'T12:00:00').getDate()}</span>
+				</button>
+			{/each}
+		</div>
+	{/if}
+
 	{#if chips.length && (tab === 'week' || showSummary)}
 		<div class="chips" role="group" aria-label="Фильтр по событиям">
 			{#each chips as c (c.key)}
@@ -228,20 +245,6 @@
 	{/if}
 
 	{#if tab === 'today'}
-		<div class="days" role="tablist" aria-label="Выбор дня">
-			{#each days as d (d)}
-				<button
-					role="tab"
-					aria-selected={d === day}
-					class:active={d === day}
-					onclick={() => (day = d)}
-				>
-					<span class="dow">{new Date(d + 'T12:00:00').toLocaleDateString('ru-RU', { weekday: 'short' })}</span>
-					<span class="num">{new Date(d + 'T12:00:00').getDate()}</span>
-				</button>
-			{/each}
-		</div>
-
 		{#if showTimeline}
 			<UiCard title={day === todayStr() ? 'Сегодня' : fmtDateHuman(day)} icon="book">
 				{#snippet aside()}
