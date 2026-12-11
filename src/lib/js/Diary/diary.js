@@ -43,14 +43,24 @@ export function causesFor(db, t) {
 
 	for (const l of db.medLogs || []) {
 		const parent = l.owner === 'parent' || l.owner === 'mom';
-		const src = parent ? db.medsParent || db.medsMom : db.medsChild;
-		push(parent ? 'medParent' : 'medChild', (src || []).find((m) => m.id === l.medId)?.name, l.time);
+		push(parent ? 'medParent' : 'medChild', medSource(db, l.owner).find((m) => m.id === l.medId)?.name, l.time);
 	}
 
 	return out.sort((a, b) => b.at - a.at);
 }
 
 /** Строка для ленты: «еда мамы: овсянка (12:30)» */
+/**
+ * Аптечка по владельцу записи. `owner` в логах бывает 'child' | 'parent' | 'mom'
+ * (последнее — legacy v1), поэтому и источник, и подпись берём из одного правила.
+ */
+export function medSource(db, owner) {
+	const parent = owner === 'parent' || owner === 'mom';
+	if (!parent) return db.medsChild || [];
+	/* Пустой массив — это тоже «нет данных», иначе аптечка v1 (medsMom) не видна */
+	return db.medsParent?.length ? db.medsParent : db.medsMom || [];
+}
+
 export function causeLine(c) {
 	return `${CAUSE_KIND[c.kind] || 'запись'}: ${c.label} (${c.time})`;
 }
@@ -149,15 +159,15 @@ export function collectDayEvents(db, day, childId = db.activeChildId) {
 
 	for (const l of db.medLogs || []) {
 		if (!inDay(l.time, d0, d1)) continue;
-		const source = l.owner === 'mom' ? db.medsMom : db.medsChild;
-		const med = (source || []).find((m) => m.id === l.medId);
+		const parent = l.owner === 'parent' || l.owner === 'mom';
+		const med = medSource(db, l.owner).find((m) => m.id === l.medId);
 		out.push({
 			id: l.id,
 			collection: 'medLogs',
 			time: fmtT(l.time),
 			sort: new Date(l.time).getTime(),
 			icon: 'pill',
-			title: `${l.owner === 'mom' ? 'Мама' : 'Малыш'} · ${med?.name || 'препарат'}`,
+			title: `${parent ? 'Мама' : 'Малыш'} · ${med?.name || 'препарат'}`,
 			detail: med?.dose || 'приём препарата',
 			tone: 'mint'
 		});
@@ -176,9 +186,9 @@ export function collectDayEvents(db, day, childId = db.activeChildId) {
 		for (const l of db.medLogs || []) {
 			const dt = t - new Date(l.time).getTime();
 			if (dt >= LINK_FROM_MS && dt <= LINK_TO_MS) {
-				const source = l.owner === 'mom' ? db.medsMom : db.medsChild;
-				const med = (source || []).find((m) => m.id === l.medId);
-				linked.push(`${l.owner === 'mom' ? 'мама' : 'малыш'}: ${med?.name || 'препарат'} (${fmtT(l.time)})`);
+				const med = medSource(db, l.owner).find((m) => m.id === l.medId);
+				const parent = l.owner === 'parent' || l.owner === 'mom';
+				linked.push(`${parent ? 'мама' : 'малыш'}: ${med?.name || 'препарат'} (${fmtT(l.time)})`);
 			}
 		}
 		out.push({

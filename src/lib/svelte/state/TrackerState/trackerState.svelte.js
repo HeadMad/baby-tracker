@@ -444,12 +444,47 @@ export default function createTrackerState() {
 
 	const medCollection = (owner) => (owner === 'parent' || owner === 'mom' ? 'medsParent' : 'medsChild');
 
-	function addMed(owner, { name, dose = '', schedule = '' }) {
+	/**
+	 * Режим приёма: `time` — ближайший приём (ISO, пустая строка у старых записей),
+	 * `repeat` — 'daily' для серии, иначе разово.
+	 */
+	function addMed(owner, { name, dose = '', time = '', repeat = 'once', schedule = '' }) {
 		const iso = nowIso();
 		db[medCollection(owner)].push(
-			touch({ id: uid(), childId: db.activeChildId, name, dose, schedule, reminderId: null, updatedAt: iso })
+			touch({
+				id: uid(),
+				childId: db.activeChildId,
+				name,
+				dose,
+				schedule,
+				time,
+				repeat: repeat === 'daily' ? 'daily' : 'once',
+				reminderId: null,
+				updatedAt: iso
+			})
 		);
 		persist();
+	}
+
+	/** Правка строки: название, дозировка, время и регулярность */
+	function updateMed(owner, id, patch = {}) {
+		const med = db[medCollection(owner)].find((m) => m.id === id);
+		if (!med) return null;
+		Object.assign(med, patch);
+		touch(med);
+		persist();
+		return med;
+	}
+
+	/** Копия режима: тот же препарат в другое время суток (+1 ч, время правят в форме) */
+	function duplicateMed(owner, id) {
+		const med = db[medCollection(owner)].find((m) => m.id === id);
+		if (!med) return null;
+		const time = med.time ? new Date(new Date(med.time).getTime() + 60 * 60 * 1000).toISOString() : '';
+		const copy = touch({ ...med, id: uid(), time, reminderId: null, updatedAt: nowIso() });
+		db[medCollection(owner)].push(copy);
+		persist();
+		return copy;
 	}
 
 	function removeMed(owner, id) {
@@ -471,6 +506,19 @@ export default function createTrackerState() {
 			})
 		);
 		persist();
+	}
+
+	/** Отмена приёма: снимаем последнюю запись по препарату за сегодня */
+	function untakeMed(owner, medId) {
+		const norm = owner === 'parent' || owner === 'mom' ? 'parent' : 'child';
+		const day = todayStr();
+		const own = db.medLogs
+			.filter((l) => l.medId === medId && l.owner === norm && dateToStr(new Date(l.time)) === day)
+			.sort((a, b) => new Date(b.time) - new Date(a.time));
+		if (!own.length) return false;
+		db.medLogs = db.medLogs.filter((l) => l.id !== own[0].id);
+		persist();
+		return true;
 	}
 
 	function meds(owner) {
@@ -845,8 +893,11 @@ export default function createTrackerState() {
 		/* лекарства */
 		meds,
 		addMed,
+		updateMed,
+		duplicateMed,
 		removeMed,
 		takeMed,
+		untakeMed,
 		medLogsToday,
 
 		/* купание */

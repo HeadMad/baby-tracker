@@ -309,6 +309,9 @@ function cleanEventBase(x, kind, now) {
 			if (!e.name) return null;
 			e.dose = typeof x.dose === 'string' ? x.dose.trim().slice(0, 80) : '';
 			e.schedule = typeof x.schedule === 'string' ? x.schedule.trim().slice(0, 80) : '';
+			/* Время необязательно: препараты, добавленные до v5, живут без расписания */
+			e.time = validDate(x.time) ? new Date(x.time).toISOString() : '';
+			e.repeat = x.repeat === 'daily' ? 'daily' : 'once';
 			e.reminderId = typeof x.reminderId === 'string' && x.reminderId ? x.reminderId : null;
 			return withChild(e);
 		}

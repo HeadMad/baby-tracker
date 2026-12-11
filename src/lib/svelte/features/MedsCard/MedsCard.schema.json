@@ -17,6 +17,10 @@
       "from": "$lib/svelte/ui/index.js"
     },
     {
+      "name": "UiMenu",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
       "name": "UiSheet",
       "from": "$lib/svelte/ui/index.js"
     },
@@ -29,7 +33,7 @@
       "from": "$lib/svelte/state/index.js"
     },
     {
-      "name": "fmtT",
+      "name": "addDays, dateToStr, eventDay, fmtDateHuman, fmtT, repeatFrom, todayStr, toIso, upcomingSlot",
       "from": "$lib/js/Date/index.js"
     }
   ],
@@ -44,12 +48,16 @@
   ],
   "reads": [
     "trackerState.meds(owner)",
-    "trackerState.medLogsToday(owner)"
+    "trackerState.medLogsToday(owner)",
+    "trackerState.db.medLogs (последний и следующий приём по препарату)"
   ],
   "writes": [
-    "trackerState.addMed(owner, {name, dose, schedule})",
+    "trackerState.addMed(owner, {name, dose, time, repeat})",
+    "trackerState.updateMed(owner, id, {name, dose, time, repeat})",
+    "trackerState.duplicateMed(owner, id) — копия режима, время +1 ч",
     "trackerState.takeMed(owner, medId)",
+    "trackerState.untakeMed(owner, medId) — снимает последнюю запись за сегодня после подтверждения",
     "trackerState.removeMed(owner, id)"
   ],
-  "rendered": "UiCard(\"Лекарства\") → список препаратов с кнопкой «Принял» + UiSheet для добавления"
+  "rendered": "UiCard(«Лекарства») → строки режимов приёма: название, дозировка · ежедневно, «Последний приём: сегодня 14:30», «Следующий приём: завтра 08:00», кнопка-тумблер «Принять»/«Принял» и меню ⋮ (Редактировать / Дублировать / Удалить); UiSheet формы (название, дозировка, datetime-local, «Регулярно», «Отмена» и «Сохранить» в одной строке) и UiSheet подтверждений удаления и отмены приёма"
 }
