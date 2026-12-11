@@ -36,7 +36,6 @@
 	let sheetOpen = $state(false);
 	let editId = $state(null);
 	let name = $state('');
-	let dose = $state('');
 	/** Нативное `datetime-local`: 'YYYY-MM-DDTHH:MM' */
 	let when = $state('');
 	let regular = $state(false);
@@ -64,6 +63,18 @@
 	/** Компактная метка для кнопки: сегодня — только часы, иначе день словом перед ними */
 	const shortStamp = (iso) => (dayLabel(iso) === 'сегодня' ? fmtT(iso) : `${dayLabel(iso)} ${fmtT(iso)}`);
 
+	/**
+	 * Подпись под названием — про расписание, а не про дозировку: когда следующий приём.
+	 * У серии добавляем «ежедневно», чтобы режим читался без открытия формы.
+	 */
+	function scheduleLine(med, next, taken) {
+		const daily = med.repeat === 'daily' ? ' · ежедневно' : '';
+		if (next) return `Следующий приём: ${shortStamp(next)}${daily}`;
+		if (taken) return `Сегодня принято${daily}`;
+		if (!med.time) return 'Время приёма не задано';
+		return 'Приём не отмечен';
+	}
+
 	/** Приём отмечен именно сегодня — от этого зависит вид кнопки и её действие */
 	function takenToday(medId) {
 		const log = lastLog(medId);
@@ -86,7 +97,6 @@
 		sheetOpen = false;
 		editId = null;
 		name = '';
-		dose = '';
 		regular = false;
 	}
 
@@ -94,7 +104,6 @@
 		const slot = upcomingSlot();
 		editId = null;
 		name = '';
-		dose = '';
 		when = `${slot.date}T${slot.time}`;
 		regular = false;
 		sheetOpen = true;
@@ -103,7 +112,6 @@
 	function openEdit(med) {
 		editId = med.id;
 		name = med.name || '';
-		dose = med.dose || '';
 		when = med.time ? `${dateToStr(new Date(med.time))}T${fmtT(med.time)}` : '';
 		regular = med.repeat === 'daily';
 		sheetOpen = true;
@@ -115,9 +123,10 @@
 			toastState.push('Введите название препарата', 'warn');
 			return;
 		}
+		/* Дозировки в модели больше нет: подпись под названием занята расписанием */
 		const payload = {
 			name: text,
-			dose: dose.trim(),
+			dose: '',
 			time: when ? toIso(when.slice(0, 10), when.slice(11, 16)) : '',
 			repeat: regular ? 'daily' : 'once'
 		};
@@ -179,6 +188,10 @@
 					<!-- Верхняя строка: название и меню (⋮) в правой части -->
 					<div class="med-top">
 						<span class="med-name">{med.name}</span>
+					</div>
+
+					<!-- Меню вынесено из потока: его позиция не зависит от длины названия -->
+					<div class="med-menu">
 						<UiMenu
 							bind:open={() => menuId === med.id, (v) => (menuId = v ? med.id : null)}
 							align="end"
@@ -208,15 +221,9 @@
 						</UiMenu>
 					</div>
 
-					<!-- Нижняя часть: дозировка слева (или над кнопкой) и кнопка с временем справа -->
+					<!-- Нижняя часть: расписание слева, кнопка с временем принятого — справа -->
 					<div class="med-bottom">
-						{#if med.dose || med.repeat === 'daily'}
-							<span class="med-meta muted">
-								{[med.dose, med.repeat === 'daily' ? 'ежедневно' : ''].filter(Boolean).join(' · ')}
-							</span>
-						{:else}
-							<span></span>
-						{/if}
+						<span class="med-meta muted">{scheduleLine(med, next, taken)}</span>
 
 						<button
 							class="take"
@@ -230,7 +237,7 @@
 						>
 							<UiIcon name="check" size={16} />
 							<span class="take-label">{taken ? 'Принял' : 'Принять'}</span>
-							{#if moment}
+							{#if taken && moment}
 								<span class="take-time">{shortStamp(moment)}</span>
 							{/if}
 						</button>
@@ -267,14 +274,6 @@
 			maxlength="80"
 			aria-label="Название препарата"
 		/>
-		<input
-			class="input"
-			bind:value={dose}
-			placeholder="Дозировка: 1 капля / 200 мг"
-			maxlength="80"
-			aria-label="Дозировка"
-		/>
-
 		<div class="row">
 			<input
 				class="input when"
@@ -347,6 +346,7 @@
 		margin-bottom: var(--sp-6);
 	}
 	.med {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		gap: var(--sp-3);
@@ -355,19 +355,16 @@
 		background: var(--card2);
 		border: 1px solid var(--border);
 	}
-	/* flex-start, а не center: при названии в две-три строки меню не съезжает вниз */
 	.med-top {
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: var(--sp-3);
 		min-width: 0;
 	}
 	.med-name {
+		display: block;
 		font-weight: 700;
 		font-size: var(--fs-md);
 		line-height: 1.3;
-		min-width: 0;
+		/* Место под кнопку меню зарезервировано всегда — текст не заезжает под неё */
+		padding-right: 32px;
 		overflow-wrap: anywhere;
 	}
 	.med-bottom {
@@ -381,18 +378,22 @@
 		font-size: var(--fs-xs);
 		min-width: 0;
 	}
-	/* Кнопка 28px против строки ~19px: отрицательный сдвиг ставит её центр ровно
-	   на первую строку названия, а не на середину всего блока */
+	/* Меню прибито к правому верхнему углу карточки: перенос названия на 1–3 строки
+	   его не двигает ни по вертикали, ни по горизонтали */
+	.med-menu {
+		position: absolute;
+		top: var(--sp-4);
+		right: var(--sp-4);
+		line-height: 0;
+	}
 	.dots {
-		width: 36px;
-		height: 28px;
+		width: 32px;
+		height: 32px;
 		display: grid;
 		place-items: center;
 		border-radius: var(--r-sm);
 		color: var(--dim);
 		cursor: pointer;
-		flex-shrink: 0;
-		margin: calc(-1 * var(--sp-2)) -4px 0 0;
 	}
 
 	/* Кнопка-тумблер: неактивная — контур, активная — заливка акцентом */
