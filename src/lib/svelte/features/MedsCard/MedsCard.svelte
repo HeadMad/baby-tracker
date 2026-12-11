@@ -355,16 +355,18 @@
 		background: var(--card2);
 		border: 1px solid var(--border);
 	}
+	/* Шапка резервирует место под абсолютное меню: высота не меньше кнопки,
+	   правый отступ — чтобы длинное название не заезжало под иконку */
 	.med-top {
 		min-width: 0;
+		min-height: 28px;
+		padding-right: 34px;
 	}
 	.med-name {
 		display: block;
 		font-weight: 700;
 		font-size: var(--fs-md);
 		line-height: 1.3;
-		/* Место под кнопку меню зарезервировано всегда — текст не заезжает под неё */
-		padding-right: 32px;
 		overflow-wrap: anywhere;
 	}
 	.med-bottom {
@@ -382,9 +384,10 @@
 	   его не двигает ни по вертикали, ни по горизонтали */
 	.med-menu {
 		position: absolute;
-		top: var(--sp-4);
+		top: var(--sp-3);
 		right: var(--sp-4);
-		line-height: 0;
+		/* Без line-height: 0 — он наследовался в поповер и подписи пунктов схлопывались */
+		line-height: 1.2;
 	}
 	.dots {
 		width: 32px;
