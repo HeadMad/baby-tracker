@@ -64,7 +64,8 @@
 		return fmtDateHuman(day);
 	}
 
-	const stamp = (iso) => `${dayLabel(iso)} ${fmtT(iso)}`;
+	/** Компактная метка для кнопки: сегодня — только часы, иначе день словом перед ними */
+	const shortStamp = (iso) => (dayLabel(iso) === 'сегодня' ? fmtT(iso) : `${dayLabel(iso)} ${fmtT(iso)}`);
 
 	/** Приём отмечен именно сегодня — от этого зависит вид кнопки и её действие */
 	function takenToday(medId) {
@@ -177,19 +178,15 @@
 				{@const taken = takenToday(med.id)}
 				{@const last = lastLog(med.id)}
 				{@const next = nextDose(med)}
+				{@const moment = taken ? last?.time : next}
 				<li class="med">
+					<!-- Дозировка и режим идут сразу за названием одной линией: строка должна читаться взглядом -->
 					<div class="med-info">
 						<span class="med-name">{med.name}</span>
 						{#if med.dose || med.repeat === 'daily'}
-							<span class="med-dose muted">
+							<span class="med-meta muted">
 								{[med.dose, med.repeat === 'daily' ? 'ежедневно' : ''].filter(Boolean).join(' · ')}
 							</span>
-						{/if}
-						{#if last}
-							<span class="med-taken">Последний приём: {stamp(last.time)}</span>
-						{/if}
-						{#if next}
-							<span class="med-next muted">Следующий приём: {stamp(next)}</span>
 						{/if}
 					</div>
 
@@ -199,11 +196,16 @@
 							class:on={taken}
 							onclick={() => (taken ? (untakeTarget = med) : take(med))}
 							aria-pressed={taken}
-							aria-label={taken ? `Отменить приём «${med.name}»` : `Отметить приём «${med.name}»`}
+							aria-label={taken
+								? `Отменить приём «${med.name}»${moment ? ` в ${fmtT(moment)}` : ''}`
+								: `Отметить приём «${med.name}»`}
 							type="button"
 						>
 							<UiIcon name={taken ? 'check' : 'plus'} size={16} />
-							<span>{taken ? 'Принял' : 'Принять'}</span>
+							<span class="take-label">{taken ? 'Принял' : 'Принять'}</span>
+							{#if moment}
+								<span class="take-time">{shortStamp(moment)}</span>
+							{/if}
 						</button>
 
 						<UiMenu
@@ -355,25 +357,19 @@
 		background: var(--card2);
 		border: 1px solid var(--border);
 	}
+	/* Одна линия: название жирным, дозировка и режим — приглушённо сразу за ним */
 	.med-info {
 		display: flex;
-		flex-direction: column;
-		gap: 2px;
+		align-items: baseline;
+		flex-wrap: wrap;
+		gap: 0 var(--sp-3);
 		min-width: 0;
 	}
 	.med-name {
 		font-weight: 700;
 		font-size: var(--fs-md);
 	}
-	.med-dose {
-		font-size: var(--fs-xs);
-	}
-	.med-taken {
-		font-size: var(--fs-xs);
-		color: var(--accent);
-		font-weight: 600;
-	}
-	.med-next {
+	.med-meta {
 		font-size: var(--fs-xs);
 	}
 	.med-actions {
@@ -389,14 +385,28 @@
 		align-items: center;
 		gap: var(--sp-2);
 		min-height: 40px;
-		padding: 0 var(--sp-5);
+		padding: 0 var(--sp-4) 0 var(--sp-5);
 		border-radius: var(--r-sm);
 		border: 1px solid var(--border);
 		background: transparent;
 		color: var(--dim);
 		font-size: var(--fs-sm);
 		font-weight: 700;
+		white-space: nowrap;
 		cursor: pointer;
+	}
+	/* Время приёма живёт в самой кнопке: отдельная колонка справа остаётся меню */
+	.take-time {
+		padding-left: var(--sp-3);
+		border-left: 1px solid var(--border);
+		font-size: var(--fs-xs);
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		opacity: 0.8;
+	}
+	.take.on .take-time {
+		border-left-color: color-mix(in srgb, var(--accent) 45%, transparent);
+		opacity: 1;
 	}
 	.take.on {
 		border-color: var(--accent);
@@ -476,6 +486,16 @@
 	}
 	.actions :global(.btn) {
 		flex: 1;
+	}
+	/* Кнопка с временем шире прежней: на узких экранах отпускаем её на свою строку */
+	@media (max-width: 430px) {
+		.med {
+			flex-wrap: wrap;
+			row-gap: var(--sp-4);
+		}
+		.med-actions {
+			margin-left: auto;
+		}
 	}
 	@media (max-width: 380px) {
 		.med {
