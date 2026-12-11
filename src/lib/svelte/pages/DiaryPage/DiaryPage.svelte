@@ -199,6 +199,22 @@
 		picked.length ? `Выбрано событий ${picked.length}` : 'Фильтр событий'
 	);
 
+	/* Высота шапки карточки ленты нужна панели выделения: она липнет не к нулю,
+	   а под шапкой. Меряем ResizeObserver'ом — заголовок может перенестись на узком экране */
+	let feedCardEl = $state(null);
+	let headH = $state(0);
+
+	$effect(() => {
+		if (!selectMode) return;
+		const el = feedCardEl?.querySelector('.card-head');
+		if (!el) return;
+		const measure = () => (headH = el.offsetHeight);
+		measure();
+		const ro = new ResizeObserver(measure);
+		ro.observe(el);
+		return () => ro.disconnect();
+	});
+
 	/* ═══ Режим выделения записей ═══ */
 
 	/* Выделяются только видимые строки: если включён фильтр — набор ограничен им */
@@ -445,90 +461,98 @@
 
 	{#if tab === 'today'}
 		{#if showTimeline}
-			<UiCard title={day === todayStr() ? 'Сегодня' : fmtDateHuman(day)} icon="book">
-				{#snippet aside()}
-					<span class="muted">
-						{shownEvents.length}
-						{plural(shownEvents.length, 'запись', 'записи', 'записей')}
-					</span>
-				{/snippet}
+				<div class="feed-card" bind:this={feedCardEl} style:--head-h={headH ? headH + 'px' : null}>
+					<UiCard
+						title={day === todayStr() ? 'Сегодня' : fmtDateHuman(day)}
+						icon="book"
+						stickyHead={selectMode}
+					>
+					{#snippet aside()}
+						<span class="muted">
+							{shownEvents.length}
+							{plural(shownEvents.length, 'запись', 'записи', 'записей')}
+						</span>
+					{/snippet}
 
-				{#if selectMode}
-					<!-- Панель выделения живёт внутри карточки ленты: это действия над списком,
-						   и рядом с ним они читаются, а над чипами смешивались с фильтром -->
-					<div class="sel-bar">
-						<UiCheck
-							checked={allSelected}
-							indeterminate={someSelected}
-							label="Выбрать все видимые записи"
-							onChange={toggleAll}
-						/>
-						<span class="sel-count">Выделено {selected.length}</span>
-
-						<div class="sel-actions">
-							{#if hasHidden}
-								<button
-									type="button"
-									class="sel-btn"
-									onclick={() => ask('restore')}
-									title="Вернуть выделенные записи в отчёт"
-									aria-label="Вернуть в отчёт"
-								>
-									<UiIcon name="eye" size={15} /><span class="lbl">Вернуть</span>
-								</button>
-							{/if}
-							{#if hasVisible}
-								<button
-									type="button"
-									class="sel-btn"
-									onclick={() => ask('hide')}
-									title="Не включать выделенные записи в отчёт педиатру"
-									aria-label="Скрыть из отчёта"
-								>
-									<UiIcon name="eyeOff" size={15} /><span class="lbl">Скрыть</span>
-								</button>
-							{/if}
-							<button
-								type="button"
-								class="sel-btn danger"
-								onclick={() => ask('delete')}
-								title="Удалить выделенные записи"
-								aria-label="Удалить"
-							>
-								<UiIcon name="trash" size={15} /><span class="lbl">Удалить</span>
-							</button>
-							<!-- Выход из режима — крестиком: слово «Сброс» уже занято фильтром над чипами -->
-							<button
-								type="button"
-								class="sel-btn ghost"
-								onclick={exitSelect}
-								title="Снять выделение"
-								aria-label="Снять выделение"
-							>
-								<UiIcon name="x" size={15} />
-							</button>
-						</div>
-					</div>
-				{/if}
-
-				{#if shownEvents.length}
-					<ul class="feed">
-						{#each shownEvents as e (e.id)}
-							<DiaryRow
-								event={e}
-								selectionMode={selectMode}
-								selected={selected.includes(e.id)}
-								onselect={toggleSelect}
-								onenter={enterSelect}
+					{#if selectMode}
+						<!-- Панель выделения живёт внутри карточки ленты: это действия над списком,
+							   и рядом с ним они читаются, а над чипами смешивались с фильтром -->
+						<div class="sel-bar">
+							<UiCheck
+								checked={allSelected}
+								indeterminate={someSelected}
+								label="Выбрать все видимые записи"
+								onChange={toggleAll}
 							/>
-						{/each}
-					</ul>
-				{:else if events.length}
-					<p class="hint">По выбранному фильтру записей нет — снимите чип выше.</p>
-				{:else}
-					<p class="hint">За этот день записей нет.</p>
-				{/if}
-			</UiCard>
+							<span class="sel-count">Выделено {selected.length}</span>
+
+							<div class="sel-actions">
+								{#if hasHidden}
+									<button
+										type="button"
+										class="sel-btn"
+										onclick={() => ask('restore')}
+										title="Вернуть выделенные записи в отчёт"
+										aria-label="Вернуть в отчёт"
+									>
+										<UiIcon name="eye" size={15} /><span class="lbl">Вернуть</span>
+									</button>
+								{/if}
+								{#if hasVisible}
+									<button
+										type="button"
+										class="sel-btn"
+										onclick={() => ask('hide')}
+										title="Не включать выделенные записи в отчёт педиатру"
+										aria-label="Скрыть из отчёта"
+									>
+										<UiIcon name="eyeOff" size={15} /><span class="lbl">Скрыть</span>
+									</button>
+								{/if}
+								{#if selected.length}
+									<button
+										type="button"
+										class="sel-btn danger"
+										onclick={() => ask('delete')}
+										title="Удалить выделенные записи"
+										aria-label="Удалить"
+									>
+										<UiIcon name="trash" size={15} /><span class="lbl">Удалить</span>
+									</button>
+								{/if}
+								<!-- Выход из режима — крестиком: слово «Сброс» уже занято фильтром над чипами -->
+								<button
+									type="button"
+									class="sel-btn ghost"
+									onclick={exitSelect}
+									title="Снять выделение"
+									aria-label="Снять выделение"
+								>
+									<UiIcon name="x" size={15} />
+								</button>
+							</div>
+						</div>
+					{/if}
+
+					{#if shownEvents.length}
+						<ul class="feed">
+							{#each shownEvents as e (e.id)}
+								<DiaryRow
+									event={e}
+									selectionMode={selectMode}
+									selected={selected.includes(e.id)}
+									onselect={toggleSelect}
+									onenter={enterSelect}
+								/>
+							{/each}
+						</ul>
+					{:else if events.length}
+						<p class="hint">По выбранному фильтру записей нет — снимите чип выше.</p>
+					{:else}
+						<p class="hint">За этот день записей нет.</p>
+					{/if}
+				</UiCard>
+			</div>
 		{/if}
 	{:else}
 		{#if shownCharts.length}
@@ -640,6 +664,11 @@
 		margin-bottom: var(--sp-4);
 		padding-bottom: var(--sp-3);
 		border-bottom: 1px solid var(--border);
+		/* липнет под шапкой карточки: её высоту кладёт в --head-h замер из скрипта */
+		position: sticky;
+		top: var(--head-h, 56px);
+		z-index: 5;
+		background: var(--card);
 	}
 	.sel-count {
 		font-size: var(--fs-xs);
