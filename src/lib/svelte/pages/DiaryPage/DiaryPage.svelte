@@ -85,7 +85,8 @@
 		baths: { label: 'Купание', icon: 'bath', tone: 'info' },
 		meals: { label: 'Питание', icon: 'food', tone: 'mint' },
 		medLogs: { label: 'Лекарства', icon: 'pill', tone: 'lav' },
-		notes: { label: 'Заметки', icon: 'note', tone: 'dim' }
+		notes: { label: 'Заметки', icon: 'note', tone: 'dim' },
+		reminders: { label: 'Напоминания', icon: 'bell', tone: 'info' }
 	};
 
 	/** Выбранные чипы. Пусто — показываем всё. Значение приходит из `?c=` */

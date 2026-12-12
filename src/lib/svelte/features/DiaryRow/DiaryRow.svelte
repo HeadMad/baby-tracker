@@ -259,14 +259,14 @@
 	class:excluded={rec?.noReport}
 	role={selectionMode ? 'option' : undefined}
 	aria-selected={selectionMode ? selected : undefined}
-	onpointerdown={pressStart}
-	onpointerup={pressEnd}
-	onpointercancel={pressEnd}
-	onpointerleave={pressEnd}
-	onclick={rowClick}
+	onpointerdown={event.readonly ? null : pressStart}
+	onpointerup={event.readonly ? null : pressEnd}
+	onpointercancel={event.readonly ? null : pressEnd}
+	onpointerleave={event.readonly ? null : pressEnd}
+	onclick={event.readonly ? null : rowClick}
 	oncontextmenu={stopContext}
 >
-	{#if selectionMode}
+	{#if selectionMode && !event.readonly}
 		<UiCheck
 			checked={selected}
 			label="Выбрать запись"
@@ -332,7 +332,7 @@
 		{/if}
 	</div>
 
-	{#if rec}
+	{#if rec && !event.readonly}
 		<UiMenu bind:open={menuOpen} items={menuItems} align="end">
 			{#snippet trigger({ toggle })}
 				<button class="dots" onclick={toggle} aria-label="Действия с записью" aria-haspopup="menu" aria-expanded={menuOpen}>

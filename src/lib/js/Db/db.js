@@ -184,7 +184,11 @@ export function defaultDb() {
 			customSymptoms: [],
 			/* Писать ли запись в дневник при добавлении своего симптома: галочка в форме
 			   пока неактивна, но выбор хранится здесь и переживает перезагрузку */
-			symptomDiaryRecord: true
+			symptomDiaryRecord: true,
+			/* Когда последний раз чистили «Пропущенные» в колокольчике: события не позже этой
+			   метки больше не считаются просроченными. Приём лекарства при этом не записывается —
+			   очистка ничего не выдумывает, а только снимает напоминание с глаз */
+			missedClearedAt: null
 		},
 		layout: defaultLayout(),
 		water: {},
@@ -466,6 +470,9 @@ export function migrate(raw) {
 	].slice(0, 30);
 	/* Флаг записи в дневник: всё, кроме явного false, считаем включённым */
 	db.settings.symptomDiaryRecord = s.symptomDiaryRecord !== false;
+	db.settings.missedClearedAt = validDate(s.missedClearedAt)
+		? new Date(s.missedClearedAt).toISOString()
+		: null;
 
 	/* --- раскладка: из v2 как есть, из v1 — дефолт с учётом старых флагов --- */
 	const def = defaultLayout();

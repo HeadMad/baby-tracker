@@ -139,8 +139,13 @@ function medItems(db, now) {
  */
 export function buildBellFeed(db, now = Date.now()) {
 	const all = [...reminderItems(db, now), ...medItems(db, now)];
+	/* Очистка «Пропущенных» ставит метку в настройках: всё, что наступило не позже неё, больше
+	   не тянем. Записи о приёме при этом нет — это именно «убрать с глаз», а не «принято» */
+	const clearedAt = ts(db?.settings?.missedClearedAt);
 	return {
-		missed: all.filter((i) => i.kind === 'missed').sort((a, b) => ts(b.time) - ts(a.time)),
+		missed: all
+			.filter((i) => i.kind === 'missed' && (!clearedAt || ts(i.time) > clearedAt))
+			.sort((a, b) => ts(b.time) - ts(a.time)),
 		upcoming: all.filter((i) => i.kind === 'upcoming').sort((a, b) => ts(a.time) - ts(b.time))
 	};
 }

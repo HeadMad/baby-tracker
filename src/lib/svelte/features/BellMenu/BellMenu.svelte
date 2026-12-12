@@ -41,6 +41,15 @@
 		if (tab === 'missed' && !hasMissed) tab = 'upcoming';
 	});
 
+	/**
+	 * «Очистить пропущенные»: снимаем просроченное с глаз. Приёмы и отметки «выполнено» не
+	 * появляются — очистка ничего не записывает в дневник, иначе там оказались бы выдуманные данные.
+	 */
+	function clearMissed() {
+		trackerState.clearMissedNotifications();
+		toastState.push('Пропущенные убраны из колокольчика', 'info');
+	}
+
 	function toggleSheet(toggle) {
 		tab = hasMissed ? 'missed' : 'upcoming';
 		toggle();
@@ -69,7 +78,9 @@
 			aria-expanded={open}
 		>
 			<UiIcon name="bell" size={20} />
-			{#if hasMissed}<span class="badge">{missed.length}</span>{/if}
+			{#if hasMissed}
+				<span class="dot" aria-hidden="true" title="Есть пропущенные: {missed.length}"></span>
+			{/if}
 		</button>
 	{/snippet}
 
@@ -166,25 +177,50 @@
 					приём лекарств — в модуле «Лекарства».
 				</p>
 			{/if}
+
+			{#if tab === 'missed' && missed.length}
+				<button
+					class="clear"
+					type="button"
+					onclick={(e) => {
+						/* Кнопка исчезает вместе со вкладкой — без stopPropagation UiMenu
+						   посчитает клик внешним и закроет поповер */
+						e.stopPropagation();
+						clearMissed();
+					}}
+				>
+					Очистить пропущенные
+				</button>
+			{/if}
 		</div>
 	{/snippet}
 </UiMenu>
 
 <style>
-	.badge {
+	.dot {
 		position: absolute;
-		top: 4px;
-		right: 4px;
-		min-width: 17px;
-		height: 17px;
-		padding: 0 4px;
-		border-radius: 9px;
-		background: var(--accent);
-		color: var(--on-accent);
-		font-size: 10px;
-		font-weight: 700;
-		display: grid;
-		place-items: center;
+		top: 6px;
+		right: 6px;
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: var(--danger);
+		/* Кольцо цвета кнопки: точка не смазывается с иконкой под ней */
+		box-shadow: 0 0 0 2px var(--card2);
+	}
+	.clear {
+		width: 100%;
+		padding: var(--sp-4) var(--sp-3) var(--sp-2);
+		border: none;
+		border-top: 1px solid var(--border);
+		background: transparent;
+		color: var(--dim);
+		font-size: var(--fs-sm);
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.clear:hover {
+		color: var(--text);
 	}
 	.pop {
 		display: flex;

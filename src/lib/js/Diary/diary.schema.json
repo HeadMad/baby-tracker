@@ -82,5 +82,14 @@
         "description": "Builds sorted daily event stream with calculated durations"
       }
     }
-  ]
+  ],
+  "events": {
+    "collection": "ключ коллекции базы: sleep, feedings, diapers, meals, medLogs, notes, reminders",
+    "readonly": "true у строки-плана (напоминание): DiaryRow не показывает меню действий и не даёт выделить строку",
+    "reminders": [
+      "Строка ставится на момент выполнения, если doneAt попадает в день — «напоминание · выполнено», tone accent",
+      "Иначе строка стоит на момент плана: «напоминание» (спокойный tone) или «напоминание · не отмечено» (danger), если время уже прошло",
+      "Отметка «выполнено» приходит из колокольчика и из модуля «Напоминания» — запись db.reminders одна на все экраны"
+    ]
+  }
 }

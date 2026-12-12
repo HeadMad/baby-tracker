@@ -43,7 +43,7 @@
       "type": "object",
       "required": true,
       "defaultValue": null,
-      "description": "Готовое событие ленты из js/Diary (id, collection, title, time, tone, icon)"
+      "description": "Готовое событие ленты из js/Diary (id, collection, title, time, tone, icon). `readonly: true` — строка-план (напоминание): нет меню действий и она не участвует в выделении"
     },
     {
       "name": "selectionMode",

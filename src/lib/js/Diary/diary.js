@@ -248,6 +248,49 @@ export function collectDayEvents(db, day, childId = db.activeChildId) {
 		});
 	}
 
+	/**
+	 * Напоминания в ленте — планы, а не случившееся, поэтому строка ведёт себя иначе: из дневника
+	 * её нельзя править или удалять (`readonly`), а отметка «сделано» приходит из колокольчика и из
+	 * модуля напоминаний — запись `db.reminders` одна на все экраны.
+	 */
+	const nowMs = Date.now();
+	for (const r of db.reminders || []) {
+		const due = new Date(r.time).getTime();
+		const doneAt = r.doneAt ? new Date(r.doneAt).getTime() : 0;
+		const perDay = r.repeat === 'daily' ? ' · ежедневно' : '';
+
+		/* Выполненное сегодня показываем моментом выполнения: в хронологии дня это отдельное
+		   событие, и именно оно подтверждает отметку из колокольчика. Смотрим на `doneAt`, а не на
+		   `done`: у ежедневной серии флаг снимается, когда время уехало на завтра, отметка — остаётся */
+		if (doneAt && inDay(r.doneAt, d0, d1)) {
+			out.push({
+				id: r.id,
+				collection: 'reminders',
+				readonly: true,
+				time: fmtT(r.doneAt),
+				sort: doneAt,
+				icon: 'bell',
+				title: r.title,
+				detail: `напоминание · выполнено${perDay}`,
+				tone: 'accent'
+			});
+			continue;
+		}
+
+		if (!inDay(r.time, d0, d1)) continue;
+		out.push({
+			id: r.id,
+			collection: 'reminders',
+			readonly: true,
+			time: fmtT(r.time),
+			sort: due,
+			icon: 'bell',
+			title: r.title,
+			detail: due < nowMs ? `напоминание · не отмечено${perDay}` : `напоминание${perDay}`,
+			tone: due < nowMs ? 'danger' : 'info'
+		});
+	}
+
 	return out.sort((a, b) => b.sort - a.sort);
 }
 

@@ -751,6 +751,16 @@ export default function createTrackerState() {
 		persist();
 	}
 
+	/**
+	 * «Очистить пропущенные» в колокольчике. Ставим метку времени: всё, что наступило не позже неё,
+	 * больше не считается просроченным. Записи о приёме и отметки «выполнено» не создаются —
+	 * очистка не выдумывает данные, а только снимает старые напоминания с глаз.
+	 */
+	function clearMissedNotifications() {
+		db.settings.missedClearedAt = nowIso();
+		persist();
+	}
+
 	/** Модуль напоминаний, забирающий записи без moduleId: первый включённый по раскладке */
 	function legacyReminderOwner() {
 		/* Сначала типовой модуль, потом старый конструктор `reminder`:
@@ -937,6 +947,7 @@ export default function createTrackerState() {
 		setReminderDone,
 		markReminderNotified,
 		removeReminder,
+		clearMissedNotifications,
 		get pendingReminders() {
 			return pendingReminders;
 		},
