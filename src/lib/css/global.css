@@ -9,8 +9,22 @@
 	margin: 0 auto;
 }
 
+/* Верхнее поле = зазор до контента + безопасная зона. Без второго слагаемого в установленном
+   на iPhone приложении (standalone + viewport-fit=cover) шапка уезжала под статус-бар с часами */
 .app-main {
-	padding: var(--sp-6) var(--sp-7) calc(104px + env(safe-area-inset-bottom));
+	padding: calc(var(--sp-6) + var(--safe-top)) var(--sp-7) calc(104px + var(--safe-bottom));
+}
+
+/* Подложка под системным статус-баром: контент при прокрутке уходит под часы, а полоса
+   держит фон. В браузере --safe-top равен нулю и её не видно */
+body::before {
+	content: '';
+	position: fixed;
+	inset: 0 0 auto 0;
+	height: var(--safe-top);
+	background: var(--statusbar-bg);
+	z-index: var(--z-statusbar);
+	pointer-events: none;
 }
 
 .page-enter {

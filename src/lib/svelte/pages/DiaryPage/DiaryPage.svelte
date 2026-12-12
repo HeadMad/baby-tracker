@@ -627,7 +627,7 @@
 		border-bottom: 1px solid var(--border);
 		/* липнет под шапкой карточки: её высоту кладёт в --head-h замер из скрипта */
 		position: sticky;
-		top: var(--head-h, 56px);
+		top: calc(var(--head-h, 56px) + var(--safe-top));
 		z-index: 5;
 		background: var(--card);
 	}

@@ -50,7 +50,7 @@
 		backdrop-filter: blur(14px);
 		-webkit-backdrop-filter: blur(14px);
 		border-top: 1px solid var(--border);
-		padding: var(--sp-3) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom));
+		padding: var(--sp-3) var(--sp-4) calc(var(--sp-4) + var(--safe-bottom));
 	}
 	.tabbar-inner {
 		display: flex;

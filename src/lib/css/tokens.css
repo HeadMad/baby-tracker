@@ -36,6 +36,15 @@
 	--r-xl: 20px;
 	--r-pill: 999px;
 
+	/* Безопасные зоны экрана: вырез, Dynamic Island и домашний индикатор.
+	   В браузере все четыре равны нулю, в установленном на iPhone приложении — реальные
+	   отступы, поэтому вёрстка их прибавляет к своим полям, а не угадывает числа */
+	--safe-top: 0px;
+	--safe-top: env(safe-area-inset-top, 0px);
+	--safe-bottom: 0px;
+	--safe-bottom: env(safe-area-inset-bottom, 0px);
+	--z-statusbar: 30;
+
 	/* Тач-цели */
 	--tap: 48px;
 	--tap-sm: 44px;

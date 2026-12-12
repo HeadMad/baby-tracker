@@ -118,7 +118,7 @@
 	   геометрия не меняется, а строки уходят под фон шапки, а не проскакивают над ней */
 	.card-head.stick-head {
 		position: sticky;
-		top: 0;
+		top: var(--safe-top);
 		z-index: 6;
 		background: var(--card);
 		padding-top: var(--sp-8);

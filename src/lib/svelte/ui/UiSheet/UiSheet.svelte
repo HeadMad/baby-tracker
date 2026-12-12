@@ -52,7 +52,7 @@
 		border-top: 1px solid var(--pop-border);
 		border-radius: 22px 22px 0 0;
 		box-shadow: var(--shadow-pop);
-		padding: var(--sp-8) var(--sp-8) calc(var(--sp-8) + env(safe-area-inset-bottom));
+		padding: var(--sp-8) var(--sp-8) calc(var(--sp-8) + var(--safe-bottom));
 		animation: slideUp 0.22s var(--ease);
 		max-width: 620px;
 		margin: 0 auto;
