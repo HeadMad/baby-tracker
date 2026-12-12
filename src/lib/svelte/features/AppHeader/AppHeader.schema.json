@@ -77,7 +77,7 @@
     }
   ],
   "reads": [
-    "trackerState.toolsOrder",
+    "trackerState.toolsOn",
     "trackerState.activeChild",
     "trackerState.activeParent"
   ]

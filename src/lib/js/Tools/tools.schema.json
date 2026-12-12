@@ -2,7 +2,7 @@
   "name": "ToolsModule",
   "type": "utility",
   "framework": "vanilla-js",
-  "description": "Header tools registry: white noise and notifications bell, order left-to-right",
+  "description": "Header tools registry: white noise and notifications bell — order left-to-right, on/off like modules",
   "constants": [
     {
       "name": "TOOLS",
@@ -42,6 +42,37 @@
       "returns": {
         "type": "{ key: string, label: string, icon: string, hint: string }|null",
         "description": "null — ключ неизвестен"
+      }
+    },
+    {
+      "name": "normalizeToolsOff",
+      "description": "Приводит любой список выключенных ключей к валидному: только известные инструменты, без дублей",
+      "parameters": [
+        {
+          "name": "list",
+          "type": "string[]"
+        }
+      ],
+      "returns": {
+        "type": "string[]",
+        "description": "Ключи, которые сейчас скрыты из шапки"
+      }
+    },
+    {
+      "name": "isToolOn",
+      "description": "Включён ли инструмент: известен реестру и отсутствует в списке выключенных",
+      "parameters": [
+        {
+          "name": "key",
+          "type": "string"
+        },
+        {
+          "name": "toolsOff",
+          "type": "string[]"
+        }
+      ],
+      "returns": {
+        "type": "boolean"
       }
     }
   ]

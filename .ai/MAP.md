@@ -17,7 +17,7 @@
 - `Stats/` (`stats.js`) — Numeric data series for reports charts grouped by module type
 - `Storage/` (`storage.js`) — Safe localStorage wrapper with quota handling
 - `Theme/` (`theme.js`) — Theme manager: dark, light, and system mode persistence
-- `Tools/` (`tools.js`) — Header tools registry: white noise and notifications bell, order left-to-right
+- `Tools/` (`tools.js`) — Header tools registry: white noise and notifications bell — order
 
 ## src/lib/svelte/state/
 - `ClockState/` (`clockState.svelte.js`) — Unified ticking timestamp for active timers
@@ -71,6 +71,7 @@
 - `RemindersCard/` (`RemindersCard.svelte`) — Reminders module card component
 - `SleepCard/` (`SleepCard.svelte`) — Sleep tracking card component with active timer
 - `SymptomsCard/` (`SymptomsCard.svelte`) — Symptoms and mood quick logging card
+- `ToolList/` (`ToolList.svelte`) — Блок инструментов шапки на экране настроек: строки со свитчерами, меню блока
 - `WaterCard/` (`WaterCard.svelte`) — Mom water intake tracking card component
 
 ## src/lib/svelte/widgets/
@@ -82,7 +83,7 @@
 - `ModulesSettingsPage/` (`ModulesSettingsPage.svelte`) — Конструктор модулей одного блока (дети или родители) с табами: перетаскивание
 - `ParentsPage/` (`ParentsPage.svelte`) — Parents profile management screen
 - `SettingsPage/` (`SettingsPage.svelte`) — Меню настроек: разводит по разделам (модули детей, модули родителей
-- `ToolsSettingsPage/` (`ToolsSettingsPage.svelte`) — Настройка инструментов шапки: белый шум и колокольчик, порядок строк задаёт
+- `ToolsSettingsPage/` (`ToolsSettingsPage.svelte`) — Настройка инструментов шапки: тот же интерфейс, что у блоков модулей
 
 ## src/routes/
 - `+layout.svelte`

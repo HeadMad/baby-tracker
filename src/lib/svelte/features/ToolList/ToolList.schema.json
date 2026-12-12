@@ -1,0 +1,55 @@
+{
+  "name": "ToolList",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Блок инструментов шапки на экране настроек: строки со свитчерами, меню блока с сортировкой и «выключить/включить все», перетаскивание ручкой задаёт порядок кнопок слева направо",
+  "imports": [
+    {
+      "name": "flip",
+      "from": "svelte/animate"
+    },
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/UiIcon/index.js"
+    },
+    {
+      "name": "UiMenu",
+      "from": "$lib/svelte/ui/UiMenu/index.js"
+    },
+    {
+      "name": "UiSwitch",
+      "from": "$lib/svelte/ui/UiSwitch/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "noiseState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "TOOLS",
+      "from": "$lib/js/Tools/index.js"
+    }
+  ],
+  "props": [],
+  "reads": [
+    "trackerState.toolsOrder",
+    "trackerState.toolsOff",
+    "TOOLS[key].label",
+    "TOOLS[key].icon",
+    "TOOLS[key].hint"
+  ],
+  "writes": [
+    "trackerState.toggleTool(key)",
+    "trackerState.reorderTools(keys)",
+    "trackerState.setAllTools(on)",
+    "noiseState.stop()"
+  ],
+  "localState": [
+    "sortingEnabled — включается пунктом меню блока, показывает ручки перетаскивания",
+    "dragKey — ключ инструмента, который тянут"
+  ],
+  "rendered": "<section.block> → header.block-head (иконка, «Инструменты в шапке», счётчик, UiMenu) → ul.tools → li.slot → .tool (ручка при сортировке, иконка, название с пояснением, UiSwitch)"
+}

@@ -15,7 +15,7 @@ import { uid } from '../Id/id.js';
 import { addDays, dateToStr, validDate } from '../Date/date.js';
 import { MODULE_TYPES, defaultSettings } from '../Modules/modules.js';
 import { isStoredImage } from '../Image/image.js';
-import { TOOL_ORDER, normalizeToolsOrder } from '../Tools/tools.js';
+import { TOOL_ORDER, normalizeToolsOff, normalizeToolsOrder } from '../Tools/tools.js';
 
 export const DB_KEY = 'baby_tracker_db_v1';
 /* v4: у напоминания появился moduleId — список живёт в модуле, а не на странице */
@@ -191,7 +191,9 @@ export function defaultDb() {
 			missedClearedAt: null,
 			/* Инструменты шапки (белый шум, колокольчик): первый в списке стоит левее.
 			   Порядок общий для всех страниц — шапка одна */
-			toolsOrder: [...TOOL_ORDER]
+			toolsOrder: [...TOOL_ORDER],
+			/* Выключенные инструменты шапки: ключи из TOOLS. Пусто — в шапке оба */
+			toolsOff: [],
 		},
 		layout: defaultLayout(),
 		water: {},
@@ -483,6 +485,7 @@ export function migrate(raw) {
 	/* Инструменты шапки: старая база или битый список приводятся к валидному:
 	   только известные ключи, без дублей, недостающие — в конце */
 	db.settings.toolsOrder = normalizeToolsOrder(s.toolsOrder);
+	db.settings.toolsOff = normalizeToolsOff(s.toolsOff);
 
 	/* --- раскладка: из v2 как есть, из v1 — дефолт с учётом старых флагов --- */
 	const def = defaultLayout();

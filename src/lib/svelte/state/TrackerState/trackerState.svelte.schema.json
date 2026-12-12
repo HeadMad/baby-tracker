@@ -352,6 +352,30 @@
             "description": "id записи"
           }
         ]
+      },
+      "toolsOrder": {
+        "type": "string[]",
+        "description": "Порядок инструментов шапки слева направо (все ключи, включая выключенные)"
+      },
+      "toolsOff": {
+        "type": "string[]",
+        "description": "Ключи инструментов, скрытых из шапки свитчером"
+      },
+      "toolsOn": {
+        "type": "string[]",
+        "description": "Что реально видно в шапке: toolsOrder минус toolsOff"
+      },
+      "reorderTools": {
+        "type": "function",
+        "description": "Переставить инструменты по списку ключей"
+      },
+      "toggleTool": {
+        "type": "function",
+        "description": "Включить или выключить инструмент — тот же жест, что свитчер модуля в блоке"
+      },
+      "setAllTools": {
+        "type": "function",
+        "description": "Включить или выключить все инструменты разом (пункт меню блока)"
       }
     }
   },

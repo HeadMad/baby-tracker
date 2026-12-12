@@ -2,38 +2,19 @@
   "name": "ToolsSettingsPage",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Настройка инструментов шапки: белый шум и колокольчик, порядок строк задаёт порядок кнопок слева направо на всех страницах",
+  "description": "Настройка инструментов шапки: тот же интерфейс, что у блоков модулей — свитчеры, меню блока с сортировкой и порядок кнопок слева направо на всех страницах",
   "imports": [
     {
       "name": "AppHeader",
       "from": "$lib/svelte/features/AppHeader/index.js"
     },
     {
-      "name": "UiCard",
-      "from": "$lib/svelte/ui/UiCard/index.js"
-    },
-    {
-      "name": "UiIcon",
-      "from": "$lib/svelte/ui/UiIcon/index.js"
-    },
-    {
-      "name": "trackerState",
-      "from": "$lib/svelte/state/index.js"
-    },
-    {
-      "name": "TOOLS",
-      "from": "$lib/js/Tools/index.js"
+      "name": "ToolList",
+      "from": "$lib/svelte/features/ToolList/index.js"
     }
   ],
   "props": [],
-  "reads": [
-    "trackerState.toolsOrder",
-    "TOOLS[key].label",
-    "TOOLS[key].icon",
-    "TOOLS[key].hint"
-  ],
-  "writes": [
-    "trackerState.reorderTools(keys)"
-  ],
-  "rendered": "<AppHeader title=\"Инструменты\" back={goto /settings/} /> → UiCard «Порядок в шапке» → строки инструментов с ручкой и FLIP"
+  "reads": [],
+  "writes": [],
+  "rendered": "<AppHeader title=\"Инструменты\" back={goto /settings/} /> → ToolList"
 }

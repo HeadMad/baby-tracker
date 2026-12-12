@@ -21,7 +21,7 @@ import { defaultSettings, MODULE_TYPES } from '$lib/js/Modules/index.js';
 import { readJson, removeKey, writeJson } from '$lib/js/Storage/index.js';
 import { uid } from '$lib/js/Id/index.js';
 import { dateToStr, repeatNext, todayStr } from '$lib/js/Date/index.js';
-import { normalizeToolsOrder } from '$lib/js/Tools/index.js';
+import { normalizeToolsOff, normalizeToolsOrder } from '$lib/js/Tools/index.js';
 
 const nowIso = () => new Date().toISOString();
 
@@ -310,9 +310,30 @@ export default function createTrackerState() {
 	 */
 	const toolsOrder = $derived(normalizeToolsOrder(settings.toolsOrder));
 
+	/** Выключенные инструменты: их нет в шапке, но порядок и настройки за ними сохраняются */
+	const toolsOff = $derived(normalizeToolsOff(settings.toolsOff));
+
+	/** То, что реально видно в шапке: порядок минус выключенные */
+	const toolsOn = $derived(toolsOrder.filter((key) => !toolsOff.includes(key)));
+
 	/** Переставить инструменты в шапке по списку ключей */
 	function reorderTools(orderedKeys) {
 		patchSettings({ toolsOrder: normalizeToolsOrder(orderedKeys) });
+	}
+
+	/**
+	 * Включить или выключить инструмент — тот же жест, что свитчер модуля в блоке.
+	 * Состояние звука живёт отдельно (`noiseState`), его гасит сам экран настроек:
+	 * хардкорному состоянию незачем знать про Web Audio.
+	 */
+	function toggleTool(key) {
+		const off = toolsOff.includes(key) ? toolsOff.filter((k) => k !== key) : [...toolsOff, key];
+		patchSettings({ toolsOff: normalizeToolsOff(off) });
+	}
+
+	/** Опустить или поднять все инструменты разом — пункт меню блока */
+	function setAllTools(on) {
+		patchSettings({ toolsOff: on ? [] : [...toolsOrder] });
 	}
 
 	/* ══════════════════════════════════════════════════════════
@@ -962,7 +983,15 @@ export default function createTrackerState() {
 		get toolsOrder() {
 			return toolsOrder;
 		},
+		get toolsOff() {
+			return toolsOff;
+		},
+		get toolsOn() {
+			return toolsOn;
+		},
 		reorderTools,
+		toggleTool,
+		setAllTools,
 
 		/* сон */
 		get activeSleep() {
