@@ -1,4 +1,17 @@
 <script>
+	/**
+	 * SleepCard — карточка «Сон» на странице ребёнка.
+	 *
+	 * Внутри карточки — маленькое небо: пока малыш спит, на нём ночь, звёзды и поднимающаяся луна;
+	 * когда просыпается, луна уходит за горизонт и встаёт солнце. Небо живёт только в блоке:
+	 * переходы идут по смене класса `night`, поэтому анимация стартует ровно в момент нажатия
+	 * «Уложить» или «Проснулся», а не при загрузке страницы.
+	 *
+	 * Иконка в шапке карточки — часть того же состояния: месяц, пока спит, солнце, пока бодрствует.
+	 *
+	 * Звёзды расставляются формулой по золотому сечению, а не Math.random: раскладка стабильна
+	 * между рендерами и не «прыгает» после перерисовки таймера.
+	 */
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
 	import UiTimer from '$lib/svelte/ui/UiTimer/index.js';
@@ -15,7 +28,17 @@
 		[...trackerState.db.sleep].filter((s) => s.end).sort((a, b) => new Date(b.end) - new Date(a.end))[0] || null
 	);
 
-	const awakeFor = $derived(lastWake ? Math.max(0, clockState.now - new Date(lastWake.end).getTime()) : 0);
+	/** Звёзды: x/y в процентах, размер в пикселях, период мерцания и задержка — всё детерминированно */
+	const STARS = Array.from({ length: 26 }, (_, i) => {
+		const golden = (i * 0.6180339887) % 1;
+		return {
+			x: +(golden * 100).toFixed(2),
+			y: +(4 + ((i * 0.3713) % 1) * 58).toFixed(2),
+			s: +(1.1 + ((i * 7) % 5) * 0.3).toFixed(2),
+			tw: +(2.8 + ((i * 11) % 9) * 0.45).toFixed(2),
+			dl: +(((i * 13) % 17) * 0.4).toFixed(2)
+		};
+	});
 
 	function toggle() {
 		if (active) {
@@ -29,49 +52,453 @@
 	}
 </script>
 
-<UiCard title={title} icon="moon" collapsible {cardId} info={moduleInfo('sleep')}>
-	<div class="sleep-row">
-		<div class="sleep-state">
-			<span class="state-label" class:asleep={!!active}>
-				{active ? 'Спит' : 'Бодрствует'}
+<UiCard title={title} icon={active ? 'sun' : 'moon'} collapsible {cardId} info={moduleInfo('sleep')}>
+	<div class="scene" class:night={!!active}>
+		<!-- Всё небо декоративно: смысл несут подпись состояния, таймер и кнопка -->
+		<div class="layers" aria-hidden="true">
+			<span class="plane day"></span>
+			<span class="plane night">
+				<span class="stars">
+					{#each STARS as s (s.x)}
+						<i style="--x:{s.x}%;--y:{s.y}%;--s:{s.s}px;--tw:{s.tw}s;--dl:{s.dl}s"></i>
+					{/each}
+				</span>
+				<span class="shoot"></span>
 			</span>
-			{#if active}
-				<UiTimer start={active.start} size={30} />
-				<span class="muted">с {fmtT(active.start)}</span>
-			{:else if lastWake}
-				<UiTimer start={lastWake.end} size={26} muted />
-				<span class="muted">проснулся в {fmtT(lastWake.end)}</span>
-			{:else}
-				<span class="muted">нажмите «Уложить», чтобы начать</span>
-			{/if}
+			<span class="horizon"></span>
+			<span class="hill back"></span>
+			<span class="hill front"></span>
+			<span class="orb sun"><span class="rays"></span><span class="core"></span></span>
+			<span class="orb moon"><span class="halo"></span><span class="core"></span></span>
+			<span class="vignette"></span>
 		</div>
-		<UiButton variant={active ? 'primary' : 'ghost'} icon={active ? 'sun' : 'moon'} small onclick={toggle}>
-			{active ? 'Проснулся' : 'Уложить'}
-		</UiButton>
+
+		<span class="pill"><i class="dot"></i>{active ? 'Спит' : 'Бодрствует'}</span>
+
+		<div class="row">
+			<div class="facts">
+				{#if active}
+					<UiTimer start={active.start} size={30} />
+					<span class="note">спит с {fmtT(active.start)}</span>
+				{:else if lastWake}
+					<UiTimer start={lastWake.end} size={26} muted />
+					<span class="note">бодрствует · проснулся в {fmtT(lastWake.end)}</span>
+				{:else}
+					<span class="facts-title">Готовы начать</span>
+					<span class="note">нажмите «Уложить», когда малыш заснёт</span>
+				{/if}
+			</div>
+
+			<div class="cta">
+				<UiButton variant={active ? 'primary' : 'ghost'} small icon={active ? 'sun' : 'moon'} onclick={toggle}>
+					{active ? 'Проснулся' : 'Уложить'}
+				</UiButton>
+			</div>
+		</div>
 	</div>
 </UiCard>
 
 <style>
-	.sleep-row {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--sp-6);
-	}
-	.sleep-state {
+	/* ════════════════════════════════════════════════════════════
+	   Небо: панель внутри карточки, дальше ничего не выходит
+	   ════════════════════════════════════════════════════════════ */
+	.scene {
+		position: relative;
+		isolation: isolate;
+		overflow: hidden;
+		min-height: 158px;
+		border-radius: var(--r-md);
+		padding: var(--sp-6) var(--sp-7) var(--sp-5);
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		justify-content: space-between;
+		gap: var(--sp-5);
+
+		/* День (светлая тема): рассветное небо, тёмная краска для текста */
+		--sky-top: #ffe9c6;
+		--sky-mid: #ffd1a1;
+		--sky-bot: #ffb078;
+		--ink: #4a3222;
+		--ink-soft: rgba(74, 50, 34, 0.72);
+		--halo: rgba(255, 236, 190, 0.95);
+		--horizon-glow: rgba(255, 244, 214, 0.9);
+		--sun-core: #ffd166;
+		--sun-ray: rgba(255, 197, 105, 0.5);
+		--hill-1: rgba(126, 88, 62, 0.24);
+		--hill-2: rgba(96, 64, 46, 0.4);
+		--glass: rgba(255, 255, 255, 0.46);
+		--glass-line: rgba(74, 50, 34, 0.16);
+		--dot: #e08a2f;
+		--vignette: rgba(150, 92, 46, 0.14);
+		transition:
+			color 600ms ease,
+			background-color 600ms ease;
+		color: var(--ink);
+	}
+
+	/* Ночь: одна и та же в обеих темах — ночное небо ночью и остаётся ночным */
+	.scene.night {
+		--ink: #f4f0ff;
+		--ink-soft: rgba(244, 240, 255, 0.74);
+		--halo: rgba(190, 176, 255, 0.55);
+		--horizon-glow: rgba(126, 118, 220, 0.45);
+		--hill-1: rgba(8, 10, 30, 0.55);
+		--hill-2: rgba(5, 6, 22, 0.72);
+		--glass: rgba(255, 255, 255, 0.12);
+		--glass-line: rgba(255, 255, 255, 0.22);
+		--dot: #b7a7ff;
+		--vignette: rgba(4, 6, 24, 0.3);
+	}
+
+	/* День в тёмной теме: тот же рассвет, только приглушённый — карточка тёмная */
+	:global(html[data-theme='dark']) .scene:not(.night) {
+		--sky-top: #2e2745;
+		--sky-mid: #6b4553;
+		--sky-bot: #b2684b;
+		--ink: #fdf2e6;
+		--ink-soft: rgba(253, 242, 230, 0.76);
+		--hill-1: rgba(20, 14, 32, 0.42);
+		--hill-2: rgba(14, 9, 24, 0.6);
+		--glass: rgba(255, 255, 255, 0.12);
+		--glass-line: rgba(255, 255, 255, 0.2);
+		--dot: #ffb27a;
+		--vignette: rgba(18, 10, 26, 0.24);
+	}
+
+	.layers {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+	}
+
+	/* Небо — два слоя с прозрачностью: градиенты нельзя анимировать, а opacity можно */
+	.plane {
+		position: absolute;
+		inset: 0;
+		display: block;
+		transition: opacity 800ms ease;
+	}
+	.plane.day {
+		background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 58%, var(--sky-bot) 100%);
+		opacity: 1;
+	}
+	.plane.night {
+		background: linear-gradient(180deg, #0b1026 0%, #1a2150 56%, #383166 100%);
+		opacity: 0;
+	}
+	.night .plane.day {
+		opacity: 0;
+	}
+	.night .plane.night {
+		opacity: 1;
+	}
+
+	/* ── Звёзды ───────────────────────────────────────────────── */
+	.stars {
+		position: absolute;
+		inset: 0;
+		opacity: 0;
+		transition: opacity 900ms ease 120ms;
+	}
+	.night .stars {
+		opacity: 1;
+	}
+	.stars i {
+		position: absolute;
+		left: var(--x);
+		top: var(--y);
+		width: var(--s);
+		height: var(--s);
+		border-radius: 50%;
+		background: #fff;
+		box-shadow: 0 0 4px rgba(255, 255, 255, 0.85);
+		opacity: 0.75;
+		animation: twinkle var(--tw) ease-in-out var(--dl) infinite alternate;
+	}
+
+	/* Падающая звезда: редкая, чтобы не отвлекать */
+	.shoot {
+		position: absolute;
+		top: 22%;
+		left: 78%;
+		width: 42px;
+		height: 1.5px;
+		border-radius: 2px;
+		background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, #fff 100%);
+		opacity: 0;
+		transform: rotate(160deg);
+	}
+	.night .shoot {
+		animation: shoot 11s ease-in 2.5s infinite;
+	}
+
+	/* ── Свет у горизонта и холмы ─────────────────────────────── */
+	.horizon {
+		position: absolute;
+		left: -20%;
+		right: -20%;
+		bottom: -46px;
+		height: 118px;
+		background: radial-gradient(ellipse at 50% 100%, var(--horizon-glow) 0%, transparent 68%);
+		transition: background 800ms ease;
+	}
+	.hill {
+		position: absolute;
+		bottom: 0;
+		height: 56px;
+		border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+		transition: background-color 800ms ease;
+	}
+	.hill.back {
+		left: -18%;
+		right: 34%;
+		background: var(--hill-1);
+	}
+	.hill.front {
+		left: 26%;
+		right: -22%;
+		height: 42px;
+		background: var(--hill-2);
+	}
+
+	/* ── Солнце и луна ────────────────────────────────────────── */
+	.orb {
+		position: absolute;
+		left: 57%;
+		top: 26px;
+		width: 46px;
+		height: 46px;
+		display: grid;
+		place-items: center;
+		transition:
+			transform 950ms cubic-bezier(0.22, 0.7, 0.25, 1),
+			opacity 700ms ease;
+	}
+	.sun {
+		transform: translateY(0) scale(1);
+		opacity: 1;
+	}
+	.moon {
+		transform: translateY(96px) scale(0.92);
+		opacity: 0;
+	}
+	.night .sun {
+		transform: translateY(96px) scale(0.9);
+		opacity: 0;
+		transition-delay: 0ms;
+	}
+	.night .moon {
+		transform: translateY(0) scale(1);
+		opacity: 1;
+		transition-delay: 140ms;
+	}
+
+	.sun .core {
+		width: 30px;
+		height: 30px;
+		border-radius: 50%;
+		background: radial-gradient(circle at 38% 34%, #fff6d8 0%, var(--sun-core) 62%, #f6a83c 100%);
+		box-shadow:
+			0 0 18px 6px var(--halo),
+			0 0 40px 14px rgba(255, 190, 110, 0.35);
+	}
+	/* Лучи: конус, подрезанный маской по кругу — вращается медленно и почти незаметно */
+	.sun .rays {
+		position: absolute;
+		inset: 0;
+		margin: auto;
+		width: 46px;
+		height: 46px;
+		border-radius: 50%;
+		background: repeating-conic-gradient(var(--sun-ray) 0deg 2.2deg, transparent 2.2deg 30deg);
+		-webkit-mask-image: radial-gradient(circle, transparent 42%, #000 58%, transparent 78%);
+		mask-image: radial-gradient(circle, transparent 42%, #000 58%, transparent 78%);
+		animation: spin 46s linear infinite;
+	}
+
+	.moon .core {
+		width: 28px;
+		height: 28px;
+		border-radius: 50%;
+		background:
+			radial-gradient(circle at 34% 38%, rgba(122, 112, 146, 0.22) 0 15%, transparent 16%),
+			radial-gradient(circle at 63% 56%, rgba(122, 112, 146, 0.18) 0 11%, transparent 12%),
+			radial-gradient(circle at 46% 74%, rgba(122, 112, 146, 0.14) 0 8%, transparent 9%),
+			radial-gradient(circle at 36% 32%, #fffbee 0%, #e6dfcd 100%);
+		box-shadow:
+			0 0 16px 5px var(--halo),
+			0 0 38px 12px rgba(150, 138, 235, 0.3);
+	}
+	.moon .halo {
+		position: absolute;
+		inset: 0;
+		margin: auto;
+		width: 60px;
+		height: 60px;
+		border-radius: 50%;
+		background: radial-gradient(circle, rgba(214, 205, 255, 0.22) 0%, transparent 66%);
+	}
+	.night .moon .halo {
+		animation: breathe 7s ease-in-out infinite;
+	}
+
+	.vignette {
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(ellipse at 50% 118%, transparent 42%, var(--vignette) 100%);
+		transition: background 800ms ease;
+	}
+
+	/* ── Текст поверх неба ────────────────────────────────────── */
+	.pill {
+		position: relative;
+		z-index: 1;
+		align-self: flex-start;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--sp-3);
+		padding: 4px 10px 4px 8px;
+		border-radius: 999px;
+		background: var(--glass);
+		border: 1px solid var(--glass-line);
+		backdrop-filter: blur(8px);
+		font-size: var(--fs-xs);
+		font-weight: 700;
+		letter-spacing: 0.7px;
+		text-transform: uppercase;
+		color: var(--ink);
+		transition:
+			background-color 600ms ease,
+			border-color 600ms ease,
+			color 600ms ease;
+	}
+	.pill .dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--dot);
+		box-shadow: 0 0 0 3px var(--glass);
+	}
+	/* Пока спит — точка мягко дышит вместе с ребёнком */
+	.night .pill .dot {
+		animation: breathe 3.4s ease-in-out infinite;
+	}
+
+	.row {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: var(--sp-4);
+	}
+	.facts {
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
 		min-width: 0;
 	}
-	.state-label {
-		font-size: var(--fs-sm);
-		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.6px;
-		color: var(--dim);
+	.note {
+		font-size: var(--fs-xs);
+		color: var(--ink-soft);
+		line-height: 1.35;
+		transition: color 600ms ease;
 	}
-	.state-label.asleep {
-		color: var(--lav);
+	.facts-title {
+		font-size: var(--fs-base);
+		font-weight: 700;
+		color: var(--ink);
+		transition: color 600ms ease;
+	}
+	/* Таймер живёт в UiTimer и знает только про --text: на небе краска своя */
+	.scene :global(.timer) {
+		color: var(--ink);
+		text-shadow: 0 1px 12px rgba(0, 0, 0, 0.14);
+		transition: color 600ms ease;
+	}
+	.scene :global(.timer.muted) {
+		color: var(--ink);
+		opacity: 0.82;
+	}
+
+	.cta {
+		flex-shrink: 0;
+	}
+	.cta :global(.btn) {
+		backdrop-filter: blur(10px);
+		transition:
+			background-color 600ms ease,
+			border-color 600ms ease,
+			color 600ms ease;
+	}
+	.cta :global(.btn-ghost) {
+		background: var(--glass);
+		border: 1px solid var(--glass-line);
+		color: var(--ink);
+	}
+	/* «Проснулся» — главное действие во сне: залитая кнопка, светлая на ночном небе */
+	.cta :global(.btn-primary) {
+		background: var(--ink);
+		color: #1b1424;
+	}
+
+	/* ── Анимации ─────────────────────────────────────────────── */
+	@keyframes twinkle {
+		from {
+			opacity: 0.22;
+			transform: scale(0.82);
+		}
+		to {
+			opacity: 0.95;
+			transform: scale(1.15);
+		}
+	}
+	@keyframes breathe {
+		0%,
+		100% {
+			opacity: 0.72;
+			transform: scale(1);
+		}
+		50% {
+			opacity: 1;
+			transform: scale(1.06);
+		}
+	}
+	@keyframes spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+	@keyframes shoot {
+		0% {
+			opacity: 0;
+			transform: rotate(160deg) translateX(0);
+		}
+		4% {
+			opacity: 0.9;
+		}
+		12% {
+			opacity: 0;
+			transform: rotate(160deg) translateX(-160px);
+		}
+		100% {
+			opacity: 0;
+			transform: rotate(160deg) translateX(-160px);
+		}
+	}
+
+	/* Кому движение мешает — небо просто стоит нужного цвета, без мерцаний и восходов */
+	@media (prefers-reduced-motion: reduce) {
+		.orb,
+		.plane,
+		.stars,
+		.sun .rays,
+		.stars i,
+		.night .shoot,
+		.night .moon .halo,
+		.night .pill .dot {
+			transition: none !important;
+			animation: none !important;
+		}
 	}
 </style>
