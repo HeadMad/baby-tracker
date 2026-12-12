@@ -79,8 +79,10 @@
 ## src/lib/svelte/pages/
 - `ChildrenPage/` (`ChildrenPage.svelte`) — Children profile management screen
 - `DiaryPage/` (`DiaryPage.svelte`) — Diary screen for viewing and filtering events
+- `ModulesSettingsPage/` (`ModulesSettingsPage.svelte`) — Конструктор модулей одного блока (дети или родители) с табами: перетаскивание
 - `ParentsPage/` (`ParentsPage.svelte`) — Parents profile management screen
-- `SettingsPage/` (`SettingsPage.svelte`) — Application settings and data management screen
+- `SettingsPage/` (`SettingsPage.svelte`) — Меню настроек: разводит по разделам (модули детей, модули родителей
+- `ToolsSettingsPage/` (`ToolsSettingsPage.svelte`) — Настройка инструментов шапки: белый шум и колокольчик, порядок строк задаёт
 
 ## src/routes/
 - `+layout.svelte`
@@ -89,3 +91,6 @@
 - `mom/+page.svelte`
 - `parent/+page.svelte`
 - `settings/+page.svelte`
+- `settings/children/+page.svelte`
+- `settings/parents/+page.svelte`
+- `settings/tools/+page.svelte`

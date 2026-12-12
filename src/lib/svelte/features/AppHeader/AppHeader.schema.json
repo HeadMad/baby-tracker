@@ -65,6 +65,15 @@
       "required": false,
       "description": "Кнопка страницы слева от колокольчика",
       "defaultValue": "null"
+    },
+    {
+      "name": "back",
+      "type": "function|null",
+      "required": false,
+      "isEvent": true,
+      "arguments": [],
+      "description": "Возврат на предыдущий экран: слева от заголовка появляется круглая стрелка (подстраницы настроек)",
+      "defaultValue": "null"
     }
   ],
   "reads": [

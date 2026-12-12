@@ -25,8 +25,9 @@
 	/**
 	 * scope — чей профиль слева ('child' | 'parent'); title — заголовок страницы вместо профиля;
 	 * subtitle — вторая строка; action — { icon, label, onclick } — кнопка слева от инструментов;
+	 * back — возврат на предыдущий экран: слева от заголовка появляется круглая стрелка (подстраницы настроек).
 	 */
-	let { scope = 'child', title = '', subtitle = '', action = null } = $props();
+	let { scope = 'child', title = '', subtitle = '', action = null, back = null } = $props();
 
 	/* Инструменты верхней части: ключ из js/Tools → кнопка. Порядок берём из настроек,
 	   он один для всех страниц: шапка тоже одна */
@@ -87,6 +88,12 @@
 
 <header class="app-header">
 	<div class="head-left">
+		{#if back}
+			<button class="icon-btn back-btn" onclick={back} aria-label="Назад" title="Назад">
+				<UiIcon name="chevron" size={20} />
+			</button>
+		{/if}
+
 		{#if title}
 			<div class="head-txt">
 				<h1>{title}</h1>
@@ -139,6 +146,14 @@
 		align-items: center;
 		gap: var(--sp-4);
 		min-width: 0;
+	}
+	/* Стрелка назад — та же круглая кнопка, что и инструменты, только шеврон смотрит влево */
+	.back-btn {
+		width: 36px;
+		height: 36px;
+	}
+	.back-btn :global(svg) {
+		transform: rotate(180deg);
 	}
 	.head-id {
 		display: flex;

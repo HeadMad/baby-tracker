@@ -1,0 +1,14 @@
+{
+  "name": "+page (/settings/tools/)",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "/settings/tools/. Настройка инструментов шапки: белый шум и колокольчик, порядок строк — порядок кнопок слева направо",
+  "imports": [
+    {
+      "name": "ToolsSettingsPage",
+      "from": "$lib/svelte/pages/index.js"
+    }
+  ],
+  "props": [],
+  "rendered": "<ToolsSettingsPage />"
+}

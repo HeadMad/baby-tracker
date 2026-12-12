@@ -12,11 +12,13 @@
 		{ href: `${base}/settings/`, value: 'settings', label: 'Настройки', icon: 'sliders' }
 	];
 
-	/** Активный раздел определяем по пути: '/', '/parent/', '/diary/', '/settings/' */
+	/** Активный раздел определяем по пути: '/', '/parent/', '/diary/', '/settings/'.
+	   Подстраницы настроек (/settings/children/, /settings/tools/) держат свой таб активным */
 	function isActive(href) {
 		const path = page.url.pathname.replace(/\/+$/, '') || '/';
 		const target = href.replace(/\/+$/, '') || '/';
-		return path === target;
+		if (path === target) return true;
+		return target !== '/' && path.startsWith(`${target}/`);
 	}
 </script>
 

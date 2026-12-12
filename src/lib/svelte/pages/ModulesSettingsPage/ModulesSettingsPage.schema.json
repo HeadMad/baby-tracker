@@ -1,0 +1,38 @@
+{
+  "name": "ModulesSettingsPage",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Конструктор модулей одного блока (дети или родители) с табами: перетаскивание, включение, настройки модуля и сортировка живут в ModuleList",
+  "imports": [
+    {
+      "name": "AppHeader",
+      "from": "$lib/svelte/features/AppHeader/index.js"
+    },
+    {
+      "name": "ModuleList",
+      "from": "$lib/svelte/features/ModuleList/index.js"
+    },
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/UiIcon/index.js"
+    }
+  ],
+  "props": [
+    {
+      "name": "tab",
+      "type": "'child'|'parent'",
+      "required": false,
+      "description": "Какой блок открыт табом по умолчанию; дальше переключение идёт ссылками",
+      "defaultValue": "'child'"
+    }
+  ],
+  "reads": [
+    "BASE_PATH"
+  ],
+  "writes": [],
+  "routes": [
+    "/settings/children/ → tab='child'",
+    "/settings/parents/ → tab='parent'"
+  ],
+  "rendered": "<AppHeader title=\"Модули\" back={goto /settings/} /> → .seg с табами-ссылками → ModuleList block={tab}"
+}

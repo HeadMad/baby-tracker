@@ -1,0 +1,14 @@
+{
+  "name": "+page (/settings/parents/)",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "/settings/parents/. Настройки модулей блока «Родители»: тот же конструктор, что у детей, активный таб — родители",
+  "imports": [
+    {
+      "name": "ModulesSettingsPage",
+      "from": "$lib/svelte/pages/index.js"
+    }
+  ],
+  "props": [],
+  "rendered": "<ModulesSettingsPage tab=\"parent\" />"
+}

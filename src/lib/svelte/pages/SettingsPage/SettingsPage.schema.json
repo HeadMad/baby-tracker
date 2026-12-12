@@ -2,19 +2,27 @@
   "name": "SettingsPage",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Application settings and data management screen",
+  "description": "Меню настроек: разводит по разделам (модули детей, модули родителей, инструменты шапки) плюс синхронизация и данные. Тема — действие в шапке",
   "imports": [
     {
+      "name": "base",
+      "from": "$app/paths"
+    },
+    {
       "name": "UiCard",
-      "from": "$lib/svelte/ui/index.js"
+      "from": "$lib/svelte/ui/UiCard/index.js"
     },
     {
       "name": "UiButton",
-      "from": "$lib/svelte/ui/index.js"
+      "from": "$lib/svelte/ui/UiButton/index.js"
     },
     {
-      "name": "UiSwitch",
-      "from": "$lib/svelte/ui/index.js"
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/UiIcon/index.js"
+    },
+    {
+      "name": "AppHeader",
+      "from": "$lib/svelte/features/AppHeader/index.js"
     },
     {
       "name": "trackerState",
@@ -25,20 +33,16 @@
       "from": "$lib/svelte/state/index.js"
     },
     {
-      "name": "ModuleList",
-      "from": "$lib/svelte/features/ModuleList/index.js"
+      "name": "noiseState",
+      "from": "$lib/svelte/state/index.js"
     },
     {
       "name": "uiState",
       "from": "$lib/svelte/state/index.js"
     },
     {
-      "name": "BLOCK_ORDER",
-      "from": "$lib/js/Modules/index.js"
-    },
-    {
-      "name": "UiIcon",
-      "from": "$lib/svelte/ui/UiIcon/index.js"
+      "name": "THEMES",
+      "from": "$lib/js/Theme/index.js"
     },
     {
       "name": "applyTheme",
@@ -51,23 +55,28 @@
     {
       "name": "themeIcon",
       "from": "$lib/js/Theme/index.js"
-    },
-    {
-      "name": "THEMES",
-      "from": "$lib/js/Theme/index.js"
     }
   ],
   "props": [],
   "reads": [
     "trackerState.settings",
-    "trackerState.modules"
+    "trackerState.children",
+    "trackerState.parents",
+    "trackerState.auth"
   ],
   "writes": [
     "trackerState.patchSettings()",
-    "trackerState.toggleModule(key)",
     "trackerState.exportBackup()",
     "trackerState.importBackup(text)",
-    "trackerState.resetAll()"
+    "trackerState.resetAll()",
+    "trackerState.signOut()",
+    "noiseState.stop()",
+    "uiState.openAuth()"
   ],
-  "rendered": "<main class=\"app-main\"> → UiCard «Ребёнок» + «Активные модули» (UiSwitch) + «Данные» (export/import/reset)"
+  "links": [
+    "/settings/children/",
+    "/settings/parents/",
+    "/settings/tools/"
+  ],
+  "rendered": "<AppHeader title=\"Настройки\" action={theme} /> → UiCard «Что настроить» (3 пункта-ссылки) + UiCard «Синхронизация» + UiCard «Данные»"
 }

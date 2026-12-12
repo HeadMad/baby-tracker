@@ -205,7 +205,9 @@ body::before {
 	margin-bottom: var(--sp-6);
 }
 
-.seg button {
+.seg button,
+.seg a {
+	text-decoration: none;
 	flex: 1;
 	min-height: var(--tap);
 	border-radius: var(--r-sm);
@@ -220,7 +222,8 @@ body::before {
 	text-align: center;
 }
 
-.seg button.active {
+.seg button.active,
+.seg a.active {
 	background: var(--accent-strong);
 	color: var(--on-accent);
 }

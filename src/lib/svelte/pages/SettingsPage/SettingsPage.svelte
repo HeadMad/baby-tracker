@@ -1,69 +1,54 @@
 <script>
 	/**
-	 * SettingsPage — конструктор приложения.
+	 * SettingsPage — меню настроек.
 	 *
-	 * Четыре блока модулей: общие (шапка), дети, родители, статистика. В каждом —
-	 * строки со свитчерами, перетаскиванием и настройками в спойлере. Внизу — только
-	 * то, что не относится к модулям: профили, синхронизация, бэкап, сброс.
+	 * Первый экран ничего не конструирует сам: он только разводит по разделам. Тяжёлые экраны
+	 * уехали каждый на свою страницу — модули детей и родителей (`/settings/children/`,
+	 * `/settings/parents/`, одна страница с табами) и инструменты шапки (`/settings/tools/`).
+	 * Блок статистики не настраивается вовсе: страница дневника собирается сама.
 	 *
-	 * Тема переехала из карточки «Данные» в шапку страницы: одна иконка, клик по ней
-	 * переключает тёмная → светлая → системная. Это настройка на один тап, держать
-	 * её в списке кнопок было незачем.
+	 * Здесь остаётся то, что не про модули: вход в разделы, тема (иконка в шапке),
+	 * синхронизация и работа с данными.
+	 *
+	 * Тема переехала из карточки «Данные» в шапку страницы: одна иконка, клик переключает
+	 * тёмная → светлая → системная. Это настройка на один тап, держать её в списке кнопок было незачем.
 	 */
+	import { base } from '$app/paths';
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
-	import { flip } from 'svelte/animate';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
-	import ModuleList from '$lib/svelte/features/ModuleList/index.js';
 	import AppHeader from '$lib/svelte/features/AppHeader/index.js';
 	import { trackerState, toastState, noiseState, uiState } from '$lib/svelte/state/index.js';
-	import { BLOCK_ORDER } from '$lib/js/Modules/index.js';
-	import { TOOLS } from '$lib/js/Tools/index.js';
 	import { THEMES, applyTheme, nextTheme, themeIcon } from '$lib/js/Theme/index.js';
 
 	let fileInput;
-
-	/* ── Инструменты шапки: порядок кнопок справа. Та же живая перестановка, что
-	   у модулей: тянем за ручку, список сразу перестраивается, FLIP довозит строки.
-	   Порядок пишется в настройки сразу, кнопки в шапке меняются на глазах —
-	   шапка та же, что и на всех остальных страницах */
-	const toolsOrder = $derived(trackerState.toolsOrder);
-	let toolsEl = $state(null);
-	let dragKey = $state(null);
-
-	function toolsGrab(e, key) {
-		if (e.pointerType === 'mouse' && e.button !== 0) return;
-		e.preventDefault();
-		dragKey = key;
-		e.currentTarget.setPointerCapture?.(e.pointerId);
-	}
-
-	function toolsMove(e) {
-		if (!dragKey || !toolsEl) return;
-		const slots = Array.from(toolsEl.children);
-		if (!slots.length) return;
-		let target = 0;
-		for (const el of slots) {
-			const r = el.getBoundingClientRect();
-			if (r.top + r.height / 2 < e.clientY) target++;
-		}
-		target = Math.max(0, Math.min(slots.length - 1, target));
-		const cur = toolsOrder.indexOf(dragKey);
-		if (target === cur) return;
-		const next = [...toolsOrder];
-		next.splice(cur, 1);
-		next.splice(target, 0, dragKey);
-		trackerState.reorderTools(next);
-	}
-
-	function toolsEnd() {
-		dragKey = null;
-	}
 
 	const settings = $derived(trackerState.settings);
 	const auth = $derived(trackerState.auth);
 	const kids = $derived(trackerState.children);
 	const adults = $derived(trackerState.parents);
+
+	/** Пункты меню: куда идём и что там внутри. Имена профилей — вместо счётчика «3» */
+	const items = $derived([
+		{
+			href: `${base}/settings/children/`,
+			icon: 'baby',
+			label: 'Дети',
+			meta: kids.length ? kids.map((k) => k.name).join(', ') : 'карточки и их порядок'
+		},
+		{
+			href: `${base}/settings/parents/`,
+			icon: 'mom',
+			label: 'Родители',
+			meta: adults.length ? adults.map((p) => p.name).join(', ') : 'карточки и их порядок'
+		},
+		{
+			href: `${base}/settings/tools/`,
+			icon: 'sliders',
+			label: 'Инструменты в шапке',
+			meta: 'белый шум и колокольчик, слева направо'
+		}
+	]);
 
 	/** Клик по иконке: тёмная → светлая → системная → тёмная */
 	function cycleTheme() {
@@ -108,69 +93,26 @@
 
 <div class="page-enter">
 	<p class="lead muted">
-		Приложение собирается как конструктор: включите модули, перетащите их в нужном
-		порядке — так они и встанут на страницах.
+		Приложение собирается как конструктор: что показывать на экранах детей и родителей и какие кнопки держать
+		в шапке.
 	</p>
 
-	<div class="blocks-stack">
-		{#each BLOCK_ORDER as block (block)}
-			<ModuleList {block} />
-		{/each}
-	</div>
-
-	<UiCard title="Инструменты в шапке" icon="sliders">
-		<div class="tools" bind:this={toolsEl}>
-			{#each toolsOrder as key (key)}
-				<div
-					class="t-row"
-					class:dragging={dragKey === key}
-					animate:flip={{ duration: 180 }}
-				>
-					<span class="t-icon"><UiIcon name={TOOLS[key].icon} size={17} /></span>
-					<span class="t-txt">
-						<strong>{TOOLS[key].label}</strong>
-						<span class="muted">{TOOLS[key].hint}</span>
+	<UiCard title="Что настроить" icon="sliders">
+		<div class="menu">
+			{#each items as item (item.href)}
+				<a class="menu-row" href={item.href}>
+					<span class="m-icon"><UiIcon name={item.icon} size={17} /></span>
+					<span class="m-txt">
+						<strong>{item.label}</strong>
+						<span class="muted">{item.meta}</span>
 					</span>
-					<button
-						class="t-grip"
-						onpointerdown={(e) => toolsGrab(e, key)}
-						onpointermove={toolsMove}
-						onpointerup={toolsEnd}
-						onpointercancel={toolsEnd}
-						aria-label="Перетащить инструмент"
-						type="button"
-					>
-						<UiIcon name="grip" size={16} />
-					</button>
-				</div>
+					<UiIcon name="chevron" size={16} />
+				</a>
 			{/each}
 		</div>
 		<p class="hint">
-			Сверху вниз — слева направо: так кнопки и встанут рядом с действием страницы.
-			Порядок общий для всех экранов: шапка одна. Колокольчик не выключается — он есть всегда.
-		</p>
-	</UiCard>
-
-	<UiCard title="Профили" icon="mom">
-		<div class="people">
-			<button class="person" onclick={() => uiState.openChild(kids[0]?.id)}>
-				<span class="p-txt">
-					<strong>Дети</strong>
-					<span class="muted">{kids.length} · {kids.map((k) => k.name).join(', ')}</span>
-				</span>
-				<UiIcon name="chevron" size={16} />
-			</button>
-			<button class="person" onclick={() => uiState.openParent(adults[0]?.id)}>
-				<span class="p-txt">
-					<strong>Родители</strong>
-					<span class="muted">{adults.length} · {adults.map((p) => p.name).join(', ')}</span>
-				</span>
-				<UiIcon name="chevron" size={16} />
-			</button>
-		</div>
-		<p class="hint">
-			Добавлять и редактировать профили удобнее из шапки соответствующего экрана —
-			там же переключение между детьми и взрослыми.
+			Профили добавляются и переименовываются из шапки — нажатие на аватарку слева. Здесь только то, как
+			разложены карточки.
 		</p>
 	</UiCard>
 
@@ -197,8 +139,8 @@
 			</UiButton>
 		{/if}
 		<p class="hint">
-			Общая база для родственников появится на Supabase: вход, приглашение по
-			ссылке, синхронизация в реальном времени.
+			Общая база для родственников появится на Supabase: вход, приглашение по ссылке, синхронизация в
+			реальном времени.
 		</p>
 	</UiCard>
 
@@ -235,67 +177,6 @@
 </div>
 
 <style>
-	/* ── Инструменты шапки: те #6е строки, что у модулей — иконка, название с пояснением, ручка ── */
-	.tools {
-		display: flex;
-		flex-direction: column;
-	}
-	.t-row {
-		display: flex;
-		align-items: center;
-		gap: var(--sp-3);
-		padding: var(--sp-3) 0;
-		min-height: 48px;
-	}
-	.t-row.dragging {
-		z-index: 4;
-		border-radius: var(--r-md);
-		background: var(--card2);
-		box-shadow: 0 12px 28px rgb(0 0 0 / 0.3);
-	}
-	.t-icon {
-		width: 32px;
-		height: 32px;
-		border-radius: var(--r-sm);
-		display: grid;
-		place-items: center;
-		background: var(--card2);
-		color: var(--dim);
-		flex-shrink: 0;
-	}
-	.t-txt {
-		flex: 1;
-		min-width: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-	}
-	.t-txt strong {
-		font-size: var(--fs-md);
-		font-weight: 600;
-	}
-	.t-txt .muted {
-		font-size: var(--fs-sm);
-	}
-	.t-grip {
-		width: 28px;
-		height: 32px;
-		display: grid;
-		place-items: center;
-		border: none;
-		background: transparent;
-		color: var(--dim);
-		opacity: 0.55;
-		cursor: grab;
-		touch-action: none;
-		flex-shrink: 0;
-		border-radius: var(--r-sm);
-	}
-	.t-grip:active {
-		cursor: grabbing;
-		background: var(--card2);
-	}
-
 	.page-enter {
 		display: flex;
 		flex-direction: column;
@@ -307,45 +188,54 @@
 		line-height: var(--lh-relaxed);
 		margin: 0;
 	}
-	.blocks-stack {
-		display: flex;
-		flex-direction: column;
-		gap: var(--sp-6);
-		margin-bottom: var(--sp-6);
-	}
-	.people {
+
+	/* ── Меню: те же строки, что раньше были у инструментов — иконка, подпись с пояснением, шеврон ── */
+	.menu {
 		display: flex;
 		flex-direction: column;
 		gap: var(--sp-2);
 	}
-	.person {
-		width: 100%;
+	.menu-row {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		padding: var(--sp-4);
+		gap: var(--sp-3);
+		padding: var(--sp-3);
 		background: var(--card2);
-		border: none;
 		border-radius: var(--r-md);
 		color: var(--text);
-		cursor: pointer;
-		text-align: left;
+		text-decoration: none;
 	}
-	.person:active {
+	.menu-row:active {
 		filter: brightness(0.95);
 	}
-	.p-txt {
+	.m-icon {
+		width: 32px;
+		height: 32px;
+		border-radius: var(--r-sm);
+		display: grid;
+		place-items: center;
+		background: var(--card);
+		color: var(--dim);
+		flex-shrink: 0;
+	}
+	.m-txt {
+		flex: 1;
+		min-width: 0;
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
 	}
-	.p-txt strong {
+	.m-txt strong {
 		font-size: var(--fs-md);
 		font-weight: 600;
 	}
-	.p-txt .muted {
+	.m-txt .muted {
 		font-size: var(--fs-sm);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
+
 	.auth-row {
 		display: flex;
 		align-items: center;
