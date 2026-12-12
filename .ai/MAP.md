@@ -6,6 +6,7 @@
 - `Diary/` (`diary.js`) — Builds sorted daily event stream with calculated durations
 - `Fold/` (`fold.js`) — Module card collapse state persisted across reloads
 - `Format/` (`format.js`) — Formatting numbers and durations for ru-RU interface
+- `Hints/` (`hints.js`) — Module card hint footnote shown once per module and then hidden
 - `Icons/` (`icons.js`) — Lucide-style SVG icon registry (24x24, stroke=currentColor)
 - `Id/` (`id.js`) — Unique record ID generator
 - `Image/` (`image.js`) — Local profile image processor: canvas compression and data URL

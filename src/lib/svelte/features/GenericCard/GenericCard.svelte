@@ -10,8 +10,9 @@
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import MedsCard from '../MedsCard/index.js';
-	import { trackerState } from '$lib/svelte/state/index.js';
+	import { trackerState, toastState } from '$lib/svelte/state/index.js';
 	import { fmtT } from '$lib/js/Date/index.js';
+	import { moduleInfo } from '$lib/js/Modules/index.js';
 
 	let { instance, cardId = '' } = $props();
 
@@ -27,7 +28,10 @@
 	function add() {
 		const text = draft.trim();
 		if (!text) return;
-		trackerState.addGeneric(instance.id, { title: text });
+		const id = trackerState.addGeneric(instance.id, { title: text });
+		if (!id) return;
+		trackerState.removeGeneric; /* откат ниже — по id */
+		toastState.pushUndo(`«${text}» — записано`, () => trackerState.removeGeneric(id));
 		draft = '';
 	}
 </script>
@@ -35,7 +39,7 @@
 {#if mode === 'meds'}
 	<MedsCard owner="child" {title} {cardId} />
 {:else}
-	<UiCard {title} {icon} collapsible {cardId}>
+	<UiCard {title} {icon} collapsible {cardId} info={moduleInfo(instance.type)}>
 		<div class="add-row">
 			<input
 				class="input"

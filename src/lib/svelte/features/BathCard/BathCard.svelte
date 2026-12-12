@@ -6,6 +6,7 @@
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
 	import { eventDay, fmtT, todayStr } from '$lib/js/Date/index.js';
 	import { fmtDur } from '$lib/js/Format/index.js';
+	import { moduleInfo } from '$lib/js/Modules/index.js';
 
 	let { title = 'Купание', cardId = '' } = $props();
 
@@ -15,8 +16,8 @@
 
 	function toggle() {
 		if (active) {
-			trackerState.bathStop();
-			toastState.push('Купание сохранено', 'ok');
+			const id = trackerState.bathStop();
+			toastState.pushUndo('Купание сохранено', () => trackerState.removeRecord('baths', id));
 		} else {
 			trackerState.bathStart();
 			toastState.push('Купание началось', 'ok');
@@ -24,7 +25,7 @@
 	}
 </script>
 
-<UiCard title={title} icon="bath" collapsible {cardId}>
+<UiCard title={title} icon="bath" collapsible {cardId} info={moduleInfo('bath')}>
 	{#snippet aside()}
 		<a class="today-link muted" href={`${base}/diary/?c=baths`}>Сегодня: {todayList.length}</a>
 	{/snippet}
@@ -47,9 +48,6 @@
 		{active ? 'Закончить купание' : 'Начать купание'}
 	</UiButton>
 
-	{#if active}
-		<p class="hint">Нажмите «Закончить купание», чтобы записать длительность.</p>
-	{/if}
 </UiCard>
 
 <style>

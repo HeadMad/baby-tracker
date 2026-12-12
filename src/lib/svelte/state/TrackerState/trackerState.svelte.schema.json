@@ -175,7 +175,11 @@
       },
       "sleepStop": {
         "type": "function",
-        "description": "Single source of truth for tracker state and localStorage sync"
+        "description": "Single source of truth for tracker state and localStorage sync",
+        "returns": {
+          "type": "string|null",
+          "description": "id закрытой записи сна — для тоста «Отмена»"
+        }
       },
       "breastActive": {
         "type": "function",
@@ -183,19 +187,35 @@
       },
       "breastToggle": {
         "type": "function",
-        "description": "Single source of truth for tracker state and localStorage sync"
+        "description": "Переключить таймер груди. Пауза короче пяти минут не создаёт новую запись: та же запись продолжается, время паузы копится в pausedMs",
+        "returns": {
+          "type": "{ status: \"stopped\"|\"resumed\"|\"started\", id: string|null }",
+          "description": "Что произошло и какую запись это затронуло"
+        }
       },
       "addBottle": {
         "type": "function",
-        "description": "Single source of truth for tracker state and localStorage sync"
+        "description": "Single source of truth for tracker state and localStorage sync",
+        "returns": {
+          "type": "string|null",
+          "description": "id созданной записи — для тоста «Отмена»"
+        }
       },
       "addDiaper": {
         "type": "function",
-        "description": "Single source of truth for tracker state and localStorage sync"
+        "description": "Single source of truth for tracker state and localStorage sync",
+        "returns": {
+          "type": "string|null",
+          "description": "id созданной записи — для тоста «Отмена»"
+        }
       },
       "addSymptom": {
         "type": "function",
-        "description": "Single source of truth for tracker state and localStorage sync"
+        "description": "Single source of truth for tracker state and localStorage sync",
+        "returns": {
+          "type": "string|null",
+          "description": "id созданной записи — для тоста «Отмена»"
+        }
       },
       "meds": {
         "type": "function",
@@ -316,6 +336,22 @@
       "collections": {
         "type": "object",
         "description": "Single source of truth for tracker state and localStorage sync"
+      },
+      "removeRecord": {
+        "type": "function",
+        "description": "Удалить запись коллекции по id: откат из тоста «Отмена»",
+        "arguments": [
+          {
+            "name": "collection",
+            "type": "string",
+            "description": "Ключ базы: symptoms, diapers, feedings, sleep…"
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "description": "id записи"
+          }
+        ]
       }
     }
   },

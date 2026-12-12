@@ -22,6 +22,7 @@
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
 	import { fmtDateHuman, eventDay, todayStr } from '$lib/js/Date/index.js';
+	import { moduleInfo } from '$lib/js/Modules/index.js';
 	import { slide } from 'svelte/transition';
 
 	let { title = 'Заметки', cardId = '' } = $props();
@@ -76,8 +77,9 @@
 			trackerState.updateNote(editingId, text);
 			toastState.push('Заметка обновлена', 'ok');
 		} else {
-			trackerState.addNote(text);
-			toastState.push('Заметка сохранена', 'ok');
+			const id = trackerState.addNote(text);
+			/* Заметка уже в дневнике — пять секунд, чтобы убрать случайную */
+			toastState.pushUndo('Заметка сохранена', () => trackerState.removeNote(id));
 		}
 		reset();
 	}
@@ -95,7 +97,7 @@
 	}
 </script>
 
-<UiCard {title} icon="note" collapsible {cardId}>
+<UiCard {title} icon="note" collapsible {cardId} info={moduleInfo('notes')}>
 	{#if notes.length}
 		<ul class="notes">
 			{#each notes as note (note.id)}

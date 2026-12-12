@@ -19,21 +19,32 @@
       },
       "push": {
         "type": "function",
-        "description": "Toast notification queue manager",
+        "description": "Показать подтверждение; action — кнопка справа (живёт дольше обычного тоста)",
         "arguments": [
           {
             "name": "message",
             "type": "string",
-            "description": "Toast notification queue manager"
+            "description": "Текст"
           },
           {
             "name": "tone",
             "type": "string",
             "optional": true,
             "default": "info",
-            "description": "Toast notification queue manager"
+            "description": "'info' | 'ok' | 'warn'"
+          },
+          {
+            "name": "action",
+            "type": "{ label: string, onclick: () => void, duration?: number }|null",
+            "optional": true,
+            "default": "null",
+            "description": "Кнопка в тосте"
           }
-        ]
+        ],
+        "returns": {
+          "type": "string",
+          "description": "id тоста"
+        }
       },
       "dismiss": {
         "type": "function",
@@ -45,11 +56,32 @@
             "description": "Toast notification queue manager"
           }
         ]
+      },
+      "pushUndo": {
+        "type": "function",
+        "description": "Подтверждение записи с кнопкой «Отмена»: запись уже в дневнике, но пока тост на экране её можно убрать",
+        "arguments": [
+          {
+            "name": "message",
+            "type": "string",
+            "description": "Что записали"
+          },
+          {
+            "name": "undo",
+            "type": "() => void",
+            "description": "Откат: обычно удаление только что созданной записи"
+          }
+        ],
+        "returns": {
+          "type": "string",
+          "description": "id тоста"
+        }
       }
     }
   },
   "sideEffects": [
-    "setTimeout(2600) на каждый push для автоскрытия"
+    "setTimeout на каждый push: 2.6 с без действия, 5.2 с с кнопкой «Отмена»",
+    "pushUndo.onclick удаляет запись по id — вызывающий передаёт готовый откат"
   ],
   "singleton": "./index.js → default"
 }

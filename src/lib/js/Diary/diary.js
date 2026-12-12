@@ -162,7 +162,7 @@ export function collectDayEvents(db, day, childId = db.activeChildId) {
 					? 'смесь'
 					: 'грудное молоко'
 				: f.end
-					? fmtDur(new Date(f.end) - new Date(f.start))
+					? fmtDur(new Date(f.end) - new Date(f.start) - (f.pausedMs || 0))
 					: 'кормление идёт',
 			tone: 'accent'
 		});

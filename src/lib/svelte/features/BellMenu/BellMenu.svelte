@@ -55,9 +55,12 @@
 		toggle();
 	}
 
+	/* Отметка из колокольчика пишет приём в дневник — значит, как и в карточках, даём «Отмену» */
 	function take(item) {
 		trackerState.takeMed(item.owner, item.refId);
-		toastState.push(`${item.title} — приём записан`, 'ok');
+		toastState.pushUndo(`${item.title} — приём записан`, () =>
+			trackerState.untakeMed(item.owner, item.refId)
+		);
 	}
 
 	const dayLabel = (iso) => {

@@ -1,6 +1,7 @@
 <script>
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import { trackerState, toastState, clockState } from '$lib/svelte/state/index.js';
+	import { moduleInfo } from '$lib/js/Modules/index.js';
 
 	let { title = 'Вода', cardId = '' } = $props();
 
@@ -17,11 +18,12 @@
 
 	function add(delta) {
 		trackerState.waterAdd(delta);
-		if (delta > 0) toastState.push('Стакан записан', 'ok');
+		/* Отдельной записи в дневнике нет — откат это тот же счётчик на шаг назад */
+		if (delta > 0) toastState.pushUndo('Стакан записан', () => trackerState.waterAdd(-delta));
 	}
 </script>
 
-<UiCard title={title} icon="water" collapsible {cardId}>
+<UiCard title={title} icon="water" collapsible {cardId} info={moduleInfo('water')}>
 	<div class="water-top">
 		<span class="water-count mono">{count}<em>/{goal}</em></span>
 		<span class="muted">стаканов</span>

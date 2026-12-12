@@ -15,6 +15,7 @@
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
 	import { MEAL } from '$lib/js/Db/index.js';
 	import { eventDay, fmtT, todayStr } from '$lib/js/Date/index.js';
+	import { moduleInfo } from '$lib/js/Modules/index.js';
 
 	let { title = 'Питание', cardId = '' } = $props();
 
@@ -30,15 +31,15 @@
 	);
 
 	function save() {
-		trackerState.addMeal({ mealType, products: products.trim(), isNew });
-		toastState.push('Приём пищи записан', 'ok');
+		const id = trackerState.addMeal({ mealType, products: products.trim(), isNew });
+		toastState.pushUndo('Приём пищи записан', () => trackerState.removeRecord('meals', id));
 		products = '';
 		isNew = false;
 		sheetOpen = false;
 	}
 </script>
 
-<UiCard title={title} icon="food" collapsible {cardId}>
+<UiCard title={title} icon="food" collapsible {cardId} info={moduleInfo('meals')}>
 	{#if todayMeals.length}
 		<ul class="meals">
 			{#each todayMeals as meal (meal.id)}
@@ -63,10 +64,6 @@
 		</UiButton>
 	</div>
 
-	<p class="hint">
-		Еда родителя попадает в дневник. К эпизоду беспокойства ребёнка дневник сам подтягивает
-		приёмы пищи и лекарства за 12 часов до него.
-	</p>
 </UiCard>
 
 <UiSheet bind:open={sheetOpen} title="Приём пищи">

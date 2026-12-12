@@ -40,6 +40,13 @@
       "description": "Container card component with header and footer"
     },
     {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "Дополнительные классы на <section> карточки"
+    },
+    {
       "name": "collapsible",
       "type": "boolean",
       "required": false,
@@ -52,6 +59,20 @@
       "required": false,
       "defaultValue": "",
       "description": "Container card component with header and footer"
+    },
+    {
+      "name": "stickyHead",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": false,
+      "description": "Шапка липнет к верху под безопасной зоной (режим выделения в дневнике)"
+    },
+    {
+      "name": "info",
+      "type": "{ type: string, about: string, tips: string[] }|null",
+      "required": false,
+      "defaultValue": "null",
+      "description": "Описание модуля и подсказки из js/Modules.moduleInfo(type): из них собирается и модалка «?», и сноска первого знакомства; info.type — ключ памяти сносок в js/Hints"
     },
     {
       "name": "children",
@@ -70,5 +91,5 @@
       "description": "Container card component with header and footer"
     }
   ],
-  "rendered": "<section class=\"card\"> → header (UiIcon + title + aside + стрелка, только если есть cardId) + body (children, hidden при свёрнутом виде)"
+  "rendered": "<section class=\"card\"> → header: слева название и сразу за ним кнопка-стрелка сворачивания, справа — aside (счётчики страницы) и функциональные иконки модуля (сейчас «?»: модалка с info.about и info.tips); body — children, hidden при свёрнутом виде; внизу — сноска info.tips, только пока она не показана ни разу (js/Hints, ключ — info.type)"
 }

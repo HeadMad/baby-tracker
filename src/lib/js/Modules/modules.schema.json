@@ -141,6 +141,21 @@
         "type": "string",
         "description": "Pluggable modules registry"
       }
+    },
+    {
+      "name": "moduleInfo",
+      "description": "Описание и подсказки модуля для модалки «?»: { type, about, tips }; type — ключ памяти сносок",
+      "parameters": [
+        {
+          "name": "type",
+          "type": "string",
+          "description": "Тип модуля"
+        }
+      ],
+      "returns": {
+        "type": "{ type: string, about: string, tips: string[] }|null",
+        "description": "null — тип неизвестен"
+      }
     }
   ]
 }

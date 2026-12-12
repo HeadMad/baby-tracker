@@ -10,5 +10,6 @@ export {
 	iconOf,
 	hasSettings,
 	isGeneric,
-	newModuleTitle
+	newModuleTitle,
+	moduleInfo
 } from './modules.js';

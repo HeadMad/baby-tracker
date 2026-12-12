@@ -80,7 +80,7 @@ export function buildDoctorReport(db, days = 3) {
 					.map((f) =>
 						f.mode === 'bottle'
 							? `${fmtT(f.start)} бутылочка ${f.volume || 0} мл (${f.content === 'formula' ? 'смесь' : 'молоко'})`
-							: `${fmtT(f.start)} грудь ${f.side === 'left' ? 'левая' : f.side === 'right' ? 'правая' : '—'}${f.end ? ` (${fmtDur(new Date(f.end) - new Date(f.start))})` : ' (активно)'}`
+							: `${fmtT(f.start)} грудь ${f.side === 'left' ? 'левая' : f.side === 'right' ? 'правая' : '—'}${f.end ? ` (${fmtDur(new Date(f.end) - new Date(f.start) - (f.pausedMs || 0))})` : ' (активно)'}`
 					)
 					.join(', ')}`
 			);

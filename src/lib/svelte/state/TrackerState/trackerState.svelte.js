@@ -316,20 +316,45 @@ export default function createTrackerState() {
 
 	function sleepStop() {
 		const cur = open('sleep');
-		if (!cur) return;
+		if (!cur) return null;
 		cur.end = nowIso();
 		touch(cur);
 		persist();
+		/* id нужен вызывающему: тост «Отмена» удаляет именно эту запись */
+		return cur.id;
 	}
 
 	/* ══════════════════════════════════════════════════════════
 	   Кормление
 	   ══════════════════════════════════════════════════════════ */
 
+	/* Пауза короче пяти минут — это то же кормление, а не новое */
+	const RESUME_GAP = 5 * 60 * 1000;
+
+	/**
+	 * Последняя закрытая запись этой груди у активного ребёнка.
+	 * @param {'left'|'right'} side сторона
+	 * @returns {object|null}
+	 */
+	function lastClosedBreast(side) {
+		const cid = db.activeChildId;
+		return (
+			db.feedings
+				.filter((f) => f.mode === 'breast' && f.side === side && f.end && (f.childId === cid || !f.childId))
+				.sort((a, b) => new Date(b.end) - new Date(a.end))[0] || null
+		);
+	}
+
 	/**
 	 * Переключить таймер груди.
+	 *
+	 * Пауза короче пяти минут не создаёт новую запись: возвращаемся в прежнюю, а время
+	 * паузы копим в pausedMs — иначе длительность в дневнике считала бы и перерыв, а
+	 * мама, отвлёкшаяся на пелёнку, получила бы сорок минут «у груди» вместо двадцати.
+	 *
 	 * @param {'left'|'right'} side сторона
 	 * @param {boolean} [dual] true — обе груди независимы; false — старт одной закрывает другую
+	 * @returns {{ status: 'stopped'|'resumed'|'started', id: string|null }} что произошло и запись, которую это затронуло
 	 */
 	function breastToggle(side, dual = false) {
 		const cur = open('feedings', (f) => f.mode === 'breast' && f.side === side);
@@ -337,7 +362,7 @@ export default function createTrackerState() {
 			cur.end = nowIso();
 			touch(cur);
 			persist();
-			return;
+			return { status: 'stopped', id: cur.id };
 		}
 
 		/* Настройка модуля выключена: начатая одна грудь закрывает вторую,
@@ -348,6 +373,17 @@ export default function createTrackerState() {
 				other.end = nowIso();
 				touch(other);
 			}
+		}
+
+		/* Была пауза меньше пяти минут — продолжаем ту же запись */
+		const prev = lastClosedBreast(side);
+		const gap = prev ? Date.now() - new Date(prev.end).getTime() : Infinity;
+		if (prev && gap >= 0 && gap < RESUME_GAP) {
+			prev.pausedMs = Math.max(0, Number(prev.pausedMs) || 0) + gap;
+			prev.end = null;
+			touch(prev);
+			persist();
+			return { status: 'resumed', id: prev.id };
 		}
 
 		const iso = nowIso();
@@ -361,17 +397,20 @@ export default function createTrackerState() {
 				end: null,
 				volume: null,
 				content: 'milk',
+				pausedMs: 0,
 				updatedAt: iso
 			})
 		);
 		persist();
+		return { status: 'started', id: db.feedings[db.feedings.length - 1].id };
 	}
 
 	function addBottle(volume, content = 'milk') {
 		const iso = nowIso();
+		const id = uid();
 		db.feedings.push(
 			touch({
-				id: uid(),
+				id,
 				childId: db.activeChildId,
 				mode: 'bottle',
 				side: null,
@@ -383,6 +422,7 @@ export default function createTrackerState() {
 			})
 		);
 		persist();
+		return id;
 	}
 
 	/* ══════════════════════════════════════════════════════════
@@ -391,8 +431,20 @@ export default function createTrackerState() {
 
 	function addDiaper(type, consistency = null) {
 		const iso = nowIso();
-		db.diapers.push(touch({ id: uid(), childId: db.activeChildId, type, consistency, time: iso, updatedAt: iso }));
+		const id = uid();
+		db.diapers.push(touch({ id, childId: db.activeChildId, type, consistency, time: iso, updatedAt: iso }));
 		persist();
+		return id;
+	}
+
+	/** Последняя смена подгузника у активного ребёнка — по ней карточка ловит дубли */
+	function lastDiaper() {
+		const cid = db.activeChildId;
+		return (
+			db.diapers
+				.filter((d) => d.childId === cid || !d.childId)
+				.sort((a, b) => new Date(b.time) - new Date(a.time))[0] || null
+		);
 	}
 
 	/**
@@ -407,7 +459,8 @@ export default function createTrackerState() {
 		if (type === 'custom') rec.label = custom;
 		db.symptoms.push(touch(rec));
 		persist();
-		return true;
+		/* id, а не true: тост «Отмена» удаляет конкретную запись */
+		return rec.id;
 	}
 
 	/**
@@ -448,9 +501,10 @@ export default function createTrackerState() {
 	 */
 	function addMed(owner, { name, dose = '', time = '', repeat = 'once', schedule = '' }) {
 		const iso = nowIso();
+		const id = uid();
 		db[medCollection(owner)].push(
 			touch({
-				id: uid(),
+				id,
 				childId: db.activeChildId,
 				name,
 				dose,
@@ -462,6 +516,7 @@ export default function createTrackerState() {
 			})
 		);
 		persist();
+		return id;
 	}
 
 	/** Правка строки: название, дозировка, время и регулярность */
@@ -548,10 +603,11 @@ export default function createTrackerState() {
 
 	function bathStop() {
 		const cur = open('baths');
-		if (!cur) return;
+		if (!cur) return null;
 		cur.end = nowIso();
 		touch(cur);
 		persist();
+		return cur.id;
 	}
 
 	/* ══════════════════════════════════════════════════════════
@@ -560,9 +616,10 @@ export default function createTrackerState() {
 
 	function addMeal({ mealType = 'snack', products = '', isNew = false } = {}) {
 		const iso = nowIso();
+		const id = uid();
 		db.meals.push(
 			touch({
-				id: uid(),
+				id,
 				childId: db.activeChildId,
 				mealType,
 				products,
@@ -573,6 +630,7 @@ export default function createTrackerState() {
 			})
 		);
 		persist();
+		return id;
 	}
 
 	/* Реакция на приём: ключ из REACTION либо своя подпись (reaction='custom') */
@@ -613,10 +671,13 @@ export default function createTrackerState() {
 
 	function addNote(text) {
 		const clean = String(text || '').trim().slice(0, 2000);
-		if (!clean) return;
+		if (!clean) return null;
 		const iso = nowIso();
-		db.notes.push(touch({ id: uid(), childId: db.activeChildId, text: clean, time: iso, updatedAt: iso }));
+		const id = uid();
+		db.notes.push(touch({ id, childId: db.activeChildId, text: clean, time: iso, updatedAt: iso }));
 		persist();
+		/* id нужен вызывающему: тост «Отмена» убирает именно эту запись */
+		return id;
 	}
 
 	function updateNote(id, text) {
@@ -671,9 +732,11 @@ export default function createTrackerState() {
 
 	function addGeneric(moduleId, { title = '', time = null } = {}) {
 		const clean = String(title || '').trim().slice(0, 120);
-		if (!clean) return;
-		db.generic.push(touch({ id: uid(), moduleId, title: clean, time: time || nowIso(), done: false, updatedAt: nowIso() }));
+		if (!clean) return null;
+		const id = uid();
+		db.generic.push(touch({ id, moduleId, title: clean, time: time || nowIso(), done: false, updatedAt: nowIso() }));
 		persist();
+		return id;
 	}
 
 	function toggleGeneric(id) {
@@ -897,6 +960,7 @@ export default function createTrackerState() {
 
 		/* подгузник / симптомы */
 		addDiaper,
+		lastDiaper,
 		addSymptom,
 		addCustomSymptom,
 		removeCustomSymptom,

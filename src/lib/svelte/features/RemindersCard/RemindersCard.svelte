@@ -25,6 +25,7 @@
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
+	import { moduleInfo } from '$lib/js/Modules/index.js';
 	import {
 		addDays,
 		dateToStr,
@@ -128,15 +129,15 @@
 			return;
 		}
 
-		trackerState.addReminder({
+		const id = trackerState.addReminder({
 			moduleId: instance?.id || null,
 			title: text,
 			time: iso,
 			repeat: regular ? 'daily' : 'once'
 		});
-		toastState.push(
+		toastState.pushUndo(
 			regular ? 'Напоминание создано, будет повторяться' : 'Напоминание создано',
-			'ok'
+			() => trackerState.removeReminder(id)
 		);
 		reset();
 	}
@@ -162,7 +163,7 @@
 	}
 </script>
 
-<UiCard title={heading} icon={cardIcon} collapsible {cardId}>
+<UiCard title={heading} icon={cardIcon} collapsible {cardId} info={moduleInfo(instance?.type || 'reminders')}>
 	{#if upcoming.length}
 		<p class="group muted">Предстоят</p>
 		<ul class="list">
@@ -252,11 +253,6 @@
 			</button>
 		</div>
 
-		{#if regular}
-			<p class="hint muted">
-				Каждый день, начиная с {when ? fmtDateHuman(when.slice(0, 10)) : 'выбранной даты'}
-			</p>
-		{/if}
 	</div>
 
 	{#snippet footer()}
@@ -400,10 +396,6 @@
 	.repeat.on {
 		border-color: var(--mint);
 		color: var(--mint);
-	}
-	.hint {
-		font-size: var(--fs-xs);
-		line-height: 1.4;
 	}
 	/* Строку не ломаем ни на какой ширине: поджимаем кнопку, чтобы «Регулярно» осталось справа */
 	@media (max-width: 380px) {

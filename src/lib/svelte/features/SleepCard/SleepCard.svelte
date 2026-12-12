@@ -4,6 +4,7 @@
 	import UiTimer from '$lib/svelte/ui/UiTimer/index.js';
 	import { trackerState, toastState, clockState } from '$lib/svelte/state/index.js';
 	import { fmtT } from '$lib/js/Date/index.js';
+	import { moduleInfo } from '$lib/js/Modules/index.js';
 
 	let { title = 'Сон', cardId = '' } = $props();
 
@@ -18,8 +19,9 @@
 
 	function toggle() {
 		if (active) {
-			trackerState.sleepStop();
-			toastState.push('Сон записан', 'ok');
+			const id = trackerState.sleepStop();
+			/* Запись уже в дневнике: пять секунд, чтобы отменить случайный «Проснулся» */
+			toastState.pushUndo('Сон записан', () => trackerState.removeRecord('sleep', id));
 		} else {
 			trackerState.sleepStart();
 			toastState.push('Малыш уложен — таймер пошёл', 'ok');
@@ -27,7 +29,7 @@
 	}
 </script>
 
-<UiCard title={title} icon="moon" collapsible {cardId}>
+<UiCard title={title} icon="moon" collapsible {cardId} info={moduleInfo('sleep')}>
 	<div class="sleep-row">
 		<div class="sleep-state">
 			<span class="state-label" class:asleep={!!active}>
@@ -47,9 +49,6 @@
 			{active ? 'Проснулся' : 'Уложить'}
 		</UiButton>
 	</div>
-	{#if active}
-		<p class="hint">Нажмите «Проснулся», чтобы сохранить длительность.</p>
-	{/if}
 </UiCard>
 
 <style>

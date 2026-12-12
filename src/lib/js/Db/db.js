@@ -253,6 +253,10 @@ function cleanEventBase(x, kind, now) {
 			const v = Number(x.volume);
 			e.volume = e.mode === 'bottle' && Number.isFinite(v) && v > 0 ? Math.min(Math.round(v), 2000) : null;
 			e.content = x.content === 'formula' ? 'formula' : 'milk';
+			/* Суммарное время пауз: короткий перерыв не создаёт новую запись, но и в
+			   длительность кормления попадать не должен */
+			const paused = Number(x.pausedMs);
+			e.pausedMs = Number.isFinite(paused) && paused > 0 ? Math.min(Math.round(paused), 86400000) : 0;
 			return withChild(e);
 		}
 		case 'diapers': {

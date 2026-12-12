@@ -14,11 +14,12 @@
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
 	import { noiseState } from '$lib/svelte/state/index.js';
 	import { NOISE_KINDS } from '$lib/js/Db/index.js';
+	import { moduleInfo } from '$lib/js/Modules/index.js';
 
 	let { title = 'Белый шум', cardId = '' } = $props();
 </script>
 
-<UiCard {title} icon="noise" collapsible {cardId}>
+<UiCard {title} icon="noise" collapsible {cardId} info={moduleInfo('noise')}>
 	{#snippet aside()}
 		<span class="state" class:on={noiseState.playing}>{noiseState.playing ? 'играет' : 'выключен'}</span>
 	{/snippet}

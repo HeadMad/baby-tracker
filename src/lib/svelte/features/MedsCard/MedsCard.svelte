@@ -26,6 +26,7 @@
 		toIso,
 		upcomingSlot
 	} from '$lib/js/Date/index.js';
+	import { moduleInfo } from '$lib/js/Modules/index.js';
 
 	let { owner = 'child', title = null, cardId = '' } = $props();
 
@@ -135,15 +136,16 @@
 			trackerState.updateMed(owner, editId, payload);
 			toastState.push('Препарат обновлён', 'ok');
 		} else {
-			trackerState.addMed(owner, payload);
-			toastState.push('Препарат добавлен', 'ok');
+			const id = trackerState.addMed(owner, payload);
+			toastState.pushUndo('Препарат добавлен', () => trackerState.removeMed(owner, id));
 		}
 		resetForm();
 	}
 
 	function take(med) {
 		trackerState.takeMed(owner, med.id);
-		toastState.push(`${med.name} — приём записан`, 'ok');
+		/* Откат — тот же untakeMed, что и из меню строки: одна операция, одно поведение */
+		toastState.pushUndo(`${med.name} — приём записан`, () => trackerState.untakeMed(owner, med.id));
 	}
 
 	function untake() {
@@ -173,6 +175,7 @@
 	icon="pill"
 	collapsible
 	{cardId}
+	info={moduleInfo('meds')}
 >
 	{#snippet aside()}
 		<a class="today-link muted" href={`${base}/diary/?c=medLogs`}>Сегодня: {logs.length}</a>
@@ -256,10 +259,6 @@
 		{isParent ? 'Добавить препарат' : 'Добавить лекарство'}
 	</UiButton>
 
-	<p class="hint">
-		Приёмов в день может быть несколько — «Дублировать» в меню строки создаёт второй приём
-		того же препарата, время правится там же.
-	</p>
 </UiCard>
 
 <UiSheet
@@ -296,11 +295,6 @@
 			</button>
 		</div>
 
-		{#if regular}
-			<p class="hint muted">
-				Каждый день, начиная с {when ? fmtDateHuman(when.slice(0, 10)) : 'выбранного дня'}
-			</p>
-		{/if}
 	</div>
 
 	{#snippet footer()}
@@ -489,11 +483,6 @@
 	.repeat.on {
 		border-color: var(--mint);
 		color: var(--mint);
-	}
-	.hint {
-		font-size: var(--fs-xs);
-		line-height: 1.4;
-		margin-top: var(--sp-2);
 	}
 	.confirm-txt {
 		font-weight: 700;

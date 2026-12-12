@@ -15,6 +15,7 @@
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
 	import { fmtT, eventDay, todayStr, dateToStr, addDays } from '$lib/js/Date/index.js';
 	import { fmtDur } from '$lib/js/Format/index.js';
+	import { moduleInfo } from '$lib/js/Modules/index.js';
 
 	let { title = 'Кормление', cardId = '' } = $props();
 
@@ -42,7 +43,8 @@
 		const list = trackerState.db.feedings.filter((f) => f.mode === 'breast' && f.side === side && f.end);
 		if (!list.length) return null;
 		const rec = list.sort((a, b) => new Date(b.end) - new Date(a.end))[0];
-		return { end: rec.end, durMs: new Date(rec.end) - new Date(rec.start) };
+		/* Время пауз в длительность не входит: его копит pausedMs, пока таймер ждал */
+		return { end: rec.end, durMs: new Date(rec.end) - new Date(rec.start) - (rec.pausedMs || 0) };
 	}
 
 	const lastLeft = $derived(lastFor('left'));
@@ -86,22 +88,29 @@
 	const volumeText = (v) => `${v} ${mlWord(v)}`;
 
 	function toggleSide(side) {
-		const wasActive = trackerState.breastActive(side);
 		const otherKey = side === 'left' ? 'right' : 'left';
+		/* Состояние второй груди читаем до переключения: старт одной её закрывает */
 		const otherWasActive = !dual && trackerState.breastActive(otherKey);
 
-		trackerState.breastToggle(side, dual);
+		const res = trackerState.breastToggle(side, dual);
+		const label = side === 'left' ? 'левая' : 'правая';
 
-		if (wasActive) {
-			toastState.push('Кормление сохранено', 'ok');
+		if (res.status === 'stopped') {
+			/* Запись уже в дневнике — тост даёт пять секунд, чтобы её убрать */
+			toastState.pushUndo('Кормление сохранено', () => trackerState.removeRecord('feedings', res.id));
 			return;
 		}
-		if (otherWasActive) {
-			const label = side === 'left' ? 'левая' : 'правая';
-			toastState.push(`Грудь ${label} — таймер пошёл, вторая остановлена`, 'ok');
+		/* Пауза была короче пяти минут: продолжаем ту же запись, а не начинаем новую */
+		if (res.status === 'resumed') {
+			toastState.push(`Грудь ${label} — продолжаем кормление`, 'ok');
 			return;
 		}
-		toastState.push(`Грудь ${side === 'left' ? 'левая' : 'правая'} — таймер пошёл`, 'ok');
+		toastState.push(
+			otherWasActive
+				? `Грудь ${label} — таймер пошёл, вторая остановлена`
+				: `Грудь ${label} — таймер пошёл`,
+			'ok'
+		);
 	}
 
 	/* Тап по маркеру последней груди — тост со временем и длительностью */
@@ -210,13 +219,13 @@
 			toastState.push('Укажите объём бутылочки', 'warn');
 			return;
 		}
-		trackerState.addBottle(volume, content);
-		toastState.push(`Бутылочка ${volume} мл сохранена`, 'ok');
+		const id = trackerState.addBottle(volume, content);
+		toastState.pushUndo(`Бутылочка ${volume} мл сохранена`, () => trackerState.removeRecord('feedings', id));
 		volume = 90;
 	}
 </script>
 
-<UiCard title={title} icon="breast" collapsible {cardId}>
+<UiCard title={title} icon="breast" collapsible {cardId} info={moduleInfo('feed')}>
 	<UiSegmented
 		bind:value={mode}
 		ariaLabel="Способ кормления"
@@ -246,7 +255,7 @@
 					<button type="button" class="side-main" onclick={() => toggleSide(side.key)}>
 						<span class="side-label">{side.label}</span>
 						{#if act}
-							<UiTimer start={act.start} size={22} />
+							<UiTimer start={act.start} size={22} skipMs={act.pausedMs || 0} />
 							<span class="side-note">нажмите, чтобы закончить</span>
 						{:else if side.last}
 							<span class="side-time">Последняя {fmtT(side.last.end)}</span>
@@ -260,9 +269,6 @@
 			{/each}
 		</div>
 
-		{#if dual}
-			<p class="hint">Можно вести обе груди одновременно — таймеры работают независимо.</p>
-		{/if}
 	{:else}
 		<!-- Плашка о последнем кормлении бутылочкой -->
 		{#if lastBottle}

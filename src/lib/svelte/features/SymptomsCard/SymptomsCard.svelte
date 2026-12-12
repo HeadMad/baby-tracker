@@ -18,6 +18,7 @@
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
 	import { SYMPTOM } from '$lib/js/Db/index.js';
+	import { moduleInfo } from '$lib/js/Modules/index.js';
 	import { eventDay, todayStr } from '$lib/js/Date/index.js';
 
 	let { title = 'Симптомы', cardId = '' } = $props();
@@ -37,13 +38,15 @@
 		saved.some((v) => v.toLowerCase() === String(name || '').trim().toLowerCase());
 
 	function add(type) {
-		trackerState.addSymptom(type);
-		toastState.push(`${SYMPTOM[type].label} — записано`, 'ok');
+		const id = trackerState.addSymptom(type);
+		if (!id) return;
+		toastState.pushUndo(`${SYMPTOM[type].label} — записано`, () => trackerState.removeRecord('symptoms', id));
 	}
 
 	function addSaved(name) {
-		if (!trackerState.addSymptom('custom', name)) return;
-		toastState.push(`${name} — записано`, 'ok');
+		const id = trackerState.addSymptom('custom', name);
+		if (!id) return;
+		toastState.pushUndo(`${name} — записано`, () => trackerState.removeRecord('symptoms', id));
 	}
 
 	/** Пустая форма: единственное поле — название */
@@ -86,7 +89,7 @@
 	}
 </script>
 
-<UiCard title={title} icon="warn" collapsible {cardId}>
+<UiCard title={title} icon="warn" collapsible {cardId} info={moduleInfo('symptoms')}>
 	{#snippet aside()}
 		<a class="today-link muted" href={`${base}/diary/?c=symptoms`}>Сегодня: {today.length}</a>
 	{/snippet}
@@ -97,36 +100,34 @@
 		{/each}
 	</div>
 
-	{#if saved.length}
-		<div class="saved">
-			{#each saved as name (name)}
-				<div class="own-chip">
-					<button
-						class="own-pick"
-						onclick={() => addSaved(name)}
-						title="Отметить симптом"
-						type="button"
-					>
-						{name}
-					</button>
-					<button
-						class="own-x"
-						onclick={() => askForget(name)}
-						aria-label={`Убрать «${name}» из списка`}
-						title="Убрать из списка"
-						type="button"
-					>
-						<UiIcon name="x" size={13} />
-					</button>
-				</div>
-			{/each}
-		</div>
-	{/if}
-
-	<!-- Свой симптом: кнопка в цвете симптомов (обводка и текст цветом, фон — его же
-	     полупрозрачная заливка), ввод — в шторке. Отступ сверху отделяет её от сетки -->
-	<div class="add">
-		<UiChip label="Добавить симптом" icon="plus" full active onclick={openForm} />
+	<div class="saved">
+		{#each saved as name (name)}
+			<div class="own-chip">
+				<button
+					class="own-pick"
+					onclick={() => addSaved(name)}
+					title="Отметить симптом"
+					type="button"
+				>
+					{name}
+				</button>
+				<button
+					class="own-x"
+					onclick={() => askForget(name)}
+					aria-label={`Убрать «${name}» из списка`}
+					title="Убрать из списка"
+					type="button"
+				>
+					<UiIcon name="x" size={13} />
+				</button>
+			</div>
+		{/each}
+		<!-- Свой симптом: тот же размер, что у чипов выше, но оформлен как действие —
+		     пунктирная обводка и «+ Свой» вместо названия. Ввод открывается в шторке -->
+		<button class="add-chip" type="button" onclick={openForm}>
+			<UiIcon name="plus" size={14} />
+			<span>Свой</span>
+		</button>
 	</div>
 
 	<!-- Подтверждение удаления: крестик маленький и стоит рядом с кнопкой записи,
@@ -145,10 +146,6 @@
 			</div>
 		{/snippet}
 	</UiSheet>
-	<p class="hint">
-		В дневнике к симптому автоматически подтягивается еда родителя и лекарства (родителя и ребёнка) за 2–12
-		часов до него.
-	</p>
 </UiCard>
 
 <UiSheet
@@ -191,8 +188,29 @@
 	.saved {
 		display: flex;
 		flex-wrap: wrap;
+		align-items: stretch;
 		gap: var(--sp-4);
 		margin-top: var(--sp-5);
+	}
+	/* «+ Свой» — не чип-значение, а действие: тот же размер, пунктирная обводка и цвет
+	   акцента, чтобы ряд своих симптомов читался как список + одна кнопка в конце */
+	.add-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--sp-2);
+		min-height: 36px;
+		padding: 0 var(--sp-5);
+		border-radius: var(--r-md);
+		border: 1px dashed color-mix(in srgb, var(--accent) 55%, var(--border));
+		background: transparent;
+		color: var(--accent);
+		font-size: var(--fs-sm);
+		font-weight: 600;
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+	}
+	.add-chip:active {
+		background: var(--accent-soft);
 	}
 	.own-chip {
 		display: inline-flex;
@@ -223,11 +241,6 @@
 	}
 	.own-x:hover {
 		color: var(--danger);
-	}
-	/* Кнопка своего симптома отделена от сетки готовых: зазор сетки 8px, здесь 16px —
-	   действие «добавить» не сливается с готовыми симптомами */
-	.add {
-		margin-top: var(--sp-8);
 	}
 	.form {
 		display: flex;
