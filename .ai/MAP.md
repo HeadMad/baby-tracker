@@ -17,6 +17,7 @@
 - `Stats/` (`stats.js`) — Numeric data series for reports charts grouped by module type
 - `Storage/` (`storage.js`) — Safe localStorage wrapper with quota handling
 - `Theme/` (`theme.js`) — Theme manager: dark, light, and system mode persistence
+- `Tools/` (`tools.js`) — Header tools registry: white noise and notifications bell, order left-to-right
 
 ## src/lib/svelte/state/
 - `ClockState/` (`clockState.svelte.js`) — Unified ticking timestamp for active timers
@@ -64,7 +65,7 @@
 - `ModuleRow/` (`ModuleRow.svelte`) — Module row item component for settings drag and drop
 - `ModuleSettingsForm/` (`ModuleSettingsForm.svelte`) — Module configuration settings form component
 - `ModuleSettingsHost/` (`ModuleSettingsHost.svelte`) — Host container for module settings modal
-- `NoiseCard/` (`NoiseCard.svelte`) — Белый шум: вид, громкость и запуск
+- `NoiseMenu/` (`NoiseMenu.svelte`) — Инструмент шапки: белый шум — круглая кнопка и поповер с видом, громкостью
 - `NotesCard/` (`NotesCard.svelte`) — Mom notes list tracking card component
 - `ParentEditModal/` (`ParentEditModal.svelte`) — Parent profile edit modal component
 - `RemindersCard/` (`RemindersCard.svelte`) — Reminders module card component

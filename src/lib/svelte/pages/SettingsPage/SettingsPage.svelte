@@ -12,14 +12,53 @@
 	 */
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
+	import { flip } from 'svelte/animate';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import ModuleList from '$lib/svelte/features/ModuleList/index.js';
 	import AppHeader from '$lib/svelte/features/AppHeader/index.js';
 	import { trackerState, toastState, noiseState, uiState } from '$lib/svelte/state/index.js';
 	import { BLOCK_ORDER } from '$lib/js/Modules/index.js';
+	import { TOOLS } from '$lib/js/Tools/index.js';
 	import { THEMES, applyTheme, nextTheme, themeIcon } from '$lib/js/Theme/index.js';
 
 	let fileInput;
+
+	/* ── Инструменты шапки: порядок кнопок справа. Та же живая перестановка, что
+	   у модулей: тянем за ручку, список сразу перестраивается, FLIP довозит строки.
+	   Порядок пишется в настройки сразу, кнопки в шапке меняются на глазах —
+	   шапка та же, что и на всех остальных страницах */
+	const toolsOrder = $derived(trackerState.toolsOrder);
+	let toolsEl = $state(null);
+	let dragKey = $state(null);
+
+	function toolsGrab(e, key) {
+		if (e.pointerType === 'mouse' && e.button !== 0) return;
+		e.preventDefault();
+		dragKey = key;
+		e.currentTarget.setPointerCapture?.(e.pointerId);
+	}
+
+	function toolsMove(e) {
+		if (!dragKey || !toolsEl) return;
+		const slots = Array.from(toolsEl.children);
+		if (!slots.length) return;
+		let target = 0;
+		for (const el of slots) {
+			const r = el.getBoundingClientRect();
+			if (r.top + r.height / 2 < e.clientY) target++;
+		}
+		target = Math.max(0, Math.min(slots.length - 1, target));
+		const cur = toolsOrder.indexOf(dragKey);
+		if (target === cur) return;
+		const next = [...toolsOrder];
+		next.splice(cur, 1);
+		next.splice(target, 0, dragKey);
+		trackerState.reorderTools(next);
+	}
+
+	function toolsEnd() {
+		dragKey = null;
+	}
 
 	const settings = $derived(trackerState.settings);
 	const auth = $derived(trackerState.auth);
@@ -78,6 +117,39 @@
 			<ModuleList {block} />
 		{/each}
 	</div>
+
+	<UiCard title="Инструменты в шапке" icon="sliders">
+		<div class="tools" bind:this={toolsEl}>
+			{#each toolsOrder as key (key)}
+				<div
+					class="t-row"
+					class:dragging={dragKey === key}
+					animate:flip={{ duration: 180 }}
+				>
+					<span class="t-icon"><UiIcon name={TOOLS[key].icon} size={17} /></span>
+					<span class="t-txt">
+						<strong>{TOOLS[key].label}</strong>
+						<span class="muted">{TOOLS[key].hint}</span>
+					</span>
+					<button
+						class="t-grip"
+						onpointerdown={(e) => toolsGrab(e, key)}
+						onpointermove={toolsMove}
+						onpointerup={toolsEnd}
+						onpointercancel={toolsEnd}
+						aria-label="Перетащить инструмент"
+						type="button"
+					>
+						<UiIcon name="grip" size={16} />
+					</button>
+				</div>
+			{/each}
+		</div>
+		<p class="hint">
+			Сверху вниз — слева направо: так кнопки и встанут рядом с действием страницы.
+			Порядок общий для всех экранов: шапка одна. Колокольчик не выключается — он есть всегда.
+		</p>
+	</UiCard>
 
 	<UiCard title="Профили" icon="mom">
 		<div class="people">
@@ -163,6 +235,67 @@
 </div>
 
 <style>
+	/* ── Инструменты шапки: те #6е строки, что у модулей — иконка, название с пояснением, ручка ── */
+	.tools {
+		display: flex;
+		flex-direction: column;
+	}
+	.t-row {
+		display: flex;
+		align-items: center;
+		gap: var(--sp-3);
+		padding: var(--sp-3) 0;
+		min-height: 48px;
+	}
+	.t-row.dragging {
+		z-index: 4;
+		border-radius: var(--r-md);
+		background: var(--card2);
+		box-shadow: 0 12px 28px rgb(0 0 0 / 0.3);
+	}
+	.t-icon {
+		width: 32px;
+		height: 32px;
+		border-radius: var(--r-sm);
+		display: grid;
+		place-items: center;
+		background: var(--card2);
+		color: var(--dim);
+		flex-shrink: 0;
+	}
+	.t-txt {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+	.t-txt strong {
+		font-size: var(--fs-md);
+		font-weight: 600;
+	}
+	.t-txt .muted {
+		font-size: var(--fs-sm);
+	}
+	.t-grip {
+		width: 28px;
+		height: 32px;
+		display: grid;
+		place-items: center;
+		border: none;
+		background: transparent;
+		color: var(--dim);
+		opacity: 0.55;
+		cursor: grab;
+		touch-action: none;
+		flex-shrink: 0;
+		border-radius: var(--r-sm);
+	}
+	.t-grip:active {
+		cursor: grabbing;
+		background: var(--card2);
+	}
+
 	.page-enter {
 		display: flex;
 		flex-direction: column;

@@ -15,6 +15,7 @@ import { uid } from '../Id/id.js';
 import { addDays, dateToStr, validDate } from '../Date/date.js';
 import { MODULE_TYPES, defaultSettings } from '../Modules/modules.js';
 import { isStoredImage } from '../Image/image.js';
+import { TOOL_ORDER, normalizeToolsOrder } from '../Tools/tools.js';
 
 export const DB_KEY = 'baby_tracker_db_v1';
 /* v4: у напоминания появился moduleId — список живёт в модуле, а не на странице */
@@ -132,8 +133,7 @@ export function defaultLayout() {
 			instance('water', 'parent'),
 			instance('reminders', 'parent'),
 			instance('meds', 'parent', { owner: 'parent', title: 'Лекарства' }),
-			instance('notes', 'parent'),
-			instance('noise', 'parent')
+			instance('notes', 'parent')
 		],
 		stats: [instance('summary', 'stats'), instance('timeline', 'stats')]
 	};
@@ -188,7 +188,10 @@ export function defaultDb() {
 			/* Когда последний раз чистили «Пропущенные» в колокольчике: события не позже этой
 			   метки больше не считаются просроченными. Приём лекарства при этом не записывается —
 			   очистка ничего не выдумывает, а только снимает напоминание с глаз */
-			missedClearedAt: null
+			missedClearedAt: null,
+			/* Инструменты шапки (белый шум, колокольчик): первый в списке стоит левее.
+			   Порядок общий для всех страниц — шапка одна */
+			toolsOrder: [...TOOL_ORDER]
 		},
 		layout: defaultLayout(),
 		water: {},
@@ -477,6 +480,9 @@ export function migrate(raw) {
 	db.settings.missedClearedAt = validDate(s.missedClearedAt)
 		? new Date(s.missedClearedAt).toISOString()
 		: null;
+	/* Инструменты шапки: старая база или битый список приводятся к валидному:
+	   только известные ключи, без дублей, недостающие — в конце */
+	db.settings.toolsOrder = normalizeToolsOrder(s.toolsOrder);
 
 	/* --- раскладка: из v2 как есть, из v1 — дефолт с учётом старых флагов --- */
 	const def = defaultLayout();
@@ -488,23 +494,14 @@ export function migrate(raw) {
 			db.layout[block] = cleaned.length ? cleaned : def[block];
 		}
 
-		/* v8: блок «Общие» убран — белый шум стал карточкой родителей. Старые базы ещё хранят
-		   layout.header, поэтому переносим оттуда шум один раз (после этой загрузки блока в базе
-		   уже не будет). Колокольчик когда-то был модулем, но его запись отсеялась в cleanInstance:
-		   типа bell больше нет. */
-		const oldHeader = Array.isArray(srcLayout.header) ? srcLayout.header : [];
-		if (oldHeader.length) {
-			const noiseWasOn = oldHeader.some((m) => m?.type === 'noise' && m.enabled !== false);
-			const noiseInParent = db.layout.parent.find((m) => m.type === 'noise');
-			if (noiseInParent) noiseInParent.enabled = noiseWasOn;
-			else if (noiseWasOn) db.layout.parent.push(cleanInstance({ type: 'noise' }, 'parent'));
-		}
+		/* v9: белый шум больше не модуль — он инструмент шапки. Старые базы хранят его инстанс
+		   в layout.parent и блок layout.header, но cleanInstance выбрасывает неизвестные типы,
+		   поэтому отдельная миграция не нужна: запись просто не переживает загрузку. */
 	} else {
 		// v1: settings.modules { noise, bell, bath, medschild, medsmom, water, notes }
 		const legacy = s.modules && typeof s.modules === 'object' ? s.modules : null;
 		if (legacy) {
 			const map = {
-				noise: 'noise',
 				bell: 'bell',
 				bath: 'bath',
 				medschild: 'meds',

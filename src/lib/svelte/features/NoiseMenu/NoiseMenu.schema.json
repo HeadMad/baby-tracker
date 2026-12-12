@@ -1,0 +1,45 @@
+{
+  "name": "NoiseMenu",
+  "type": "feature",
+  "framework": "svelte5",
+  "description": "Инструмент шапки: белый шум — круглая кнопка и поповер с видом, громкостью и запуском",
+  "imports": [
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/UiIcon/index.js"
+    },
+    {
+      "name": "UiMenu",
+      "from": "$lib/svelte/ui/UiMenu/index.js"
+    },
+    {
+      "name": "UiChip",
+      "from": "$lib/svelte/ui/UiChip/index.js"
+    },
+    {
+      "name": "noiseState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "NOISE_KINDS",
+      "from": "$lib/js/Db/index.js"
+    },
+    {
+      "name": "TOOLS",
+      "from": "$lib/js/Tools/index.js"
+    }
+  ],
+  "props": [],
+  "reads": [
+    "noiseState.playing",
+    "noiseState.kind",
+    "noiseState.volume",
+    "noiseState.supported"
+  ],
+  "writes": [
+    "noiseState.setKind(kind)",
+    "noiseState.setVolume(value)",
+    "noiseState.toggle()"
+  ],
+  "rendered": "UiMenu → trigger: .icon-btn с иконкой noise и точкой «играет» → content: заголовок, чипы видов, ползунок громкости, кнопка включить/выключить"
+}

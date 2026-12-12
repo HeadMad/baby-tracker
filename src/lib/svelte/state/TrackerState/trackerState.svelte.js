@@ -21,6 +21,7 @@ import { defaultSettings, MODULE_TYPES } from '$lib/js/Modules/index.js';
 import { readJson, removeKey, writeJson } from '$lib/js/Storage/index.js';
 import { uid } from '$lib/js/Id/index.js';
 import { dateToStr, repeatNext, todayStr } from '$lib/js/Date/index.js';
+import { normalizeToolsOrder } from '$lib/js/Tools/index.js';
 
 const nowIso = () => new Date().toISOString();
 
@@ -301,6 +302,17 @@ export default function createTrackerState() {
 	function patchSettings(patch) {
 		Object.assign(db.settings, patch);
 		persist();
+	}
+
+	/**
+	 * Инструменты шапки в том порядке, в каком они стоят на экране. Читаем через
+	 * normalizeToolsOrder: база может быть старой и не знать про toolsOrder вовсе.
+	 */
+	const toolsOrder = $derived(normalizeToolsOrder(settings.toolsOrder));
+
+	/** Переставить инструменты в шапке по списку ключей */
+	function reorderTools(orderedKeys) {
+		patchSettings({ toolsOrder: normalizeToolsOrder(orderedKeys) });
 	}
 
 	/* ══════════════════════════════════════════════════════════
@@ -945,6 +957,12 @@ export default function createTrackerState() {
 			return settings;
 		},
 		patchSettings,
+
+		/* инструменты шапки (шум, колокольчик) */
+		get toolsOrder() {
+			return toolsOrder;
+		},
+		reorderTools,
 
 		/* сон */
 		get activeSleep() {

@@ -3,9 +3,9 @@
 	 * AppHeader — единственная шапка приложения, одна на все страницы.
 	 *
 	 * Устроена одинаково везде: слева — то, что обозначает страницу (профиль ребёнка/родителя
-	 * или её заголовок), справа — действие страницы, если оно есть, и всегда колокольчик
-	 * уведомлений. Меню «три точки» убрано вместе с блоком общих модулей: единственный его
-	 * пункт (белый шум) переехал карточкой на экран родителей.
+	 * или её заголовок), справа — действие страницы, если оно есть, и всегда
+	 * инструменты — белый шум и колокольчик. Меню «три точки» нет: всё, что в нём было,
+	 * стало либо инструментом — такой же круглой кнопкой, либо карточкой на странице.
 	 *
 	 * Отступы не свои: шапка лежит внутри `.app-main`, поэтому поля от краёв окна у неё те же,
 	 * что у карточек под ней. Свой вклад — только зазор до контента (`--sp-6`), тоже одинаковый.
@@ -18,14 +18,20 @@
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import UiMenu from '$lib/svelte/ui/UiMenu/index.js';
 	import BellMenu from '../BellMenu/index.js';
+	import NoiseMenu from '../NoiseMenu/index.js';
 	import { trackerState, uiState } from '$lib/svelte/state/index.js';
 	import { ageLabel } from '$lib/js/Format/index.js';
 
 	/**
 	 * scope — чей профиль слева ('child' | 'parent'); title — заголовок страницы вместо профиля;
-	 * subtitle — вторая строка; action — { icon, label, onclick } — кнопка слева от колокольчика.
+	 * subtitle — вторая строка; action — { icon, label, onclick } — кнопка слева от инструментов;
 	 */
 	let { scope = 'child', title = '', subtitle = '', action = null } = $props();
+
+	/* Инструменты верхней части: ключ из js/Tools → кнопка. Порядок берём из настроек,
+	   он один для всех страниц: шапка тоже одна */
+	const TOOL_VIEWS = { noise: NoiseMenu, bell: BellMenu };
+	const tools = $derived(trackerState.toolsOrder);
 
 	const child = $derived(trackerState.activeChild);
 	const parent = $derived(trackerState.activeParent);
@@ -80,24 +86,26 @@
 </script>
 
 <header class="app-header">
-	{#if title}
-		<div class="head-txt">
-			<h1>{title}</h1>
-			{#if subtitle}<span class="muted">{subtitle}</span>{/if}
-		</div>
-	{:else}
-		<UiMenu bind:open {items}>
-			{#snippet trigger({ toggle })}
-				<button class="head-id" onclick={toggle} aria-haspopup="menu" aria-expanded={open}>
-					<UiAvatar avatar={person?.avatar} size={44} {icon} {tone} />
-					<span class="head-txt">
-						<h1>{name}</h1>
-						{#if line}<span class="muted">{line}</span>{/if}
-					</span>
-				</button>
-			{/snippet}
-		</UiMenu>
-	{/if}
+	<div class="head-left">
+		{#if title}
+			<div class="head-txt">
+				<h1>{title}</h1>
+				{#if subtitle}<span class="muted">{subtitle}</span>{/if}
+			</div>
+		{:else}
+			<UiMenu bind:open {items}>
+				{#snippet trigger({ toggle })}
+					<button class="head-id" onclick={toggle} aria-haspopup="menu" aria-expanded={open}>
+						<UiAvatar avatar={person?.avatar} size={44} {icon} {tone} />
+						<span class="head-txt">
+							<h1>{name}</h1>
+							{#if line}<span class="muted">{line}</span>{/if}
+						</span>
+					</button>
+				{/snippet}
+			</UiMenu>
+		{/if}
+	</div>
 
 	<div class="head-actions">
 		{#if action}
@@ -110,7 +118,10 @@
 				<UiIcon name={action.icon} size={20} />
 			</button>
 		{/if}
-		<BellMenu />
+		{#each tools as key (key)}
+			{@const Tool = TOOL_VIEWS[key]}
+			{#if Tool}<Tool />{/if}
+		{/each}
 	</div>
 </header>
 
@@ -122,6 +133,12 @@
 		justify-content: space-between;
 		gap: var(--sp-4);
 		margin-bottom: var(--sp-6);
+	}
+	.head-left {
+		display: flex;
+		align-items: center;
+		gap: var(--sp-4);
+		min-width: 0;
 	}
 	.head-id {
 		display: flex;

@@ -2,7 +2,7 @@
   "name": "AppHeader",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Единая шапка всех страниц: профиль или заголовок слева, действие страницы и колокольчик справа",
+  "description": "Единая шапка всех страниц: профиль или заголовок слева, действие страницы и инструменты (шум, колокольчик) справа в порядке настроек",
   "imports": [
     {
       "name": "UiAvatar",
@@ -15,6 +15,10 @@
     {
       "name": "UiMenu",
       "from": "$lib/svelte/ui/UiMenu/index.js"
+    },
+    {
+      "name": "NoiseMenu",
+      "from": "$lib/svelte/features/NoiseMenu/index.js"
     },
     {
       "name": "BellMenu",
@@ -62,5 +66,10 @@
       "description": "Кнопка страницы слева от колокольчика",
       "defaultValue": "null"
     }
+  ],
+  "reads": [
+    "trackerState.toolsOrder",
+    "trackerState.activeChild",
+    "trackerState.activeParent"
   ]
 }

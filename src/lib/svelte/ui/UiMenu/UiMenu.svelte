@@ -19,6 +19,29 @@
 	} = $props();
 
 	let wrap = $state(null);
+	let menuEl = $state(null);
+	/** Сдвиг поповера по горизонтали: держит его в экране, когда триггер стоит
+	 * у самого края (инструменты в шапке на узких экранах) */
+	let shift = $state(0);
+
+	$effect(() => {
+		if (!open || !menuEl || !wrap) return;
+		/* Меряем по триггеру и ширине поповера: сам поповер сдвинут, и его rect
+		   для расчёта не годится */
+		const r = wrap.getBoundingClientRect();
+		const w = menuEl.offsetWidth;
+		const base = align === 'end' ? r.right - w : r.left;
+		const margin = 8;
+		const vw = window.innerWidth;
+		let next = 0;
+		if (base < margin) next = margin - base;
+		else if (base + w > vw - margin) next = vw - margin - (base + w);
+		shift = Math.round(next);
+	});
+
+	$effect(() => {
+		if (!open) shift = 0;
+	});
 
 	function pick(item) {
 		if (item.disabled) return;
@@ -49,7 +72,13 @@
 	{@render trigger({ toggle: () => (open = !open), open })}
 
 	{#if open}
-		<div class="menu align-{align}" class:wide role="menu">
+		<div
+		bind:this={menuEl}
+		class="menu align-{align}"
+		class:wide
+		role="menu"
+		style:--menu-shift="{shift}px"
+	>
 			{#if content}
 				{@render content({ close: () => (open = false) })}
 			{:else}
@@ -100,11 +129,16 @@
 		min-width: 268px;
 		max-width: min(320px, calc(100vw - var(--sp-7) * 2));
 	}
+	/* Сдвиг от края экрана вычисляется в JS и приезжает переменной: поповер никогда
+	   не вылезает за вьюпорт, к какому бы краю триггер ни стоял */
 	.align-start {
 		left: 0;
 	}
 	.align-end {
 		right: 0;
+	}
+	.menu {
+		translate: var(--menu-shift, 0) 0;
 	}
 	.item {
 		width: 100%;

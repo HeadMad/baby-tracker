@@ -1,0 +1,48 @@
+{
+  "name": "ToolsModule",
+  "type": "utility",
+  "framework": "vanilla-js",
+  "description": "Header tools registry: white noise and notifications bell, order left-to-right",
+  "constants": [
+    {
+      "name": "TOOLS",
+      "type": "object",
+      "description": "Реестр инструментов шапки: { key, label, icon, hint }"
+    },
+    {
+      "name": "TOOL_ORDER",
+      "type": "string[]",
+      "description": "Порядок инструментов по умолчанию"
+    }
+  ],
+  "functions": [
+    {
+      "name": "normalizeToolsOrder",
+      "description": "Приводит любой список ключей к валидному порядку: известные, без дублей, недостающие в конце",
+      "parameters": [
+        {
+          "name": "list",
+          "type": "string[]"
+        }
+      ],
+      "returns": {
+        "type": "string[]",
+        "description": "Всегда полный порядок всех инструментов"
+      }
+    },
+    {
+      "name": "toolOf",
+      "description": "Метаданные инструмента по ключу",
+      "parameters": [
+        {
+          "name": "key",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "{ key: string, label: string, icon: string, hint: string }|null",
+        "description": "null — ключ неизвестен"
+      }
+    }
+  ]
+}
