@@ -9,12 +9,13 @@
 	 * на рассвете тёмным. При сворачивании тело схлопывается, и небо плавно гаснет вместе с ним:
 	 * остаётся обычная шапка блока в цветах темы.
 	 *
-	 * Раскладка сцены: таймер с подписью — по центру свободной части блока, кнопка — у нижнего края.
-	 * Так кнопка не спорит с луной и солнцем: они живут в верхней половине, а ниже идёт полоса действия.
+	 * Раскладка сцены: вся нижняя строка собрана у нижнего края блока — крупный таймер слева,
+	 * кнопка справа. Сверху остаётся небо: луна и солнце живут в верхней половине, и цифры
+	 * их больше не задевают даже на 320px.
 	 *
 	 * Пол ребёнка — не украшение, а грамматика: «Проснулся» у девочки читается ошибкой, поэтому
-	 * подпись кнопки и строка под таймером берут форму из js/Gender. Пустой пол (старые профили,
-	 * ещё не выбранный) даёт нейтральную мужскую форму.
+	 * подпись кнопки и тост берут форму из js/Gender. Пустой пол (старые профили, ещё не выбранный)
+	 * даёт нейтральную мужскую форму.
 	 *
 	 * Переходы идут по смене класса `night`, поэтому анимация стартует ровно в момент нажатия
 	 * «Уложить» или «Проснулся», а не при загрузке страницы.
@@ -122,32 +123,32 @@
 			<span class="vignette"></span>
 		</div>
 
-		<div class="facts">
-			{#if active}
-				<UiTimer start={active.start} size={32} />
-				<span class="note">спит с {fmtT(active.start)}</span>
-			{:else if lastWake}
-				<UiTimer start={lastWake.end} size={27} muted />
-				<span class="note">
-					бодрствует · {pickSex(child, 'проснулся', 'проснулась')} в {fmtT(lastWake.end)}
-				</span>
-			{:else}
-				<span class="facts-title">Готовы начать</span>
-				<span class="note">нажмите «Уложить», когда малыш заснёт</span>
-			{/if}
-		</div>
+		<!-- Вся нижняя строка у нижнего края блока: крупный таймер слева, кнопка справа.
+		     Верхняя половина отдана небу — луне и солнцу, поэтому цифры их не задевают -->
+		<div class="row">
+			<div class="facts">
+				{#if active}
+					<UiTimer start={active.start} size={40} />
+					<span class="note">спит с {fmtT(active.start)}</span>
+				{:else if lastWake}
+					<UiTimer start={lastWake.end} size={36} muted />
+					<span class="note">бодрствует с {fmtT(lastWake.end)}</span>
+				{:else}
+					<span class="facts-title">Готовы начать</span>
+					<span class="note">нажмите «Уложить», когда малыш заснёт</span>
+				{/if}
+			</div>
 
-		<!-- Кнопка — у нижнего края: в верхней половине живут луна и солнце, и на узких экранах
-		     кнопка перекрывала их, когда стояла рядом с таймером -->
-		<div class="cta">
-			<UiButton
-				variant={active ? 'primary' : 'ghost'}
-				small
-				icon={active ? 'sun' : 'moon'}
-				onclick={toggle}
-			>
-				{active ? pickSex(child, 'Проснулся', 'Проснулась') : 'Уложить'}
-			</UiButton>
+			<div class="cta">
+				<UiButton
+					variant={active ? 'primary' : 'ghost'}
+					small
+					icon={active ? 'sun' : 'moon'}
+					onclick={toggle}
+				>
+					{active ? pickSex(child, 'Проснулся', 'Проснулась') : 'Уложить'}
+				</UiButton>
+			</div>
 		</div>
 	</div>
 </UiCard>
@@ -300,7 +301,8 @@
 		overflow: hidden;
 		display: flex;
 		flex-direction: column;
-		/* Сверху — отступ под шапку, снизу — узкая полоса под кнопку у самого края */
+		/* Содержимое прижато к низу: там вся строка с таймером и кнопкой */
+		justify-content: flex-end;
 		padding: calc(var(--bleed-head-h) + var(--sp-2)) var(--sp-12) 10px;
 		color: var(--ink);
 		transition: color 600ms ease;
@@ -402,7 +404,7 @@
 		background: var(--hill-2);
 	}
 
-	/* ── Солнце и луна: только верхняя половина, ниже идёт кнопка ─ */
+	/* ── Солнце и луна: верхняя половина, ниже идёт строка с таймером ─ */
 	.orb {
 		position: absolute;
 		left: 62%;
@@ -419,7 +421,7 @@
 		transform: translateY(0) scale(1);
 		opacity: 1;
 	}
-	/* Уход за горизонт ровно на высоту сцены: светило не должно вылезать под кнопку */
+	/* Уход за горизонт ровно на высоту сцены: светило не должно вылезать под таймер */
 	.moon {
 		transform: translateY(72px) scale(0.92);
 		opacity: 0;
@@ -491,17 +493,22 @@
 		transition: background 800ms ease;
 	}
 
-	/* ── Текст и кнопка поверх неба ───────────────────────────── */
-	/* Таймер занимает всю свободную высоту над кнопкой и центрируется в ней. Небольшой сдвиг вниз —
-	   чтобы по центру блока оказались сами цифры, а не пара «таймер + подпись» */
-	.facts {
+	/* ── Нижняя строка: цифры слева, кнопка справа ───────────── */
+	/* wrap — страховка: если очень длинный таймер не встаёт рядом с кнопкой, кнопка уйдёт
+	   на вторую строку, а не наедет на цифры */
+	.row {
 		position: relative;
 		z-index: 1;
-		flex: 1;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: var(--sp-3) var(--sp-4);
+	}
+	.facts {
 		display: flex;
 		flex-direction: column;
-		justify-content: center;
-		padding-top: 14px;
+		align-items: flex-start;
 		gap: 1px;
 		min-width: 0;
 	}
@@ -528,13 +535,13 @@
 		opacity: 0.82;
 	}
 
-	/* Кнопка — у самого нижнего края блока, справа: так она не задевает светило */
+	/* Кнопка делит нижнюю строку с таймером: действие справа, цифры слева.
+	   margin-left: auto держит её у правого края и тогда, когда строка переносится */
 	.cta {
-		position: relative;
-		z-index: 1;
 		display: flex;
 		justify-content: flex-end;
 		flex-shrink: 0;
+		margin-left: auto;
 	}
 	.cta :global(.btn) {
 		backdrop-filter: blur(10px);
@@ -555,6 +562,23 @@
 		background: var(--btn-bg);
 		border: 1px solid var(--btn-line);
 		color: var(--ink);
+	}
+
+	/* Узкий экран: восемь символов крупным кеглем (11:07:00) не встают рядом с кнопкой в одну строку.
+	   Ужимаем поле сцены до 16px, снимаем декоративную иконку с кнопки (−24px) и берём таймер
+	   на шаг мельче — 36px, всё равно крупнее прежних 32px. Размер задаёт UiTimer инлайном,
+	   поэтому здесь нужен !important — единственное место, где он оправдан. */
+	@media (max-width: 380px) {
+		.scene {
+			padding-left: var(--sp-8);
+			padding-right: var(--sp-8);
+		}
+		.scene :global(.timer) {
+			font-size: 36px !important;
+		}
+		.cta :global(.btn svg) {
+			display: none;
+		}
 	}
 
 	/* ── Анимации ─────────────────────────────────────────────── */
