@@ -8,6 +8,25 @@
 	 */
 	import UiIcon from '../UiIcon/index.js';
 
+	/* ── Блокировка прокрутки под окном ────────────────────────
+	   Гасим только прокрутку: `overflow: hidden` у body. Ширину страницы это не меняет — жёлоб
+	   полосы зарезервирован в resets.css (`scrollbar-gutter: stable`), поэтому карточки под окном
+	   не дёргаются ни при открытии, ни при закрытии.
+
+	   Счётчик — от вложенных окон: закрытие внутреннего не должно возвращать прокрутку, пока
+	   открыто внешнее. */
+	let locks = 0;
+
+	function lockScroll() {
+		if (locks++ > 0) return;
+		document.body.style.overflow = 'hidden';
+	}
+
+	function unlockScroll() {
+		if (locks === 0 || --locks > 0) return;
+		document.body.style.overflow = '';
+	}
+
 	let {
 		open = $bindable(false),
 		title = '',
@@ -29,11 +48,10 @@
 
 	$effect(() => {
 		if (!open) return;
-		const prev = document.body.style.overflow;
-		document.body.style.overflow = 'hidden';
+		lockScroll();
 		window.addEventListener('keydown', onKey);
 		return () => {
-			document.body.style.overflow = prev;
+			unlockScroll();
 			window.removeEventListener('keydown', onKey);
 		};
 	});
