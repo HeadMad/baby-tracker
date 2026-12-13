@@ -5,11 +5,14 @@
 	 * Грудь: две плитки; у последней по времени — маркер в углу (только когда оба таймера стоят).
 	 * Вместо подсказки «нажмите, чтобы начать» показываем, сколько длилось последнее кормление.
 	 * Бутылочка: радиокнопки содержимого, объём — contenteditable (цифры, до 4 знаков),
-	 * пресеты 60/90/120, под вкладками — плашка о последнем кормлении бутылочкой.
+	 * пресеты 60/90/120, сверху — плашка о последнем кормлении бутылочкой.
+	 *
+	 * Способ кормления переключает кнопка в шапке блока (aside), а не табы в теле: табы съедали
+	 * строку над содержимым, а режим нужно видеть и у свёрнутой карточки. Надпись на кнопке
+	 * называет то, куда она ведёт, — чем кормят сейчас, видно по самому телу.
 	 */
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
-	import UiSegmented from '$lib/svelte/ui/UiSegmented/index.js';
 	import UiTimer from '$lib/svelte/ui/UiTimer/index.js';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
@@ -26,6 +29,8 @@
 	const VOL_STEP = 10;
 
 	let mode = $state('breast');
+	/* Кнопка в шапке подписана тем режимом, в который переключит */
+	const nextMode = $derived(mode === 'breast' ? 'bottle' : 'breast');
 	let volume = $state(90);
 	let content = $state('milk');
 
@@ -214,6 +219,10 @@
 		}
 	}
 
+	function switchMode() {
+		mode = nextMode;
+	}
+
 	function saveBottle() {
 		if (volume <= 0) {
 			toastState.push('Укажите объём бутылочки', 'warn');
@@ -226,14 +235,22 @@
 </script>
 
 <UiCard title={title} icon="breast" collapsible {cardId} info={moduleInfo('feed')}>
-	<UiSegmented
-		bind:value={mode}
-		ariaLabel="Способ кормления"
-		options={[
-			{ value: 'breast', label: 'Грудь', icon: 'breast' },
-			{ value: 'bottle', label: 'Бутылочка', icon: 'bottle' }
-		]}
-	/>
+	{#snippet aside({ collapsed })}
+		<!-- У свёрнутой карточки тела не видно: переключение сменило бы режим молча. Пусть сначала
+		     развернут — тап по названию блока -->
+		{#if !collapsed}
+			<button
+				type="button"
+				class="mode-switch"
+				onclick={switchMode}
+				title={nextMode === 'bottle' ? 'Переключить на бутылочку' : 'Переключить на грудь'}
+				aria-label={nextMode === 'bottle' ? 'Переключить на бутылочку' : 'Переключить на грудь'}
+			>
+				<span class="mode-switch-icon"><UiIcon name={nextMode} size={15} /></span>
+				<span class="mode-switch-label">{nextMode === 'bottle' ? 'Бутылочка' : 'Грудь'}</span>
+			</button>
+		{/if}
+	{/snippet}
 
 	{#if mode === 'breast'}
 		<div class="sides">
@@ -270,109 +287,163 @@
 		</div>
 
 	{:else}
-		<!-- Плашка о последнем кормлении бутылочкой -->
-		{#if lastBottle}
-			<div class="last-note">
-				<span class="last-note-title">Последнее кормление</span>
-				<span class="last-note-line">
-					<span class="last-note-when">{lastBottleWhen}</span>
-					<span class="last-note-kind">{lastBottleKind}</span>
-					<span class="last-note-value">{volumeText(lastBottle.volume)}</span>
-				</span>
-			</div>
-		{/if}
-
-		<!-- Содержимое бутылочки: радиокнопки в одну строку -->
-		<div class="content-row">
-			<div class="radio-row" role="radiogroup" aria-label="Содержимое бутылочки">
-				{#each [{ value: 'milk', label: 'Грудное молоко' }, { value: 'formula', label: 'Смесь' }] as opt (opt.value)}
-					<label class="radio" class:on={content === opt.value}>
-						<input
-							type="radio"
-							name="bottle-content"
-							value={opt.value}
-							checked={content === opt.value}
-							onchange={() => (content = opt.value)}
-						/>
-						<span class="dot" aria-hidden="true"></span>
-						<span class="radio-text">{opt.label}</span>
-					</label>
-				{/each}
-			</div>
-		</div>
-
-		<div class="bottle-form">
-			<!-- Левая половина: [-] + редактируемое значение + [+] -->
-			<div class="vol-control">
-				<button
-					type="button"
-					class="step"
-					disabled={!canDec}
-					onclick={() => bump(-VOL_STEP)}
-					aria-label="Меньше на 10 мл"
-				>
-					<UiIcon name="minus" size={18} />
-				</button>
-
-				<div class="vol-value">
-					<span
-						class="num mono"
-						class:editing={editingVolume}
-						contenteditable="true"
-						role="textbox"
-						tabindex="0"
-						inputmode="numeric"
-						spellcheck="false"
-						aria-label="Объём в миллилитрах"
-						bind:this={volumeEl}
-						onfocus={onVolumeFocus}
-						oninput={onVolumeInput}
-						onblur={commitVolume}
-						onkeydown={onVolumeKey}
-					></span>
-					<span class="unit">мл</span>
+		<div class="bottle">
+			<!-- Плашка о последнем кормлении бутылочкой -->
+			{#if lastBottle}
+				<div class="last-note">
+					<span class="last-note-title">Последнее кормление</span>
+					<span class="last-note-line">
+						<span class="last-note-when">{lastBottleWhen}</span>
+						<span class="last-note-kind">{lastBottleKind}</span>
+						<span class="last-note-value">{volumeText(lastBottle.volume)}</span>
+					</span>
 				</div>
+			{/if}
 
-				<button
-					type="button"
-					class="step"
-					disabled={!canInc}
-					onclick={() => bump(VOL_STEP)}
-					aria-label="Больше на 10 мл"
-				>
-					<UiIcon name="plus" size={18} />
-				</button>
+			<!-- Содержимое бутылочки: радиокнопки в одну строку -->
+			<div class="content-row">
+				<div class="radio-row" role="radiogroup" aria-label="Содержимое бутылочки">
+					{#each [{ value: 'milk', label: 'Грудное молоко' }, { value: 'formula', label: 'Смесь' }] as opt (opt.value)}
+						<label class="radio" class:on={content === opt.value}>
+							<input
+								type="radio"
+								name="bottle-content"
+								value={opt.value}
+								checked={content === opt.value}
+								onchange={() => (content = opt.value)}
+							/>
+							<span class="dot" aria-hidden="true"></span>
+							<span class="radio-text">{opt.label}</span>
+						</label>
+					{/each}
+				</div>
 			</div>
 
-			<!-- Правая половина: пресеты 60, 90, 120 на три равные колонки -->
-			<div class="presets-control">
-				{#each [60, 90, 120] as preset (preset)}
+			<div class="bottle-form">
+				<!-- Левая половина: [-] + редактируемое значение + [+] -->
+				<div class="vol-control">
 					<button
 						type="button"
-						class="preset"
-						class:on={volume === preset}
-						onclick={() => setVolume(preset)}
-						aria-label="{preset} мл"
+						class="step"
+						disabled={!canDec}
+						onclick={() => bump(-VOL_STEP)}
+						aria-label="Меньше на 10 мл"
 					>
-						{preset}
+						<UiIcon name="minus" size={18} />
 					</button>
-				{/each}
-			</div>
-		</div>
 
-		<div class="save-row">
-			<UiButton variant="primary" block icon="check" onclick={saveBottle} label="Сохранить кормление" />
+					<div class="vol-value">
+						<span
+							class="num mono"
+							class:editing={editingVolume}
+							contenteditable="true"
+							role="textbox"
+							tabindex="0"
+							inputmode="numeric"
+							spellcheck="false"
+							aria-label="Объём в миллилитрах"
+							bind:this={volumeEl}
+							onfocus={onVolumeFocus}
+							oninput={onVolumeInput}
+							onblur={commitVolume}
+							onkeydown={onVolumeKey}
+						></span>
+						<span class="unit">мл</span>
+					</div>
+
+					<button
+						type="button"
+						class="step"
+						disabled={!canInc}
+						onclick={() => bump(VOL_STEP)}
+						aria-label="Больше на 10 мл"
+					>
+						<UiIcon name="plus" size={18} />
+					</button>
+				</div>
+
+				<!-- Правая половина: пресеты 60, 90, 120 на три равные колонки -->
+				<div class="presets-control">
+					{#each [60, 90, 120] as preset (preset)}
+						<button
+							type="button"
+							class="preset"
+							class:on={volume === preset}
+							onclick={() => setVolume(preset)}
+							aria-label="{preset} мл"
+						>
+							{preset}
+						</button>
+					{/each}
+				</div>
+			</div>
+
+			<div class="save-row">
+				<UiButton variant="primary" block icon="check" onclick={saveBottle} label="Сохранить кормление" />
+			</div>
 		</div>
 	{/if}
 </UiCard>
 
 <style>
+	/* ── Переключатель способа кормления ── */
+	/* Живёт в шапке: в теле — только таймеры или форма. Подпись называет то, куда кнопка ведёт:
+	   текущий режим виден по самому телу. Ширину не фиксируем — правая часть шапки прижата
+	   к краю, поэтому смена слова двигает только левый край кнопки, а не название блока */
+	.mode-switch {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--sp-2);
+		min-height: 30px;
+		padding: 0 var(--sp-3);
+		background: transparent;
+		border: 1px solid var(--border);
+		border-radius: var(--r-pill);
+		color: var(--dim);
+		font-size: var(--fs-xs);
+		font-weight: 700;
+		white-space: nowrap;
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+		transition:
+			background var(--dur-fast) ease,
+			color var(--dur-fast) ease,
+			border-color var(--dur-fast) ease;
+	}
+	.mode-switch:hover {
+		color: var(--text);
+	}
+	.mode-switch:active {
+		background: var(--accent-soft);
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	/* В узкой шапке иконка рядом с подписью выдавливает название блока в многоточие:
+	   до 360px остаётся она одна (бутылочка или грудь), с 360px — только слово */
+	.mode-switch-icon {
+		display: none;
+		place-items: center;
+	}
+	@media (max-width: 359px) {
+		.mode-switch {
+			min-width: 32px;
+			min-height: 32px;
+			padding: 0;
+		}
+		.mode-switch-icon {
+			display: grid;
+		}
+		.mode-switch-label {
+			display: none;
+		}
+	}
+
 	/* ── Плитки груди ── */
 	.sides {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: var(--sp-5);
-		margin-top: var(--sp-5);
 	}
 	.side {
 		position: relative;
@@ -465,12 +536,20 @@
 		outline-offset: 3px;
 	}
 
+	/* ── Бутылочка: блоки идут одним столбцом ── */
+	/* Раньше первый блок отбивался от табов собственным полем; теперь воздух под шапкой один
+	   для обеих веток, а расстояния внутри держит gap — как в остальных карточках */
+	.bottle {
+		display: flex;
+		flex-direction: column;
+		gap: var(--sp-6);
+	}
+
 	/* ── Плашка последнего кормления бутылочкой ── */
 	.last-note {
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
-		margin-top: var(--sp-5);
 		padding: var(--sp-3) var(--sp-4);
 		background: var(--card2);
 		border: 1px solid var(--border);
@@ -500,7 +579,7 @@
 
 	/* ── Радиокнопки содержимого ── */
 	.content-row {
-		margin: var(--sp-5) 0 var(--sp-6);
+		margin: 0;
 	}
 	.radio-row {
 		display: flex;
@@ -577,7 +656,6 @@
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: var(--sp-4);
-		margin-bottom: var(--sp-5);
 	}
 	.vol-control {
 		display: flex;

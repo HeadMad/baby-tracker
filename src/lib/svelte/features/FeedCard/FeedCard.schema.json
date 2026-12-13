@@ -2,20 +2,50 @@
   "name": "FeedCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Модуль «Кормление»: таймеры груди с настройкой «двумя одновременно» и бутылочка с объёмом",
+  "description": "Модуль «Кормление»: таймеры груди с настройкой «двумя одновременно» и бутылочка с объёмом; способ кормления переключается кнопкой в шапке блока",
   "imports": [
-    { "name": "UiCard", "from": "$lib/svelte/ui/UiCard/index.js" },
-    { "name": "UiButton", "from": "$lib/svelte/ui/UiButton/index.js" },
-    { "name": "UiSegmented", "from": "$lib/svelte/ui/UiSegmented/index.js" },
-    { "name": "UiTimer", "from": "$lib/svelte/ui/UiTimer/index.js" },
-    { "name": "UiIcon", "from": "$lib/svelte/ui/UiIcon/index.js" },
-    { "name": "trackerState", "from": "$lib/svelte/state/index.js" },
-    { "name": "toastState", "from": "$lib/svelte/state/index.js" },
-    { "name": "fmtT", "from": "$lib/js/Date/index.js" }
+    {
+      "name": "UiCard",
+      "from": "$lib/svelte/ui/UiCard/index.js"
+    },
+    {
+      "name": "UiButton",
+      "from": "$lib/svelte/ui/UiButton/index.js"
+    },
+    {
+      "name": "UiTimer",
+      "from": "$lib/svelte/ui/UiTimer/index.js"
+    },
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/UiIcon/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "toastState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "fmtT",
+      "from": "$lib/js/Date/index.js"
+    }
   ],
   "props": [
-    { "name": "title", "type": "string", "required": false, "description": "Заголовок карточки из настроек модуля" },
-    { "name": "cardId", "type": "string", "required": true, "description": "id экземпляра модуля — по нему читаются настройки" }
+    {
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "description": "Заголовок карточки из настроек модуля"
+    },
+    {
+      "name": "cardId",
+      "type": "string",
+      "required": true,
+      "description": "id экземпляра модуля — по нему читаются настройки"
+    }
   ],
   "settings": [
     {
@@ -34,5 +64,5 @@
     "trackerState.breastToggle(side, dual)",
     "trackerState.addBottle(volume, content)"
   ],
-  "rendered": "UiCard → UiSegmented(Грудь/Бутылочка). Грудь: два блока с таймерами. Бутылочка: UiSegmented(Грудное молоко/Смесь), одна строка — пресеты 60/90/120, шаг ±10, текущее значение (по нажатию становится input), сброс иконкой, кнопка сохранения"
+  "rendered": "UiCard(шапка) → кнопка-переключатель «Бутылочка»/«Грудь» в aside (только в развёрнутой карточке) + «?». Тело: Грудь — два блока с таймерами; Бутылочка — плашка о последнем кормлении, радиокнопки Грудное молоко/Смесь, пресеты 60/90/120, шаг ±10, объём (по нажатию становится input), сброс иконкой, кнопка сохранения"
 }
