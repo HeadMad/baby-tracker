@@ -3,15 +3,18 @@
 	 * SleepCard — карточка «Сон» на странице ребёнка.
 	 *
 	 * Внутри карточки — маленькое небо: пока малыш спит, на нём ночь, звёзды и поднимающаяся луна;
-	 * когда просыпается, луна уходит за горизонт и встаёт солнце. Небо растянуто на весь блок
-	 * (`bleed` у UiCard), поэтому карточка ниже: картинке больше не нужен воздух вместо полей.
+	 * когда просыпается, луна уходит за горизонт и встаёт солнце. Небо занимает всю карточку, включая
+	 * шапку (`bleed` у UiCard): сцена растянута по самому блоку, а тело только держит под неё место.
+	 * Поэтому название, чип и «?» стоят прямо на небе и красятся его палитрой — в ночи светлым,
+	 * на рассвете тёмным. При сворачивании тело схлопывается, и небо плавно гаснет вместе с ним:
+	 * остаётся обычная шапка блока в цветах темы.
 	 *
 	 * Состояние видно и в свёрнутом виде: чип в шапке рядом с «?» говорит, спит малыш или нет,
-	 * а в свёрнутом блоке показывает ещё и время — часы и минуты, без секунд. Так по одной
+	 * а у свёрнутого блока показывает ещё и время — часы и минуты, без секунд. Так по одной
 	 * строке понятно и что происходит, и сколько это длится, не разворачивая блок.
 	 *
-	 * Небо живёт только в блоке: переходы идут по смене класса `night`, поэтому анимация стартует
-	 * ровно в момент нажатия «Уложить» или «Проснулся», а не при загрузке страницы.
+	 * Переходы идут по смене класса `night`, поэтому анимация стартует ровно в момент нажатия
+	 * «Уложить» или «Проснулся», а не при загрузке страницы.
 	 *
 	 * Звёзды расставляются формулой по золотому сечению, а не Math.random: раскладка стабильна
 	 * между рендерами и не «прыгает» после перерисовки таймера.
@@ -46,7 +49,7 @@
 		const golden = (i * 0.6180339887) % 1;
 		return {
 			x: +(golden * 100).toFixed(2),
-			y: +(4 + ((i * 0.3713) % 1) * 56).toFixed(2),
+			y: +(18 + ((i * 0.3713) % 1) * 54).toFixed(2),
 			s: +(1.1 + ((i * 7) % 5) * 0.3).toFixed(2),
 			tw: +(2.8 + ((i * 11) % 9) * 0.45).toFixed(2),
 			dl: +(((i * 13) % 17) * 0.4).toFixed(2)
@@ -75,6 +78,7 @@
 <UiCard
 	title={title}
 	icon={active ? 'moon' : 'sun'}
+	class={active ? 'sky-night' : 'sky-day'}
 	collapsible
 	bleed
 	{cardId}
@@ -116,10 +120,10 @@
 		<div class="row">
 			<div class="facts">
 				{#if active}
-					<UiTimer start={active.start} size={28} />
+					<UiTimer start={active.start} size={32} />
 					<span class="note">спит с {fmtT(active.start)}</span>
 				{:else if lastWake}
-					<UiTimer start={lastWake.end} size={24} muted />
+					<UiTimer start={lastWake.end} size={27} muted />
 					<span class="note">бодрствует · проснулся в {fmtT(lastWake.end)}</span>
 				{:else}
 					<span class="facts-title">Готовы начать</span>
@@ -137,73 +141,13 @@
 </UiCard>
 
 <style>
-	/* ── Чип состояния в шапке блока ──────────────────────────── */
-	.state {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--sp-3);
-		padding: 3px 9px 3px 8px;
-		border-radius: 999px;
-		background: var(--mint-soft);
-		color: var(--mint);
-		font-size: var(--fs-sm);
-		font-weight: 600;
-		line-height: 1.2;
-		white-space: nowrap;
-		transition:
-			background-color var(--dur-base) ease,
-			color var(--dur-base) ease;
-	}
-	.state.asleep {
-		background: var(--lav-soft);
-		color: var(--lav);
-	}
-	.state .dot {
-		width: 6px;
-		height: 6px;
-		border-radius: 50%;
-		background: currentColor;
-		flex-shrink: 0;
-	}
-	/* Пока спит — точка мягко дышит вместе с ребёнком */
-	.state.asleep .dot {
-		animation: breathe 3.4s ease-in-out infinite;
-	}
-	.state .sep {
-		opacity: 0.5;
-		margin: 0 -1px;
-	}
-	/* Узкий экран: точка в чипе — украшение, цвет и иконка модуля сами говорят состояние,
-	   а место в шапке нужнее названию блока */
-	@media (max-width: 360px) {
-		.state .dot {
-			display: none;
-		}
-		.state {
-			padding-left: 9px;
-		}
-	}
-	/* Время тем же кеглем, что состояние, но своим цветом: цифры важнее слова */
-	.state .elapsed {
-		font-weight: 700;
-		color: var(--text);
-	}
-
 	/* ════════════════════════════════════════════════════════════
-	   Небо: тело карточки целиком, полей у него нет (`bleed`),
-	   поэтому картинка доходит до краёв блока и до шапки
+	   Палитра неба — на самой карточке, а не на сцене: сцена занимает
+	   весь блок вместе с шапкой, поэтому название, чип и «?» тоже стоят
+	   на небе и берут его краски. Селекторы глобальные: у них общий
+	   предок с UiCard, свои скоупы тут не сработают.
 	   ════════════════════════════════════════════════════════════ */
-	.scene {
-		position: relative;
-		isolation: isolate;
-		overflow: hidden;
-		min-height: 118px;
-		padding: var(--sp-5) var(--sp-8) var(--sp-6);
-		display: flex;
-		flex-direction: column;
-		justify-content: flex-end;
-
-		/* День (светлая тема): рассветное небо, тёмная краска для текста */
+	:global(.card.sky-day) {
 		--sky-top: #ffe9c6;
 		--sky-mid: #ffd1a1;
 		--sky-bot: #ffb078;
@@ -215,30 +159,32 @@
 		--sun-ray: rgba(255, 197, 105, 0.5);
 		--hill-1: rgba(126, 88, 62, 0.24);
 		--hill-2: rgba(96, 64, 46, 0.4);
-		--glass: rgba(255, 255, 255, 0.46);
-		--glass-line: rgba(74, 50, 34, 0.16);
+		--glass: rgba(255, 255, 255, 0.5);
+		--glass-line: rgba(74, 50, 34, 0.18);
+		--btn-bg: rgba(255, 255, 255, 0.5);
+		--btn-line: rgba(74, 50, 34, 0.24);
+		--dot: #e08a2f;
 		--vignette: rgba(150, 92, 46, 0.14);
-		transition:
-			color 600ms ease,
-			background-color 600ms ease;
-		color: var(--ink);
 	}
 
 	/* Ночь: одна и та же в обеих темах — ночное небо ночью и остаётся ночным */
-	.scene.night {
+	:global(.card.sky-night) {
 		--ink: #f4f0ff;
 		--ink-soft: rgba(244, 240, 255, 0.74);
 		--halo: rgba(190, 176, 255, 0.55);
 		--horizon-glow: rgba(126, 118, 220, 0.45);
 		--hill-1: rgba(8, 10, 30, 0.55);
 		--hill-2: rgba(5, 6, 22, 0.72);
-		--glass: rgba(255, 255, 255, 0.12);
-		--glass-line: rgba(255, 255, 255, 0.22);
+		--glass: rgba(255, 255, 255, 0.14);
+		--glass-line: rgba(255, 255, 255, 0.24);
+		--btn-bg: rgba(255, 255, 255, 0.2);
+		--btn-line: rgba(255, 255, 255, 0.34);
+		--dot: #b7a7ff;
 		--vignette: rgba(4, 6, 24, 0.3);
 	}
 
 	/* День в тёмной теме: тот же рассвет, только приглушённый — карточка тёмная */
-	:global(html[data-theme='dark']) .scene:not(.night) {
+	:global(html[data-theme='dark']) :global(.card.sky-day) {
 		--sky-top: #2e2745;
 		--sky-mid: #6b4553;
 		--sky-bot: #b2684b;
@@ -246,9 +192,107 @@
 		--ink-soft: rgba(253, 242, 230, 0.76);
 		--hill-1: rgba(20, 14, 32, 0.42);
 		--hill-2: rgba(14, 9, 24, 0.6);
-		--glass: rgba(255, 255, 255, 0.12);
-		--glass-line: rgba(255, 255, 255, 0.2);
+		--glass: rgba(255, 255, 255, 0.14);
+		--glass-line: rgba(255, 255, 255, 0.22);
+		--btn-bg: rgba(255, 255, 255, 0.16);
+		--btn-line: rgba(253, 242, 230, 0.28);
+		--dot: #ffb27a;
 		--vignette: rgba(18, 10, 26, 0.24);
+	}
+
+	/* Шапка стоит на небе, поэтому её краски берём из палитры — но только пока сцена жива.
+	   У свёрнутого блока неба нет, и текст обязан вернуться к цветам темы, иначе светлая
+	   краска ночи оказалась бы на светлой карточке. */
+	:global(.card:not(.collapsed).sky-day) :global(.card-head h2),
+	:global(.card:not(.collapsed).sky-day) :global(.card-head .fold),
+	:global(.card:not(.collapsed).sky-day) :global(.card-head .head-btn),
+	:global(.card:not(.collapsed).sky-night) :global(.card-head h2),
+	:global(.card:not(.collapsed).sky-night) :global(.card-head .fold),
+	:global(.card:not(.collapsed).sky-night) :global(.card-head .head-btn) {
+		color: var(--ink);
+		transition: color var(--dur-base) var(--ease);
+	}
+	:global(.card:not(.collapsed).sky-day) :global(.card-head h2 svg),
+	:global(.card:not(.collapsed).sky-night) :global(.card-head h2 svg) {
+		color: var(--ink-soft);
+	}
+
+	/* ── Чип состояния в шапке ────────────────────────────────── */
+	.state {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--sp-3);
+		padding: 3px 9px 3px 8px;
+		border-radius: 999px;
+		background: var(--glass);
+		border: 1px solid var(--glass-line);
+		backdrop-filter: blur(8px);
+		color: var(--ink);
+		font-size: var(--fs-sm);
+		font-weight: 600;
+		line-height: 1.2;
+		white-space: nowrap;
+		transition:
+			background-color var(--dur-base) ease,
+			border-color var(--dur-base) ease,
+			color var(--dur-base) ease;
+	}
+	/* Свёрнутый блок: неба нет — чип красим обычными цветами темы */
+	:global(.card.collapsed) .state {
+		background: var(--card2);
+		border-color: var(--border);
+		color: var(--text);
+	}
+	.state .dot {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--dot);
+		flex-shrink: 0;
+	}
+	:global(.card.collapsed) .state .dot {
+		background: var(--dim);
+	}
+	/* Пока спит — точка мягко дышит вместе с ребёнком */
+	.state.asleep .dot {
+		animation: breathe 3.4s ease-in-out infinite;
+	}
+	.state .sep {
+		opacity: 0.5;
+		margin: 0 -1px;
+	}
+	/* Время тем же кеглем, что состояние, но плотнее: цифры важнее слова */
+	.state .elapsed {
+		font-weight: 700;
+	}
+	/* Узкий экран: точка в чипе — украшение, цвет и иконка модуля сами говорят состояние,
+	   а место в шапке нужнее названию блока */
+	@media (max-width: 360px) {
+		.state .dot {
+			display: none;
+		}
+		.state {
+			padding-left: 9px;
+		}
+	}
+
+	/* ════════════════════════════════════════════════════════════
+	   Сцена: растянута по всей карточке и лежит под шапкой, поэтому
+	   место под себя держит не она, а тело блока
+	   ════════════════════════════════════════════════════════════ */
+	.scene {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		isolation: isolate;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		/* Текст держим примерно посередине блока: сверху отступ под шапку, снизу — под холмы */
+		justify-content: center;
+		padding: calc(var(--bleed-head-h) + var(--sp-2)) var(--sp-12) 34px;
+		color: var(--ink);
+		transition: color 600ms ease;
 	}
 
 	.layers {
@@ -305,7 +349,7 @@
 	/* Падающая звезда: редкая, чтобы не отвлекать */
 	.shoot {
 		position: absolute;
-		top: 18%;
+		top: 26%;
 		left: 78%;
 		width: 42px;
 		height: 1.5px;
@@ -331,7 +375,7 @@
 	.hill {
 		position: absolute;
 		bottom: 0;
-		height: 42px;
+		height: 40px;
 		border-radius: 50% 50% 0 0 / 100% 100% 0 0;
 		transition: background-color 800ms ease;
 	}
@@ -343,15 +387,15 @@
 	.hill.front {
 		left: 26%;
 		right: -22%;
-		height: 32px;
+		height: 30px;
 		background: var(--hill-2);
 	}
 
-	/* ── Солнце и луна ────────────────────────────────────────── */
+	/* ── Солнце и луна: ниже шапки, чтобы не спорить с названием ─ */
 	.orb {
 		position: absolute;
 		left: 62%;
-		top: 18px;
+		top: calc(var(--bleed-head-h) + 6px);
 		width: 44px;
 		height: 44px;
 		display: grid;
@@ -478,6 +522,7 @@
 	}
 	.cta :global(.btn) {
 		backdrop-filter: blur(10px);
+		box-shadow: 0 1px 10px rgba(0, 0, 0, 0.08);
 		transition:
 			background-color 600ms ease,
 			border-color 600ms ease,
@@ -488,10 +533,12 @@
 		border: 1px solid var(--glass-line);
 		color: var(--ink);
 	}
-	/* «Проснулся» — главное действие во сне: залитая кнопка, светлая на ночном небе */
+	/* «Проснулся» — главное действие, но тоже стеклянное: небо просвечивает сквозь кнопку,
+	   её выделяет плотная подложка и рамка, а не сплошная заливка */
 	.cta :global(.btn-primary) {
-		background: var(--ink);
-		color: #1b1424;
+		background: var(--btn-bg);
+		border: 1px solid var(--btn-line);
+		color: var(--ink);
 	}
 
 	/* ── Анимации ─────────────────────────────────────────────── */

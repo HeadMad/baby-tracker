@@ -112,7 +112,12 @@
 			{/if}
 		</div>
 	</div>
-	<div class="card-body" hidden={collapsed}>
+	<div
+		class="card-body"
+		class:body-bleed={bleed}
+		class:body-off={bleed && collapsed}
+		hidden={collapsed && !bleed}
+	>
 		{@render children()}
 	</div>
 </section>
@@ -214,19 +219,38 @@
 	.collapsed .card-head {
 		margin-bottom: 0;
 	}
-	/* Сцена на всю карточку: полей у тела нет, шапка получает их сама, а скругление карточки
-	   подрезает картинку по углам — иначе её прямые углы вылезали бы за радиус блока */
+	/* Сцена на всю карточку: полей у тела нет, а картинка тянется по самой карточке, поэтому
+	   доходит и до шапки. Шапка лежит выше сцены, иначе она уехала бы под звёзды. */
 	.card-bleed {
+		position: relative;
 		padding: 0;
 		overflow: hidden;
+		/* Высота шапки нужна сцене: её верхний отступ — ровно под шапку */
+		--bleed-head-h: 56px;
+		/* Сколько карточка держит под сцену в развёрнутом виде */
+		--bleed-body-h: 92px;
 	}
 	.card-bleed .card-head {
-		padding: var(--sp-8) var(--sp-8) var(--sp-4);
+		position: relative;
+		z-index: 2;
+		min-height: var(--bleed-head-h);
+		padding: var(--sp-6) var(--sp-8);
 		margin-bottom: 0;
 	}
-	/* Свёрнутый блок — это только шапка: полей снизу столько же, сколько и сверху */
-	.card-bleed.collapsed .card-head {
-		padding-bottom: var(--sp-8);
+	/* Свёрнутый блок — это только шапка: тело схлопывается в ноль, сцена гаснет вместе с ним */
+	.card-body.body-bleed {
+		/* Без static сцена цепляется за тело нулевой высоты, а не за карточку */
+		position: static;
+		height: var(--bleed-body-h);
+		opacity: 1;
+		transition:
+			height var(--dur-base) var(--ease),
+			opacity var(--dur-base) var(--ease);
+	}
+	.card-body.body-bleed.body-off {
+		height: 0;
+		opacity: 0;
+		pointer-events: none;
 	}
 	.tips {
 		list-style: none;
