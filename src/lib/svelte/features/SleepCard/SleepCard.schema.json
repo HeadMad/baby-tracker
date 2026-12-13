@@ -2,7 +2,7 @@
   "name": "SleepCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Sleep card: full-bleed sky scene inside the block (stars + rising moon asleep, rising sun awake) and a header chip with state, plus hours/minutes when collapsed",
+  "description": "Sleep card: full-bleed sky scene, timer centered above a bottom-edge action button, header chip with state and hours/minutes when collapsed, gendered wording from child.sex",
   "imports": [
     {
       "name": "UiCard",
@@ -29,12 +29,13 @@
       "from": "$lib/svelte/state/index.js"
     },
     {
-      "name": "fmtDur",
-      "from": "$lib/js/Format/index.js"
-    },
-    {
       "name": "moduleInfo",
       "from": "$lib/js/Modules/index.js"
+    },
+    {
+      "name": "pickSex",
+      "from": "$lib/js/Gender/index.js",
+      "description": "Форма глагола по полу ребёнка: «Проснулся» / «Проснулась»"
     }
   ],
   "props": [
@@ -54,6 +55,7 @@
   "reads": [
     "trackerState.activeSleep",
     "trackerState.db.sleep",
+    "trackerState.activeChild",
     "clockState.now"
   ],
   "writes": [
@@ -63,7 +65,7 @@
     "toastState.push()",
     "toastState.pushUndo()"
   ],
-  "rendered": "UiCard(bleed, icon = луна пока спит / солнце пока бодрствует) → aside: чип «Спит/Бодрствует» рядом с «?», в свёрнутом виде — ещё и время в часах и минутах; body → сцена на весь блок: небо, звёзды, луна/солнце, таймер с подписью и кнопка «Уложить/Проснулся»",
+  "rendered": "UiCard(bleed, icon = луна пока спит / солнце пока бодрствует) → aside: чип «Спит/Бодрствует» рядом с «?», в свёрнутом виде — ещё и время; body → сцена на весь блок: небо, звёзды, луна/солнце в верхней половине, таймер по центру свободной части и кнопка у нижнего края («Уложить» / «Проснулся» | «Проснулась»)",
   "localState": [
     "elapsed — длительность текущего состояния для чипа в шапке",
     "STARS — детерминированная раскладка звёзд"

@@ -9,9 +9,12 @@
 	 * на рассвете тёмным. При сворачивании тело схлопывается, и небо плавно гаснет вместе с ним:
 	 * остаётся обычная шапка блока в цветах темы.
 	 *
-	 * Состояние видно и в свёрнутом виде: чип в шапке рядом с «?» говорит, спит малыш или нет,
-	 * а у свёрнутого блока показывает ещё и время — часы и минуты, без секунд. Так по одной
-	 * строке понятно и что происходит, и сколько это длится, не разворачивая блок.
+	 * Раскладка сцены: таймер с подписью — по центру свободной части блока, кнопка — у нижнего края.
+	 * Так кнопка не спорит с луной и солнцем: они живут в верхней половине, а ниже идёт полоса действия.
+	 *
+	 * Пол ребёнка — не украшение, а грамматика: «Проснулся» у девочки читается ошибкой, поэтому
+	 * подпись кнопки и строка под таймером берут форму из js/Gender. Пустой пол (старые профили,
+	 * ещё не выбранный) даёт нейтральную мужскую форму.
 	 *
 	 * Переходы идут по смене класса `night`, поэтому анимация стартует ровно в момент нажатия
 	 * «Уложить» или «Проснулся», а не при загрузке страницы.
@@ -25,10 +28,12 @@
 	import { trackerState, toastState, clockState } from '$lib/svelte/state/index.js';
 	import { fmtT } from '$lib/js/Date/index.js';
 	import { moduleInfo } from '$lib/js/Modules/index.js';
+	import { pickSex } from '$lib/js/Gender/index.js';
 
 	let { title = 'Сон', cardId = '' } = $props();
 
 	const active = $derived(trackerState.activeSleep);
+	const child = $derived(trackerState.activeChild);
 
 	/** Последнее завершённое пробуждение — чтобы показать, сколько малыш уже бодрствует */
 	const lastWake = $derived(
@@ -70,7 +75,7 @@
 			toastState.pushUndo('Сон записан', () => trackerState.removeRecord('sleep', id));
 		} else {
 			trackerState.sleepStart();
-			toastState.push('Малыш уложен — таймер пошёл', 'ok');
+			toastState.push(pickSex(child, 'Малыш уложен — таймер пошёл', 'Малышка уложена — таймер пошёл'), 'ok');
 		}
 	}
 </script>
@@ -117,25 +122,32 @@
 			<span class="vignette"></span>
 		</div>
 
-		<div class="row">
-			<div class="facts">
-				{#if active}
-					<UiTimer start={active.start} size={32} />
-					<span class="note">спит с {fmtT(active.start)}</span>
-				{:else if lastWake}
-					<UiTimer start={lastWake.end} size={27} muted />
-					<span class="note">бодрствует · проснулся в {fmtT(lastWake.end)}</span>
-				{:else}
-					<span class="facts-title">Готовы начать</span>
-					<span class="note">нажмите «Уложить», когда малыш заснёт</span>
-				{/if}
-			</div>
+		<div class="facts">
+			{#if active}
+				<UiTimer start={active.start} size={32} />
+				<span class="note">спит с {fmtT(active.start)}</span>
+			{:else if lastWake}
+				<UiTimer start={lastWake.end} size={27} muted />
+				<span class="note">
+					бодрствует · {pickSex(child, 'проснулся', 'проснулась')} в {fmtT(lastWake.end)}
+				</span>
+			{:else}
+				<span class="facts-title">Готовы начать</span>
+				<span class="note">нажмите «Уложить», когда малыш заснёт</span>
+			{/if}
+		</div>
 
-			<div class="cta">
-				<UiButton variant={active ? 'primary' : 'ghost'} small icon={active ? 'sun' : 'moon'} onclick={toggle}>
-					{active ? 'Проснулся' : 'Уложить'}
-				</UiButton>
-			</div>
+		<!-- Кнопка — у нижнего края: в верхней половине живут луна и солнце, и на узких экранах
+		     кнопка перекрывала их, когда стояла рядом с таймером -->
+		<div class="cta">
+			<UiButton
+				variant={active ? 'primary' : 'ghost'}
+				small
+				icon={active ? 'sun' : 'moon'}
+				onclick={toggle}
+			>
+				{active ? pickSex(child, 'Проснулся', 'Проснулась') : 'Уложить'}
+			</UiButton>
 		</div>
 	</div>
 </UiCard>
@@ -288,9 +300,8 @@
 		overflow: hidden;
 		display: flex;
 		flex-direction: column;
-		/* Текст держим примерно посередине блока: сверху отступ под шапку, снизу — под холмы */
-		justify-content: center;
-		padding: calc(var(--bleed-head-h) + var(--sp-2)) var(--sp-12) 34px;
+		/* Сверху — отступ под шапку, снизу — узкая полоса под кнопку у самого края */
+		padding: calc(var(--bleed-head-h) + var(--sp-2)) var(--sp-12) 10px;
 		color: var(--ink);
 		transition: color 600ms ease;
 	}
@@ -391,11 +402,11 @@
 		background: var(--hill-2);
 	}
 
-	/* ── Солнце и луна: ниже шапки, чтобы не спорить с названием ─ */
+	/* ── Солнце и луна: только верхняя половина, ниже идёт кнопка ─ */
 	.orb {
 		position: absolute;
 		left: 62%;
-		top: calc(var(--bleed-head-h) + 6px);
+		top: calc(var(--bleed-head-h) + 2px);
 		width: 44px;
 		height: 44px;
 		display: grid;
@@ -408,12 +419,13 @@
 		transform: translateY(0) scale(1);
 		opacity: 1;
 	}
+	/* Уход за горизонт ровно на высоту сцены: светило не должно вылезать под кнопку */
 	.moon {
-		transform: translateY(96px) scale(0.92);
+		transform: translateY(72px) scale(0.92);
 		opacity: 0;
 	}
 	.night .sun {
-		transform: translateY(96px) scale(0.9);
+		transform: translateY(72px) scale(0.9);
 		opacity: 0;
 		transition-delay: 0ms;
 	}
@@ -480,17 +492,16 @@
 	}
 
 	/* ── Текст и кнопка поверх неба ───────────────────────────── */
-	.row {
+	/* Таймер занимает всю свободную высоту над кнопкой и центрируется в ней. Небольшой сдвиг вниз —
+	   чтобы по центру блока оказались сами цифры, а не пара «таймер + подпись» */
+	.facts {
 		position: relative;
 		z-index: 1;
-		display: flex;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: var(--sp-4);
-	}
-	.facts {
+		flex: 1;
 		display: flex;
 		flex-direction: column;
+		justify-content: center;
+		padding-top: 14px;
 		gap: 1px;
 		min-width: 0;
 	}
@@ -517,7 +528,12 @@
 		opacity: 0.82;
 	}
 
+	/* Кнопка — у самого нижнего края блока, справа: так она не задевает светило */
 	.cta {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		justify-content: flex-end;
 		flex-shrink: 0;
 	}
 	.cta :global(.btn) {

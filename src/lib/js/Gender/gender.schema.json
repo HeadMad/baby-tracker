@@ -1,0 +1,50 @@
+{
+  "name": "GenderModule",
+  "type": "utility",
+  "framework": "vanilla-js",
+  "description": "Пол ребёнка и словоформы по нему: 'm' | 'f' | '' плюс выбор мужской/женской формы глагола",
+  "constants": [
+    {
+      "name": "SEXES",
+      "type": "string[]",
+      "description": "Допустимые значения child.sex: ['m', 'f', '']"
+    }
+  ],
+  "functions": [
+    {
+      "name": "normalizeSex",
+      "description": "Приводит любое значение к 'm' | 'f' | '' (понимает 'девочка', 'girl', 'ж' и т.п.)",
+      "parameters": [{ "name": "value", "type": "any" }],
+      "returns": { "type": "'m'|'f'|''", "description": "Нормализованный пол, пустая строка — не указан" }
+    },
+    {
+      "name": "isFemale",
+      "description": "Девочка ли ребёнок; пустой пол — false",
+      "parameters": [{ "name": "child", "type": "object|null" }],
+      "returns": { "type": "boolean", "description": "true только при child.sex === 'f'" }
+    },
+    {
+      "name": "isMale",
+      "description": "Мальчик ли ребёнок; пустой пол — false (неизвестно не равно мальчику)",
+      "parameters": [{ "name": "child", "type": "object|null" }],
+      "returns": { "type": "boolean", "description": "true только при child.sex === 'm'" }
+    },
+    {
+      "name": "pickSex",
+      "description": "Выбор формы по полу: pickSex(child, 'Проснулся', 'Проснулась'); мужская — форма по умолчанию",
+      "parameters": [
+        { "name": "child", "type": "object|null" },
+        { "name": "male", "type": "string" },
+        { "name": "female", "type": "string" }
+      ],
+      "returns": { "type": "string", "description": "Женская форма только при child.sex === 'f'" }
+    },
+    {
+      "name": "sexLabel",
+      "description": "Подпись пола для интерфейса",
+      "parameters": [{ "name": "child", "type": "object|null" }],
+      "returns": { "type": "string", "description": "'Мальчик' | 'Девочка' | ''" }
+    }
+  ],
+  "examples": ["pickSex(activeChild, 'Проснулся', 'Проснулась')"]
+}

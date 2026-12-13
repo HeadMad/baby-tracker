@@ -6,6 +6,7 @@
 - `Diary/` (`diary.js`) — Builds sorted daily event stream with calculated durations
 - `Fold/` (`fold.js`) — Module card collapse state persisted across reloads
 - `Format/` (`format.js`) — Formatting numbers and durations for ru-RU interface
+- `Gender/` (`gender.js`) — Пол ребёнка и словоформы по нему: 'm' | 'f' | '' плюс выбор мужской/женской
 - `Icons/` (`icons.js`) — Lucide-style SVG icon registry (24x24, stroke=currentColor)
 - `Id/` (`id.js`) — Unique record ID generator
 - `Image/` (`image.js`) — Local profile image processor: canvas compression and data URL
@@ -52,7 +53,7 @@
 - `AvatarPicker/` (`AvatarPicker.svelte`) — Avatar picker component with preview and selection
 - `BathCard/` (`BathCard.svelte`) — Bath event tracking card component
 - `BellMenu/` (`BellMenu.svelte`) — Header notification bell popover with missed and scheduled tabs
-- `ChildEditModal/` (`ChildEditModal.svelte`) — Child profile edit modal component
+- `ChildEditModal/` (`ChildEditModal.svelte`) — Child profile edit modal: name, birth date, sex (boy/girl) and avatar; sex
 - `DiaperCard/` (`DiaperCard.svelte`) — Diaper change tracking card component
 - `DiaryRow/` (`DiaryRow.svelte`) — Строка ленты дневника: меню с примечанием, правкой, скрытием из отчёта
 - `FeedCard/` (`FeedCard.svelte`) — Модуль «Кормление»: таймеры груди с настройкой «двумя одновременно» и бутылочка
@@ -68,7 +69,7 @@
 - `NotesCard/` (`NotesCard.svelte`) — Mom notes list tracking card component
 - `ParentEditModal/` (`ParentEditModal.svelte`) — Parent profile edit modal component
 - `RemindersCard/` (`RemindersCard.svelte`) — Reminders module card component
-- `SleepCard/` (`SleepCard.svelte`) — Sleep card: full-bleed sky scene inside the block (stars + rising moon asleep
+- `SleepCard/` (`SleepCard.svelte`) — Sleep card: full-bleed sky scene, timer centered above a bottom-edge action
 - `SymptomsCard/` (`SymptomsCard.svelte`) — Symptoms and mood quick logging card
 - `ToolList/` (`ToolList.svelte`) — Блок инструментов шапки на экране настроек: строки со свитчерами, меню блока
 - `WaterCard/` (`WaterCard.svelte`) — Mom water intake tracking card component

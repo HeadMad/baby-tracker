@@ -2,7 +2,7 @@
   "name": "ChildEditModal",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Child profile edit modal component",
+  "description": "Child profile edit modal: name, birth date, sex (boy/girl) and avatar; sex drives gendered wording in blocks",
   "imports": [
     {
       "name": "UiModal",
@@ -31,6 +31,10 @@
     {
       "name": "toastState",
       "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "UiSegmented",
+      "from": "$lib/svelte/ui/UiSegmented/index.js"
     }
   ],
   "props": [
@@ -41,5 +45,25 @@
       "description": "Child profile edit modal component",
       "isEvent": true
     }
-  ]
+  ],
+  "reads": [
+    "uiState.editingId",
+    "trackerState.children"
+  ],
+  "writes": [
+    "trackerState.addChild({ name, birthDate, sex, avatar })",
+    "trackerState.updateChild(id, { name, birthDate, sex, avatar })",
+    "trackerState.removeChild(id)",
+    "trackerState.setActiveChild(id)",
+    "uiState.close()",
+    "toastState.push()"
+  ],
+  "localState": [
+    "name",
+    "birthDate",
+    "sex ('m' | 'f' | '')",
+    "avatar",
+    "touched"
+  ],
+  "rendered": "UiModal → AvatarPicker, UiField «Имя», UiField «Дата рождения», .sex: UiSegmented «Мальчик/Девочка» с подсказкой про окончания; footer — «Удалить» (если детей больше одного) и «Сохранить»"
 }

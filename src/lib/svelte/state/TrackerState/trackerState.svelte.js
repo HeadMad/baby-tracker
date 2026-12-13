@@ -22,6 +22,7 @@ import { readJson, removeKey, writeJson } from '$lib/js/Storage/index.js';
 import { uid } from '$lib/js/Id/index.js';
 import { dateToStr, repeatNext, todayStr } from '$lib/js/Date/index.js';
 import { normalizeToolsOff, normalizeToolsOrder } from '$lib/js/Tools/index.js';
+import { normalizeSex } from '$lib/js/Gender/index.js';
 
 const nowIso = () => new Date().toISOString();
 
@@ -66,12 +67,14 @@ export default function createTrackerState() {
 	}
 
 	/** Добавить ребёнка. Возвращает id новой записи. */
-	function addChild({ name = 'Малыш', birthDate = null, avatar = '' } = {}) {
+	function addChild({ name = 'Малыш', birthDate = null, sex = '', avatar = '' } = {}) {
 		const id = uid();
 		db.children.push({
 			id,
 			name: String(name || 'Малыш').trim().slice(0, 40) || 'Малыш',
 			birthDate: birthDate || null,
+			// 'm' | 'f' | '' — от пола зависят окончания в текстах («Проснулся» / «Проснулась»)
+			sex: normalizeSex(sex),
 			// аватарка — ссылка на картинку (blob пока), пустая строка = иконка по умолчанию
 			avatar: typeof avatar === 'string' ? avatar : '',
 			updatedAt: nowIso()
@@ -85,6 +88,7 @@ export default function createTrackerState() {
 		if (!child) return;
 		if (typeof patch.name === 'string') child.name = patch.name.trim().slice(0, 40) || child.name;
 		if ('birthDate' in patch) child.birthDate = patch.birthDate || null;
+		if ('sex' in patch) child.sex = normalizeSex(patch.sex);
 		if (typeof patch.avatar === 'string') child.avatar = patch.avatar;
 		touch(child);
 		persist();

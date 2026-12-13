@@ -6,7 +6,7 @@
 ## Дети
 
 ```js
-{ id, name, birthDate: 'YYYY-MM-DD', avatar: 'data:image/jpeg;base64,…' | '', updatedAt }
+{ id, name, birthDate: 'YYYY-MM-DD', sex: 'm' | 'f' | '', avatar: 'data:image/jpeg;base64,…' | '', updatedAt }
 ```
 
 * Вкладка **Дети** показывает карточки активного ребёнка. Активный хранится в
@@ -99,7 +99,7 @@ auth = { status: 'guest'|'signed', method: 'code'|'email'|null, email, codeSentA
 | Компонент | Роль |
 |---|---|
 | `AppHeader` | Одна шапка на оба экрана: профиль, уведомления, модули |
-| `ChildEditModal` | Форма ребёнка: имя, дата рождения, фото |
+| `ChildEditModal` | Форма ребёнка: имя, дата рождения, пол, фото |
 | `ParentEditModal` | Форма взрослого: имя, статус, фото |
 | `AvatarPicker` | Загрузка картинки: сжатие до 256 px, data-url в профиль, замена, удаление |
 | `AuthModal` | Вход по коду или почте |

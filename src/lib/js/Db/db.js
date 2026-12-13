@@ -15,6 +15,7 @@ import { uid } from '../Id/id.js';
 import { addDays, dateToStr, validDate } from '../Date/date.js';
 import { MODULE_TYPES, defaultSettings } from '../Modules/modules.js';
 import { isStoredImage } from '../Image/image.js';
+import { normalizeSex } from '../Gender/gender.js';
 import { TOOL_ORDER, normalizeToolsOff, normalizeToolsOrder } from '../Tools/tools.js';
 
 export const DB_KEY = 'baby_tracker_db_v1';
@@ -147,6 +148,8 @@ export function defaultChild() {
 		id: uid(),
 		name: 'Малыш',
 		birthDate: dateToStr(addDays(new Date(), -14)),
+		/* '' — пол не указан: тексты берут нейтральную (мужскую) форму, см. js/Gender */
+		sex: '',
 		avatar: '',
 		updatedAt: new Date().toISOString()
 	};
@@ -373,6 +376,8 @@ function cleanChild(x, fallbackId) {
 		id: typeof x.id === 'string' && x.id ? x.id : fallbackId,
 		name,
 		birthDate: validDate(x.birthDate) ? dateToStr(new Date(x.birthDate)) : null,
+		/* 'm' | 'f' | '': старые профили приходят без поля и остаются «не указан» */
+		sex: normalizeSex(x.sex),
 		avatar: isStoredImage(x.avatar) ? x.avatar : '',
 		updatedAt: validDate(x.updatedAt) ? new Date(x.updatedAt).toISOString() : new Date().toISOString()
 	};
