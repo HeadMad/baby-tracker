@@ -71,11 +71,21 @@
 
 	function toggle() {
 		if (active) {
-			const id = trackerState.sleepStop();
+			const res = trackerState.sleepStop();
+			/* Сон короче пяти минут в дневник не идёт: запись убрана, писать нечего */
+			if (res.status === 'discarded') {
+				toastState.push('Сон короче 5 минут — не записан', 'info');
+				return;
+			}
 			/* Запись уже в дневнике: пять секунд, чтобы отменить случайный «Проснулся» */
-			toastState.pushUndo('Сон записан', () => trackerState.removeRecord('sleep', id));
+			toastState.pushUndo('Сон записан', () => trackerState.removeRecord('sleep', res.id));
 		} else {
-			trackerState.sleepStart();
+			const res = trackerState.sleepStart();
+			/* Бодрствование было короче пяти минут — это тот же сон, а не новый */
+			if (res.status === 'resumed') {
+				toastState.push('Бодрствование короче 5 минут — продолжаем прошлый сон', 'info');
+				return;
+			}
 			toastState.push(pickSex(child, 'Малыш уложен — таймер пошёл', 'Малышка уложена — таймер пошёл'), 'ok');
 		}
 	}
@@ -303,7 +313,7 @@
 		flex-direction: column;
 		/* Содержимое прижато к низу: там вся строка с таймером и кнопкой */
 		justify-content: flex-end;
-		padding: calc(var(--bleed-head-h) + var(--sp-2)) var(--sp-12) 10px;
+		padding: calc(var(--bleed-head-h) + var(--sp-2)) var(--sp-12) 8px;
 		color: var(--ink);
 		transition: color 600ms ease;
 	}
@@ -408,9 +418,9 @@
 	.orb {
 		position: absolute;
 		left: 62%;
-		top: calc(var(--bleed-head-h) + 2px);
-		width: 44px;
-		height: 44px;
+		top: var(--bleed-head-h);
+		width: 36px;
+		height: 36px;
 		display: grid;
 		place-items: center;
 		transition:
@@ -438,8 +448,8 @@
 	}
 
 	.sun .core {
-		width: 28px;
-		height: 28px;
+		width: 24px;
+		height: 24px;
 		border-radius: 50%;
 		background: radial-gradient(circle at 38% 34%, #fff6d8 0%, var(--sun-core) 62%, #f6a83c 100%);
 		box-shadow:
@@ -451,8 +461,8 @@
 		position: absolute;
 		inset: 0;
 		margin: auto;
-		width: 44px;
-		height: 44px;
+		width: 36px;
+		height: 36px;
 		border-radius: 50%;
 		background: repeating-conic-gradient(var(--sun-ray) 0deg 2.2deg, transparent 2.2deg 30deg);
 		-webkit-mask-image: radial-gradient(circle, transparent 42%, #000 58%, transparent 78%);
@@ -461,8 +471,8 @@
 	}
 
 	.moon .core {
-		width: 26px;
-		height: 26px;
+		width: 22px;
+		height: 22px;
 		border-radius: 50%;
 		background:
 			radial-gradient(circle at 34% 38%, rgba(122, 112, 146, 0.22) 0 15%, transparent 16%),
@@ -477,8 +487,8 @@
 		position: absolute;
 		inset: 0;
 		margin: auto;
-		width: 58px;
-		height: 58px;
+		width: 50px;
+		height: 50px;
 		border-radius: 50%;
 		background: radial-gradient(circle, rgba(214, 205, 255, 0.22) 0%, transparent 66%);
 	}
@@ -515,7 +525,7 @@
 	.note {
 		font-size: var(--fs-xs);
 		color: var(--ink-soft);
-		line-height: 1.35;
+		line-height: 1.25;
 		transition: color 600ms ease;
 	}
 	.facts-title {

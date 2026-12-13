@@ -2,7 +2,7 @@
   "name": "SleepCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Sleep card: full-bleed sky scene, timer centered above a bottom-edge action button, header chip with state and hours/minutes when collapsed, gendered wording from child.sex",
+  "description": "Sleep card: compact full-bleed sky scene (orb under the header, one bottom row with a big timer and the action button), header chip with state and hours/minutes when collapsed, gendered wording from child.sex, and the 5-minute rule — shorter sleeps are discarded, short wake gaps resume the same record",
   "imports": [
     {
       "name": "UiCard",
@@ -59,13 +59,13 @@
     "clockState.now"
   ],
   "writes": [
-    "trackerState.sleepStart()",
-    "trackerState.sleepStop()",
-    "trackerState.removeRecord('sleep', id)",
+    "trackerState.sleepStart() → { status: 'started'|'resumed'|'active', id }",
+    "trackerState.sleepStop() → { status: 'stopped'|'discarded'|'idle', id }",
+    "trackerState.removeRecord('sleep', id) — отмена из тоста",
     "toastState.push()",
     "toastState.pushUndo()"
   ],
-  "rendered": "UiCard(bleed, icon = луна пока спит / солнце пока бодрствует) → aside: чип «Спит/Бодрствует» рядом с «?», в свёрнутом виде — ещё и время; body → сцена на весь блок: небо, звёзды, луна/солнце в верхней половине, таймер по центру свободной части и кнопка у нижнего края («Уложить» / «Проснулся» | «Проснулась»)",
+  "rendered": "UiCard(bleed, icon = луна пока спит / солнце пока бодрствует) → aside: чип «Спит/Бодрствует» рядом с «?», в свёрнутом виде — ещё и время; body → сцена на весь блок: небо, звёзды, луна/солнце сразу под шапкой, нижняя строка — таймер 40/36px с подписью «спит с …» / «бодрствует с …» слева и кнопка справа",
   "localState": [
     "elapsed — длительность текущего состояния для чипа в шапке",
     "STARS — детерминированная раскладка звёзд"

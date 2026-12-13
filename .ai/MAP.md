@@ -69,7 +69,7 @@
 - `NotesCard/` (`NotesCard.svelte`) — Mom notes list tracking card component
 - `ParentEditModal/` (`ParentEditModal.svelte`) — Parent profile edit modal component
 - `RemindersCard/` (`RemindersCard.svelte`) — Reminders module card component
-- `SleepCard/` (`SleepCard.svelte`) — Sleep card: full-bleed sky scene, timer centered above a bottom-edge action
+- `SleepCard/` (`SleepCard.svelte`) — Sleep card: compact full-bleed sky scene (orb under the header, one bottom row
 - `SymptomsCard/` (`SymptomsCard.svelte`) — Symptoms and mood quick logging card
 - `ToolList/` (`ToolList.svelte`) — Блок инструментов шапки на экране настроек: строки со свитчерами, меню блока
 - `WaterCard/` (`WaterCard.svelte`) — Mom water intake tracking card component

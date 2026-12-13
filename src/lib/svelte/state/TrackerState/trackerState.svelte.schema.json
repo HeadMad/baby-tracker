@@ -377,6 +377,14 @@
         "type": "function",
         "description": "Включить или выключить все инструменты разом (пункт меню блока)"
       }
+    },
+    "sleepStart": {
+      "type": "{ status: 'started'|'resumed'|'active', id: string }",
+      "description": "started — новая запись; resumed — бодрствование было короче 5 минут, продолжена прежняя запись (end снят, start прежний); active — сон уже идёт"
+    },
+    "sleepStop": {
+      "type": "{ status: 'stopped'|'discarded'|'idle', id: string|null }",
+      "description": "stopped — запись закрыта (id для тоста «Отмена»); discarded — сон был короче 5 минут и не записан, начатая запись удалена; idle — закрывать нечего"
     }
   },
   "storage": {

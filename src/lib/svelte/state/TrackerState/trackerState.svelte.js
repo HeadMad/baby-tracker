@@ -344,21 +344,69 @@ export default function createTrackerState() {
 	   Сон
 	   ══════════════════════════════════════════════════════════ */
 
-	function sleepStart() {
-		if (open('sleep')) return;
-		const iso = nowIso();
-		db.sleep.push(touch({ id: uid(), childId: db.activeChildId, start: iso, end: null, updatedAt: iso }));
-		persist();
+	/* Пять минут — граница «это ещё не событие». Сон короче пяти минут в дневник не пишем:
+	   скорее всего, ребёнок не спал, а просто приложился. Та же граница работает и в обратную сторону:
+	   если малыш «проснулся» меньше пяти минут назад, то новое «Уложить» не начинает второй таймер,
+	   а продолжает прежнюю запись — в дневнике правится она же, а не появляется вторая. */
+	const SLEEP_MIN_MS = 5 * 60 * 1000;
+
+	/** Последняя закрытая запись сна активного ребёнка — к ней возвращаемся при коротком бодрствовании */
+	function lastClosedSleep() {
+		const cid = db.activeChildId;
+		return (
+			db.sleep
+				.filter((s) => s.end && (s.childId === cid || !s.childId))
+				.sort((a, b) => new Date(b.end) - new Date(a.end))[0] || null
+		);
 	}
 
+	/**
+	 * Начать сон. Возвращает `{ status, id }`:
+	 * `started` — новая запись, `resumed` — продолжена прежняя (бодрствование было короче пяти минут),
+	 * `active` — сон уже идёт, второй таймер не нужен.
+	 */
+	function sleepStart() {
+		const running = open('sleep');
+		if (running) return { status: 'active', id: running.id };
+
+		const prev = lastClosedSleep();
+		const gap = prev ? Date.now() - new Date(prev.end).getTime() : Infinity;
+		if (prev && gap >= 0 && gap < SLEEP_MIN_MS) {
+			/* Снимаем отметку конца: старт остаётся прежним, таймер просто идёт дальше */
+			prev.end = null;
+			touch(prev);
+			persist();
+			return { status: 'resumed', id: prev.id };
+		}
+
+		const iso = nowIso();
+		const rec = touch({ id: uid(), childId: db.activeChildId, start: iso, end: null, updatedAt: iso });
+		db.sleep.push(rec);
+		persist();
+		return { status: 'started', id: rec.id };
+	}
+
+	/**
+	 * Закончить сон. Возвращает `{ status, id }`:
+	 * `stopped` — запись закрыта (id нужен тосту «Отмена»), `discarded` — сон был короче пяти минут
+	 * и не записан: начатая запись убрана целиком, чтобы не попасть в дневник,
+	 * `idle` — закрывать нечего.
+	 */
 	function sleepStop() {
 		const cur = open('sleep');
-		if (!cur) return null;
+		if (!cur) return { status: 'idle', id: null };
+
+		const dur = Date.now() - new Date(cur.start).getTime();
+		if (dur >= 0 && dur < SLEEP_MIN_MS) {
+			db.sleep = db.sleep.filter((s) => s.id !== cur.id);
+			persist();
+			return { status: 'discarded', id: null };
+		}
+
 		cur.end = nowIso();
 		touch(cur);
 		persist();
-		/* id нужен вызывающему: тост «Отмена» удаляет именно эту запись */
-		return cur.id;
+		return { status: 'stopped', id: cur.id };
 	}
 
 	/* ══════════════════════════════════════════════════════════
