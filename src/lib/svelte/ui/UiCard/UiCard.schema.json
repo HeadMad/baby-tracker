@@ -2,7 +2,7 @@
   "name": "UiCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Container card component with header and footer",
+  "description": "Module card: header with fold arrow, aside counters and the «?» info modal; tips live only in that modal",
   "imports": [
     {
       "name": "UiIcon",
@@ -40,6 +40,13 @@
       "description": "Container card component with header and footer"
     },
     {
+      "name": "bleed",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": false,
+      "description": "Сцена на всю карточку: у тела нет полей, картинка доходит до краёв блока (скругление подрезает её через overflow)"
+    },
+    {
       "name": "class",
       "type": "string",
       "required": false,
@@ -72,7 +79,7 @@
       "type": "{ type: string, about: string, tips: string[] }|null",
       "required": false,
       "defaultValue": "null",
-      "description": "Описание модуля и подсказки из js/Modules.moduleInfo(type): из них собирается и модалка «?», и сноска первого знакомства; info.type — ключ памяти сносок в js/Hints"
+      "description": "Описание модуля и подсказки из js/Modules.moduleInfo(type). Из них собирается модалка «?» — сейчас единственное место подсказок: в теле блока и сноской внизу их нет"
     },
     {
       "name": "children",
@@ -91,5 +98,5 @@
       "description": "Container card component with header and footer"
     }
   ],
-  "rendered": "<section class=\"card\"> → header: слева название и сразу за ним кнопка-стрелка сворачивания, справа — aside (счётчики страницы) и функциональные иконки модуля (сейчас «?»: модалка с info.about и info.tips); body — children, hidden при свёрнутом виде; внизу — сноска info.tips, только пока она не показана ни разу (js/Hints, ключ — info.type)"
+  "rendered": "<section class=\"card\"> → header: слева название и сразу за ним кнопка-стрелка сворачивания, справа — aside(collapsed) (счётчики страницы и то, что в свёрнутом виде заменяет тело) и функциональные иконки модуля (сейчас «?»: модалка с info.about и info.tips — единственное место подсказок); body — children, hidden при свёрнутом виде. Проп bleed убирает поля у тела: картинка модуля доходит до краёв карточки"
 }

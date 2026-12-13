@@ -11,9 +11,8 @@
 	 * страницы (aside) и функциональные иконки модуля. Сейчас функция одна — «?»:
 	 * модалка с описанием модуля и подсказками.
 	 *
-	 * Подсказки: раньше они жили сносками внизу каждого блока. Теперь их место — модалка,
-	 * а сноска внизу блока остаётся только для первого знакомства и потом исчезает
-	 * навсегда (память в js/Hints по id модуля).
+	 * Подсказки живут только в модалке «?»: внизу блока их нет ни в каком виде — она и есть
+	 * единственный вход в описание модуля. `info.tips` нужны только ей.
 	 *
 	 * Стрелка прячет тело через hidden, а не через `{#if}`: свёрнутая карточка сохраняет
 	 * состояние формы — набранный объём бутылочки и выбранный сегмент не теряются.
@@ -24,12 +23,13 @@
 	import UiIcon from '../UiIcon/index.js';
 	import UiModal from '../UiModal/index.js';
 	import { isFolded, setFolded } from '$lib/js/Fold/index.js';
-	import { isHintSeen, markHintSeen } from '$lib/js/Hints/index.js';
 
 	let {
 		title = '',
 		icon = '',
 		flush = false,
+		/* Сцена на всю карточку: тело без полей, чтобы картинка доходила до краёв блока */
+		bleed = false,
 		class: className = '',
 		collapsible = false,
 		cardId = '',
@@ -56,42 +56,20 @@
 	function toggleFold() {
 		collapsed = !collapsed;
 		setFolded(cardId, collapsed);
-		/* Первое сворачивание — знакомство состоялось: сноска больше не нужна */
-		if (cardId) dismissTip();
 	}
 
 	const hasInfo = $derived(!!info && (!!info.about || !!info.tips?.length));
 
-	/* Память сносок — по типу модуля (info.type), а не по id экземпляра: id появляется в раскладке
-	   и меняется до первого сохранения базы, из-за чего сноска возвращалась бы после каждого перезахода */
-	function hintKey() {
-		return info?.type || cardId;
-	}
-
-	/* Сноска внизу блока: только для первого знакомства. Прячем, как только её закрыли,
-	   открыли модалку или свернули блок — второй раз подсказки в теле не появляются */
-	function initialTip() {
-		return !!hintKey() && !isHintSeen(hintKey());
-	}
-	let tipVisible = $state(initialTip());
-	const showTip = $derived(hasInfo && tipVisible && !collapsed);
-
 	let infoOpen = $state(false);
 
-	function dismissTip() {
-		tipVisible = false;
-		if (hintKey()) markHintSeen(hintKey());
-	}
-
-	/* Модалка — это и есть «все подсказки»: после неё сноска больше не нужна */
+	/* Модалка — единственное место подсказок: в теле блока их нет */
 	function openInfo(e) {
 		e?.stopPropagation();
 		infoOpen = true;
-		dismissTip();
 	}
 </script>
 
-<section class="card {flush ? 'card-flush' : ''} {className}" class:collapsed>
+<section class="card {flush ? 'card-flush' : ''} {bleed ? 'card-bleed' : ''} {className}" class:collapsed>
 	<div class="card-head" class:stick-head={stickyHead}>
 		<div class="head-left">
 			{#if foldable}
@@ -119,7 +97,8 @@
 			{/if}
 		</div>
 		<div class="head-right">
-			{#if aside}{@render aside()}{/if}
+			<!-- Свёрнутость нужна содержимому шапки: в свёрнутом виде там показывают то, что иначе спрятано в теле -->
+			{#if aside}{@render aside({ collapsed })}{/if}
 			{#if hasInfo}
 				<button
 					class="head-btn"
@@ -136,21 +115,6 @@
 	<div class="card-body" hidden={collapsed}>
 		{@render children()}
 	</div>
-
-	<!-- Сноска первого знакомства: тот же значок, что у кнопки в шапке -->
-	{#if showTip}
-		<div class="card-tip">
-			<UiIcon name="help" size={15} />
-			<div class="card-tip-txt">
-				{#each info.tips as tip, i (i)}
-					<p>{tip}</p>
-				{/each}
-			</div>
-			<button class="tip-x" type="button" onclick={dismissTip} aria-label="Скрыть подсказки" title="Скрыть подсказки">
-				<UiIcon name="x" size={14} />
-			</button>
-		</div>
-	{/if}
 </section>
 
 {#if hasInfo}
@@ -250,41 +214,19 @@
 	.collapsed .card-head {
 		margin-bottom: 0;
 	}
-	/* Сноска первого знакомства: тише тела, но с той же иконкой, что открывает модалку */
-	.card-tip {
-		display: flex;
-		align-items: flex-start;
-		gap: var(--sp-4);
-		margin-top: var(--sp-6);
-		padding: var(--sp-5);
-		border-radius: var(--r-md);
-		background: var(--card2);
-		color: var(--dim);
-		font-size: var(--fs-sm);
-		line-height: 1.45;
+	/* Сцена на всю карточку: полей у тела нет, шапка получает их сама, а скругление карточки
+	   подрезает картинку по углам — иначе её прямые углы вылезали бы за радиус блока */
+	.card-bleed {
+		padding: 0;
+		overflow: hidden;
 	}
-	.card-tip :global(svg) {
-		flex-shrink: 0;
-		margin-top: 1px;
+	.card-bleed .card-head {
+		padding: var(--sp-8) var(--sp-8) var(--sp-4);
+		margin-bottom: 0;
 	}
-	.card-tip-txt {
-		flex: 1;
-		min-width: 0;
-		display: flex;
-		flex-direction: column;
-		gap: var(--sp-2);
-	}
-	.tip-x {
-		width: 24px;
-		height: 24px;
-		border-radius: 50%;
-		display: grid;
-		place-items: center;
-		background: transparent;
-		border: none;
-		color: var(--dim);
-		cursor: pointer;
-		flex-shrink: 0;
+	/* Свёрнутый блок — это только шапка: полей снизу столько же, сколько и сверху */
+	.card-bleed.collapsed .card-head {
+		padding-bottom: var(--sp-8);
 	}
 	.tips {
 		list-style: none;

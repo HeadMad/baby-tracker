@@ -6,7 +6,6 @@
 - `Diary/` (`diary.js`) — Builds sorted daily event stream with calculated durations
 - `Fold/` (`fold.js`) — Module card collapse state persisted across reloads
 - `Format/` (`format.js`) — Formatting numbers and durations for ru-RU interface
-- `Hints/` (`hints.js`) — Module card hint footnote shown once per module and then hidden
 - `Icons/` (`icons.js`) — Lucide-style SVG icon registry (24x24, stroke=currentColor)
 - `Id/` (`id.js`) — Unique record ID generator
 - `Image/` (`image.js`) — Local profile image processor: canvas compression and data URL
@@ -30,7 +29,7 @@
 - `UiAvatar/` (`UiAvatar.svelte`) — Circular avatar component for child or parent
 - `UiBars/` (`UiBars.svelte`) — Bar chart component for statistics visualization
 - `UiButton/` (`UiButton.svelte`) — Base button component with variants and loading states
-- `UiCard/` (`UiCard.svelte`) — Container card component with header and footer
+- `UiCard/` (`UiCard.svelte`) — Module card: header with fold arrow, aside counters and the «?» info modal
 - `UiCheck/` (`UiCheck.svelte`) — Управляемый чекбокс с третьим состоянием для выделения списков
 - `UiChip/` (`UiChip.svelte`) — Chip/pill selection button component for tags and options
 - `UiField/` (`UiField.svelte`) — Form field component with label, error state, and input wrapper
@@ -69,7 +68,7 @@
 - `NotesCard/` (`NotesCard.svelte`) — Mom notes list tracking card component
 - `ParentEditModal/` (`ParentEditModal.svelte`) — Parent profile edit modal component
 - `RemindersCard/` (`RemindersCard.svelte`) — Reminders module card component
-- `SleepCard/` (`SleepCard.svelte`) — Sleep tracking card component with active timer
+- `SleepCard/` (`SleepCard.svelte`) — Sleep card: full-bleed sky scene inside the block (stars + rising moon asleep
 - `SymptomsCard/` (`SymptomsCard.svelte`) — Symptoms and mood quick logging card
 - `ToolList/` (`ToolList.svelte`) — Блок инструментов шапки на экране настроек: строки со свитчерами, меню блока
 - `WaterCard/` (`WaterCard.svelte`) — Mom water intake tracking card component

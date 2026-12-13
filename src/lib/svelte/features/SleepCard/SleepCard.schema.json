@@ -2,7 +2,7 @@
   "name": "SleepCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Sleep tracking card component with active timer",
+  "description": "Sleep card: full-bleed sky scene inside the block (stars + rising moon asleep, rising sun awake) and a header chip with state, plus hours/minutes when collapsed",
   "imports": [
     {
       "name": "UiCard",
@@ -29,11 +29,28 @@
       "from": "$lib/svelte/state/index.js"
     },
     {
-      "name": "fmtT",
-      "from": "$lib/js/Date/index.js"
+      "name": "fmtDur",
+      "from": "$lib/js/Format/index.js"
+    },
+    {
+      "name": "moduleInfo",
+      "from": "$lib/js/Modules/index.js"
     }
   ],
-  "props": [],
+  "props": [
+    {
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Сон"
+    },
+    {
+      "name": "cardId",
+      "type": "string",
+      "required": false,
+      "defaultValue": ""
+    }
+  ],
   "reads": [
     "trackerState.activeSleep",
     "trackerState.db.sleep",
@@ -42,7 +59,13 @@
   "writes": [
     "trackerState.sleepStart()",
     "trackerState.sleepStop()",
-    "toastState.push()"
+    "trackerState.removeRecord('sleep', id)",
+    "toastState.push()",
+    "toastState.pushUndo()"
   ],
-  "rendered": "UiCard(\"Сон\") → активный таймер либо кнопка «Уложить» + подпись «Бодрствует» с длительностью"
+  "rendered": "UiCard(bleed, icon = луна пока спит / солнце пока бодрствует) → aside: чип «Спит/Бодрствует» рядом с «?», в свёрнутом виде — ещё и время в часах и минутах; body → сцена на весь блок: небо, звёзды, луна/солнце, таймер с подписью и кнопка «Уложить/Проснулся»",
+  "localState": [
+    "elapsed — длительность текущего состояния для чипа в шапке",
+    "STARS — детерминированная раскладка звёзд"
+  ]
 }

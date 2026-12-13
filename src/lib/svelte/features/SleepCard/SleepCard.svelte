@@ -3,11 +3,15 @@
 	 * SleepCard — карточка «Сон» на странице ребёнка.
 	 *
 	 * Внутри карточки — маленькое небо: пока малыш спит, на нём ночь, звёзды и поднимающаяся луна;
-	 * когда просыпается, луна уходит за горизонт и встаёт солнце. Небо живёт только в блоке:
-	 * переходы идут по смене класса `night`, поэтому анимация стартует ровно в момент нажатия
-	 * «Уложить» или «Проснулся», а не при загрузке страницы.
+	 * когда просыпается, луна уходит за горизонт и встаёт солнце. Небо растянуто на весь блок
+	 * (`bleed` у UiCard), поэтому карточка ниже: картинке больше не нужен воздух вместо полей.
 	 *
-	 * Иконка в шапке карточки — часть того же состояния: месяц, пока спит, солнце, пока бодрствует.
+	 * Состояние видно и в свёрнутом виде: чип в шапке рядом с «?» говорит, спит малыш или нет,
+	 * а в свёрнутом блоке показывает ещё и время — часы и минуты, без секунд. Так по одной
+	 * строке понятно и что происходит, и сколько это длится, не разворачивая блок.
+	 *
+	 * Небо живёт только в блоке: переходы идут по смене класса `night`, поэтому анимация стартует
+	 * ровно в момент нажатия «Уложить» или «Проснулся», а не при загрузке страницы.
 	 *
 	 * Звёзды расставляются формулой по золотому сечению, а не Math.random: раскладка стабильна
 	 * между рендерами и не «прыгает» после перерисовки таймера.
@@ -28,17 +32,33 @@
 		[...trackerState.db.sleep].filter((s) => s.end).sort((a, b) => new Date(b.end) - new Date(a.end))[0] || null
 	);
 
+	/** Сколько длится текущее состояние: сон или бодрствование. null — считать не от чего */
+	const elapsed = $derived(
+		active
+			? Math.max(0, clockState.now - new Date(active.start).getTime())
+			: lastWake
+				? Math.max(0, clockState.now - new Date(lastWake.end).getTime())
+				: null
+	);
+
 	/** Звёзды: x/y в процентах, размер в пикселях, период мерцания и задержка — всё детерминированно */
 	const STARS = Array.from({ length: 26 }, (_, i) => {
 		const golden = (i * 0.6180339887) % 1;
 		return {
 			x: +(golden * 100).toFixed(2),
-			y: +(4 + ((i * 0.3713) % 1) * 58).toFixed(2),
+			y: +(4 + ((i * 0.3713) % 1) * 56).toFixed(2),
 			s: +(1.1 + ((i * 7) % 5) * 0.3).toFixed(2),
 			tw: +(2.8 + ((i * 11) % 9) * 0.45).toFixed(2),
 			dl: +(((i * 13) % 17) * 0.4).toFixed(2)
 		};
 	});
+
+	/** Время для чипа: часы и минуты, без секунд и без длинного «11 ч 07 мин» — шапка узкая */
+	function hm(ms) {
+		const total = Math.floor(Math.max(0, ms) / 60000);
+		const h = Math.floor(total / 60);
+		return h ? `${h}ч ${String(total % 60).padStart(2, '0')}м` : `${total}м`;
+	}
 
 	function toggle() {
 		if (active) {
@@ -52,9 +72,29 @@
 	}
 </script>
 
-<UiCard title={title} icon={active ? 'sun' : 'moon'} collapsible {cardId} info={moduleInfo('sleep')}>
+<UiCard
+	title={title}
+	icon={active ? 'moon' : 'sun'}
+	collapsible
+	bleed
+	{cardId}
+	info={moduleInfo('sleep')}
+>
+	{#snippet aside({ collapsed })}
+		<!-- Чип живёт в шапке, но время появляется в нём только у свёрнутого блока:
+		     развёрнутый показывает большой таймер в сцене -->
+		<span class="state" class:asleep={!!active}>
+			<i class="dot"></i>
+			<span class="state-txt">{active ? 'Спит' : 'Бодрствует'}</span>
+			{#if collapsed && elapsed !== null}
+				<span class="sep" aria-hidden="true">·</span>
+				<b class="elapsed">{hm(elapsed)}</b>
+			{/if}
+		</span>
+	{/snippet}
+
 	<div class="scene" class:night={!!active}>
-		<!-- Всё небо декоративно: смысл несут подпись состояния, таймер и кнопка -->
+		<!-- Всё небо декоративно: смысл несут таймер, подпись и кнопка -->
 		<div class="layers" aria-hidden="true">
 			<span class="plane day"></span>
 			<span class="plane night">
@@ -73,15 +113,13 @@
 			<span class="vignette"></span>
 		</div>
 
-		<span class="pill"><i class="dot"></i>{active ? 'Спит' : 'Бодрствует'}</span>
-
 		<div class="row">
 			<div class="facts">
 				{#if active}
-					<UiTimer start={active.start} size={30} />
+					<UiTimer start={active.start} size={28} />
 					<span class="note">спит с {fmtT(active.start)}</span>
 				{:else if lastWake}
-					<UiTimer start={lastWake.end} size={26} muted />
+					<UiTimer start={lastWake.end} size={24} muted />
 					<span class="note">бодрствует · проснулся в {fmtT(lastWake.end)}</span>
 				{:else}
 					<span class="facts-title">Готовы начать</span>
@@ -99,20 +137,71 @@
 </UiCard>
 
 <style>
+	/* ── Чип состояния в шапке блока ──────────────────────────── */
+	.state {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--sp-3);
+		padding: 3px 9px 3px 8px;
+		border-radius: 999px;
+		background: var(--mint-soft);
+		color: var(--mint);
+		font-size: var(--fs-sm);
+		font-weight: 600;
+		line-height: 1.2;
+		white-space: nowrap;
+		transition:
+			background-color var(--dur-base) ease,
+			color var(--dur-base) ease;
+	}
+	.state.asleep {
+		background: var(--lav-soft);
+		color: var(--lav);
+	}
+	.state .dot {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: currentColor;
+		flex-shrink: 0;
+	}
+	/* Пока спит — точка мягко дышит вместе с ребёнком */
+	.state.asleep .dot {
+		animation: breathe 3.4s ease-in-out infinite;
+	}
+	.state .sep {
+		opacity: 0.5;
+		margin: 0 -1px;
+	}
+	/* Узкий экран: точка в чипе — украшение, цвет и иконка модуля сами говорят состояние,
+	   а место в шапке нужнее названию блока */
+	@media (max-width: 360px) {
+		.state .dot {
+			display: none;
+		}
+		.state {
+			padding-left: 9px;
+		}
+	}
+	/* Время тем же кеглем, что состояние, но своим цветом: цифры важнее слова */
+	.state .elapsed {
+		font-weight: 700;
+		color: var(--text);
+	}
+
 	/* ════════════════════════════════════════════════════════════
-	   Небо: панель внутри карточки, дальше ничего не выходит
+	   Небо: тело карточки целиком, полей у него нет (`bleed`),
+	   поэтому картинка доходит до краёв блока и до шапки
 	   ════════════════════════════════════════════════════════════ */
 	.scene {
 		position: relative;
 		isolation: isolate;
 		overflow: hidden;
-		min-height: 158px;
-		border-radius: var(--r-md);
-		padding: var(--sp-6) var(--sp-7) var(--sp-5);
+		min-height: 118px;
+		padding: var(--sp-5) var(--sp-8) var(--sp-6);
 		display: flex;
 		flex-direction: column;
-		justify-content: space-between;
-		gap: var(--sp-5);
+		justify-content: flex-end;
 
 		/* День (светлая тема): рассветное небо, тёмная краска для текста */
 		--sky-top: #ffe9c6;
@@ -128,7 +217,6 @@
 		--hill-2: rgba(96, 64, 46, 0.4);
 		--glass: rgba(255, 255, 255, 0.46);
 		--glass-line: rgba(74, 50, 34, 0.16);
-		--dot: #e08a2f;
 		--vignette: rgba(150, 92, 46, 0.14);
 		transition:
 			color 600ms ease,
@@ -146,7 +234,6 @@
 		--hill-2: rgba(5, 6, 22, 0.72);
 		--glass: rgba(255, 255, 255, 0.12);
 		--glass-line: rgba(255, 255, 255, 0.22);
-		--dot: #b7a7ff;
 		--vignette: rgba(4, 6, 24, 0.3);
 	}
 
@@ -161,7 +248,6 @@
 		--hill-2: rgba(14, 9, 24, 0.6);
 		--glass: rgba(255, 255, 255, 0.12);
 		--glass-line: rgba(255, 255, 255, 0.2);
-		--dot: #ffb27a;
 		--vignette: rgba(18, 10, 26, 0.24);
 	}
 
@@ -219,7 +305,7 @@
 	/* Падающая звезда: редкая, чтобы не отвлекать */
 	.shoot {
 		position: absolute;
-		top: 22%;
+		top: 18%;
 		left: 78%;
 		width: 42px;
 		height: 1.5px;
@@ -245,7 +331,7 @@
 	.hill {
 		position: absolute;
 		bottom: 0;
-		height: 56px;
+		height: 42px;
 		border-radius: 50% 50% 0 0 / 100% 100% 0 0;
 		transition: background-color 800ms ease;
 	}
@@ -257,17 +343,17 @@
 	.hill.front {
 		left: 26%;
 		right: -22%;
-		height: 42px;
+		height: 32px;
 		background: var(--hill-2);
 	}
 
 	/* ── Солнце и луна ────────────────────────────────────────── */
 	.orb {
 		position: absolute;
-		left: 57%;
-		top: 26px;
-		width: 46px;
-		height: 46px;
+		left: 62%;
+		top: 18px;
+		width: 44px;
+		height: 44px;
 		display: grid;
 		place-items: center;
 		transition:
@@ -294,8 +380,8 @@
 	}
 
 	.sun .core {
-		width: 30px;
-		height: 30px;
+		width: 28px;
+		height: 28px;
 		border-radius: 50%;
 		background: radial-gradient(circle at 38% 34%, #fff6d8 0%, var(--sun-core) 62%, #f6a83c 100%);
 		box-shadow:
@@ -307,8 +393,8 @@
 		position: absolute;
 		inset: 0;
 		margin: auto;
-		width: 46px;
-		height: 46px;
+		width: 44px;
+		height: 44px;
 		border-radius: 50%;
 		background: repeating-conic-gradient(var(--sun-ray) 0deg 2.2deg, transparent 2.2deg 30deg);
 		-webkit-mask-image: radial-gradient(circle, transparent 42%, #000 58%, transparent 78%);
@@ -317,8 +403,8 @@
 	}
 
 	.moon .core {
-		width: 28px;
-		height: 28px;
+		width: 26px;
+		height: 26px;
 		border-radius: 50%;
 		background:
 			radial-gradient(circle at 34% 38%, rgba(122, 112, 146, 0.22) 0 15%, transparent 16%),
@@ -333,8 +419,8 @@
 		position: absolute;
 		inset: 0;
 		margin: auto;
-		width: 60px;
-		height: 60px;
+		width: 58px;
+		height: 58px;
 		border-radius: 50%;
 		background: radial-gradient(circle, rgba(214, 205, 255, 0.22) 0%, transparent 66%);
 	}
@@ -349,41 +435,7 @@
 		transition: background 800ms ease;
 	}
 
-	/* ── Текст поверх неба ────────────────────────────────────── */
-	.pill {
-		position: relative;
-		z-index: 1;
-		align-self: flex-start;
-		display: inline-flex;
-		align-items: center;
-		gap: var(--sp-3);
-		padding: 4px 10px 4px 8px;
-		border-radius: 999px;
-		background: var(--glass);
-		border: 1px solid var(--glass-line);
-		backdrop-filter: blur(8px);
-		font-size: var(--fs-xs);
-		font-weight: 700;
-		letter-spacing: 0.7px;
-		text-transform: uppercase;
-		color: var(--ink);
-		transition:
-			background-color 600ms ease,
-			border-color 600ms ease,
-			color 600ms ease;
-	}
-	.pill .dot {
-		width: 7px;
-		height: 7px;
-		border-radius: 50%;
-		background: var(--dot);
-		box-shadow: 0 0 0 3px var(--glass);
-	}
-	/* Пока спит — точка мягко дышит вместе с ребёнком */
-	.night .pill .dot {
-		animation: breathe 3.4s ease-in-out infinite;
-	}
-
+	/* ── Текст и кнопка поверх неба ───────────────────────────── */
 	.row {
 		position: relative;
 		z-index: 1;
@@ -496,7 +548,7 @@
 		.stars i,
 		.night .shoot,
 		.night .moon .halo,
-		.night .pill .dot {
+		.state.asleep .dot {
 			transition: none !important;
 			animation: none !important;
 		}
