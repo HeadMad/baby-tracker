@@ -41,13 +41,25 @@
 		[...trackerState.db.sleep].filter((s) => s.end).sort((a, b) => new Date(b.end) - new Date(a.end))[0] || null
 	);
 
+	/**
+	 * Время коротких снов, которые в дневник не попали (`wakePausedMs`): такой сон считается
+	 * несостоявшимся и бодрствование не удлиняет. Именно поэтому таймер после «Проснулся»
+	 * встаёт на прежнюю отметку, а не начинает с нуля.
+	 */
+	const wakePaused = $derived(Math.max(0, Number(lastWake?.wakePausedMs) || 0));
+
 	/** Сколько длится текущее состояние: сон или бодрствование. null — считать не от чего */
 	const elapsed = $derived(
 		active
 			? Math.max(0, clockState.now - new Date(active.start).getTime())
 			: lastWake
-				? Math.max(0, clockState.now - new Date(lastWake.end).getTime())
+				? Math.max(0, clockState.now - new Date(lastWake.end).getTime() - wakePaused)
 				: null
+	);
+
+	/** Начало бодрствования с учётом паузы: сдвигаем вперёд, иначе «с 12:00» не сойдётся с таймером */
+	const wakeStart = $derived(
+		lastWake ? new Date(new Date(lastWake.end).getTime() + wakePaused).toISOString() : null
 	);
 
 	/** Звёзды: x/y в процентах, размер в пикселях, период мерцания и задержка — всё детерминированно */
@@ -72,9 +84,10 @@
 	function toggle() {
 		if (active) {
 			const res = trackerState.sleepStop();
-			/* Сон короче пяти минут в дневник не идёт: запись убрана, писать нечего */
+			/* Сон короче пяти минут в дневник не идёт: запись убрана, а её минуты легли в паузу
+			   бодрствования — таймер слева вернётся на ту отметку, где стоял */
 			if (res.status === 'discarded') {
-				toastState.push('Сон короче 5 минут — не записан', 'info');
+				toastState.push('Сон короче 5 минут — не записан, бодрствование продолжается', 'info');
 				return;
 			}
 			/* Запись уже в дневнике: пять секунд, чтобы отменить случайный «Проснулся» */
@@ -142,7 +155,7 @@
 					<span class="note">спит с {fmtT(active.start)}</span>
 				{:else if lastWake}
 					<UiTimer start={lastWake.end} size={36} muted />
-					<span class="note">бодрствует с {fmtT(lastWake.end)}</span>
+					<span class="note">бодрствует с {fmtT(wakeStart)}</span>
 				{:else}
 					<span class="facts-title">Готовы начать</span>
 					<span class="note">нажмите «Уложить», когда малыш заснёт</span>

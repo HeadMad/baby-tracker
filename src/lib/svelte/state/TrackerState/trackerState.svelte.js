@@ -361,6 +361,21 @@ export default function createTrackerState() {
 	}
 
 	/**
+	 * Сколько бодрствования реально прошло после записи `rec`.
+	 *
+	 * `wakePausedMs` — время коротких снов, которые в дневник не попали: такой сон считается
+	 * несостоявшимся, поэтому он не удлиняет бодрствование. Таймер возвращается ровно на ту
+	 * отметку, где встал, а не прыгает вперёд на длительность отброшенного сна.
+	 * @param {object} rec закрытая запись сна, с которой началось бодрствование
+	 * @returns {number} миллисекунды бодрствования
+	 */
+	function wakeElapsed(rec) {
+		if (!rec || !rec.end) return 0;
+		const paused = Math.max(0, Number(rec.wakePausedMs) || 0);
+		return Math.max(0, Date.now() - new Date(rec.end).getTime() - paused);
+	}
+
+	/**
 	 * Начать сон. Возвращает `{ status, id }`:
 	 * `started` — новая запись, `resumed` — продолжена прежняя (бодрствование было короче пяти минут),
 	 * `active` — сон уже идёт, второй таймер не нужен.
@@ -370,10 +385,12 @@ export default function createTrackerState() {
 		if (running) return { status: 'active', id: running.id };
 
 		const prev = lastClosedSleep();
-		const gap = prev ? Date.now() - new Date(prev.end).getTime() : Infinity;
-		if (prev && gap >= 0 && gap < SLEEP_MIN_MS) {
-			/* Снимаем отметку конца: старт остаётся прежним, таймер просто идёт дальше */
+		if (prev && wakeElapsed(prev) < SLEEP_MIN_MS) {
+			/* Снимаем отметку конца: старт остаётся прежним, таймер просто идёт дальше.
+			   Бодрствование отменяется целиком, поэтому и накопленная в нём пауза сгорает —
+			   следующему бодрствованию она уже не принадлежит. */
 			prev.end = null;
+			prev.wakePausedMs = 0;
 			touch(prev);
 			persist();
 			return { status: 'resumed', id: prev.id };
@@ -389,15 +406,24 @@ export default function createTrackerState() {
 	/**
 	 * Закончить сон. Возвращает `{ status, id }`:
 	 * `stopped` — запись закрыта (id нужен тосту «Отмена»), `discarded` — сон был короче пяти минут
-	 * и не записан: начатая запись убрана целиком, чтобы не попасть в дневник,
+	 * и не записан: начатая запись убрана целиком, а её длительность легла в `wakePausedMs`
+	 * предыдущей записи, чтобы таймер бодрствования вернулся на прежнюю отметку,
 	 * `idle` — закрывать нечего.
 	 */
 	function sleepStop() {
 		const cur = open('sleep');
 		if (!cur) return { status: 'idle', id: null };
 
-		const dur = Date.now() - new Date(cur.start).getTime();
-		if (dur >= 0 && dur < SLEEP_MIN_MS) {
+		const dur = Math.max(0, Date.now() - new Date(cur.start).getTime());
+		if (dur < SLEEP_MIN_MS) {
+			/* Сон не пишем — но и бодрствование на эти минуты не удлиняем: копим паузу на записи,
+			   с которой бодрствование началось. Карточка вычтет её, и таймер встанет ровно там,
+			   где остановился перед «Уложить» */
+			const prev = lastClosedSleep();
+			if (prev) {
+				prev.wakePausedMs = Math.max(0, Number(prev.wakePausedMs) || 0) + dur;
+				touch(prev);
+			}
 			db.sleep = db.sleep.filter((s) => s.id !== cur.id);
 			persist();
 			return { status: 'discarded', id: null };

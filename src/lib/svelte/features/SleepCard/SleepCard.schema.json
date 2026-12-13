@@ -2,7 +2,7 @@
   "name": "SleepCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Sleep card: compact full-bleed sky scene (orb under the header, one bottom row with a big timer and the action button), header chip with state and hours/minutes when collapsed, gendered wording from child.sex, and the 5-minute rule — shorter sleeps are discarded, short wake gaps resume the same record",
+  "description": "Sleep card: compact full-bleed sky scene (orb under the header, one bottom row with a big timer and the action button), header chip with state and hours/minutes when collapsed, gendered wording from child.sex, and the 5-minute rule in both directions — short sleeps are not recorded and do not lengthen the wake timer (wakePausedMs), short wake gaps resume the same sleep record",
   "imports": [
     {
       "name": "UiCard",
@@ -56,7 +56,8 @@
     "trackerState.activeSleep",
     "trackerState.db.sleep",
     "trackerState.activeChild",
-    "clockState.now"
+    "clockState.now",
+    "lastWake.wakePausedMs"
   ],
   "writes": [
     "trackerState.sleepStart() → { status: 'started'|'resumed'|'active', id }",

@@ -380,17 +380,29 @@
     },
     "sleepStart": {
       "type": "{ status: 'started'|'resumed'|'active', id: string }",
-      "description": "started — новая запись; resumed — бодрствование было короче 5 минут, продолжена прежняя запись (end снят, start прежний); active — сон уже идёт"
+      "description": "started — новая запись; resumed — реальное бодрствование было короче 5 минут (с вычетом wakePausedMs), продолжена прежняя запись: end снят, start прежний, накопленная пауза сброшена в 0; active — сон уже идёт"
     },
     "sleepStop": {
       "type": "{ status: 'stopped'|'discarded'|'idle', id: string|null }",
-      "description": "stopped — запись закрыта (id для тоста «Отмена»); discarded — сон был короче 5 минут и не записан, начатая запись удалена; idle — закрывать нечего"
+      "description": "stopped — запись закрыта (id для тоста «Отмена»); discarded — сон был короче 5 минут и не записан: запись удалена, а её длительность прибавлена к wakePausedMs предыдущей записи, чтобы таймер бодрствования вернулся на прежнюю отметку; idle — закрывать нечего"
+    },
+    "wakeElapsed": {
+      "type": "number",
+      "description": "Миллисекунды реального бодрствования после закрытой записи сна: now − end − wakePausedMs"
     }
   },
   "storage": {
     "key": "baby_tracker_db_v1",
     "version": 1,
-    "migration": "migrate() при каждом старте"
+    "migration": "migrate() при каждом старте",
+    "sleepRecordFields": {
+      "id": "string",
+      "childId": "string",
+      "start": "ISO-строка",
+      "end": "ISO-строка | null (null — сон идёт)",
+      "updatedAt": "ISO-строка",
+      "wakePausedMs": "number (опционально, по умолчанию 0) — время коротких отброшенных снов в бодрствовании, которое началось после этой записи. Таймер бодрствования его вычитает: короткий сон считается несостоявшимся и бодрствование не удлиняет"
+    }
   },
   "sideEffects": [
     "запись в localStorage при каждой мутации",
