@@ -183,17 +183,18 @@
 </div>
 
 <style>
-	/* Разделы друг от друга отделяет только воздух — это и есть вся группировка */
+	/* Разделы друг от друга отделяет только воздух — это и есть вся группировка.
+	   32px против 10px внутри раздела: глаз читает границу группы по величине просвета */
 	.page-enter {
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-10);
-		padding-bottom: var(--sp-12);
+		gap: var(--sp-16);
+		padding-bottom: var(--sp-16);
 	}
 	.sect {
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-4);
+		gap: var(--sp-5);
 	}
 	.sect-title {
 		margin: 0;
@@ -219,7 +220,7 @@
 		display: flex;
 		align-items: center;
 		gap: var(--sp-3);
-		padding: var(--sp-4) var(--sp-2);
+		padding: var(--sp-5) var(--sp-2);
 		background: transparent;
 		border-bottom: 1px solid var(--border);
 		color: var(--text);
@@ -260,11 +261,12 @@
 		text-overflow: ellipsis;
 	}
 
+	/* У строки нет своих вертикальных полей: расстояния задаёт gap раздела, иначе кнопка
+	   под ней жмётся к тексту вдвое плотнее, чем остальные пары на странице */
 	.auth-row {
 		display: flex;
 		align-items: center;
 		gap: var(--sp-4);
-		padding: var(--sp-3) 0 var(--sp-5);
 	}
 	.dot {
 		width: 12px;
@@ -287,7 +289,7 @@
 	.data-actions {
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-4);
+		gap: var(--sp-6);
 	}
 	.hint {
 		font-size: var(--fs-sm);

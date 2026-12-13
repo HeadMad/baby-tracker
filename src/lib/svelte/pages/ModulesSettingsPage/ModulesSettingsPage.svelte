@@ -46,16 +46,18 @@
 </div>
 
 <style>
+	/* Список и подсказка — разные вещи: 20px просвета вместо прежних 4px, которые получались
+	   из отрицательного поля подсказки */
 	.page-enter {
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-6);
-		padding-bottom: var(--sp-12);
+		gap: var(--sp-10);
+		padding-bottom: var(--sp-16);
 	}
 	.hint {
 		font-size: var(--fs-sm);
 		line-height: var(--lh-relaxed);
 		color: var(--dim);
-		margin: calc(var(--sp-4) * -1) 0 0;
+		margin: 0;
 	}
 </style>

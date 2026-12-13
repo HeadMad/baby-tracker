@@ -38,11 +38,12 @@
 </div>
 
 <style>
+	/* Тот же ритм, что у страницы модулей: блок, затем 20px и подсказка */
 	.page-enter {
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-6);
-		padding-bottom: var(--sp-12);
+		gap: var(--sp-10);
+		padding-bottom: var(--sp-16);
 	}
 	.hint {
 		font-size: var(--fs-sm);
