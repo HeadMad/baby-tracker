@@ -114,10 +114,6 @@
 				</a>
 			{/each}
 		</div>
-		<p class="hint">
-			Профили добавляются и переименовываются из шапки — нажатие на аватарку слева. Здесь только то, как
-			разложены карточки.
-		</p>
 	</section>
 
 	<section class="sect">
@@ -143,10 +139,6 @@
 				Войти по коду или почте
 			</UiButton>
 		{/if}
-		<p class="hint">
-			Общая база для родственников появится на Supabase: вход, приглашение по ссылке, синхронизация в
-			реальном времени.
-		</p>
 	</section>
 
 	<section class="sect">
@@ -290,11 +282,5 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--sp-6);
-	}
-	.hint {
-		font-size: var(--fs-sm);
-		line-height: var(--lh-relaxed);
-		color: var(--dim);
-		margin: 0;
 	}
 </style>
