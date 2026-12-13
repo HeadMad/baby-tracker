@@ -2,9 +2,10 @@
 	/**
 	 * ToolList — блок инструментов шапки на экране настроек.
 	 *
-	 * Устроен как `ModuleList`: шапка блока с иконкой, названием, счётчиком и меню «три точки»,
-	 * ниже строки со свитчером справа. Сортировка включается из меню — тогда слева у строк
-	 * появляется ручка, и перетаскивание меняет порядок кнопок в шапке.
+	 * Устроен как `ModuleList`: над списком панель с действиями, ниже строки со свитчером справа.
+	 * Блок не карточка — список идёт прямо по странице. Сортировка включается той же кнопкой,
+	 * что и выключается: «Сортировать» → «Готово». Пока она включена, слева у строк появляется
+	 * ручка, и перетаскивание меняет порядок кнопок в шапке.
 	 *
 	 * Разница только в том, что инструменты не добавляются и не имеют своих настроек:
 	 * их два, они либо есть в шапке, либо выключены. Порядок строк сверху вниз — порядок
@@ -12,8 +13,7 @@
 	 */
 	import { flip } from 'svelte/animate';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
-	import UiMenu from '$lib/svelte/ui/UiMenu/index.js';
-	import UiSwitch from '$lib/svelte/ui/UiSwitch/index.js';
+		import UiSwitch from '$lib/svelte/ui/UiSwitch/index.js';
 	import { trackerState, noiseState } from '$lib/svelte/state/index.js';
 	import { TOOLS } from '$lib/js/Tools/index.js';
 
@@ -61,83 +61,37 @@
 		if (wasOn && key === 'noise') noiseState.stop();
 	}
 
-	function stopSorting() {
-		sortingEnabled = false;
+	/** Одна кнопка на оба состояния: включили — она же выключает, ручки появляются в строках */
+	function toggleSort() {
+		sortingEnabled = !sortingEnabled;
 		end();
+	}
+
+	/** «Выключить все» гасит и звук: белый шум без кнопки в шапке играл бы невидимо */
+	function toggleAll() {
+		const all = onCount === toolsOrder.length;
+		trackerState.setAllTools(!all);
+		if (all) noiseState.stop();
 	}
 </script>
 
 <section class="block">
-	<header class="block-head">
-		{#if sortingEnabled}
-			<button
-				class="sort-toggle-btn active"
-				onclick={stopSorting}
-				aria-label="Завершить сортировку"
-				title="Завершить сортировку"
-				type="button"
-			>
-				<UiIcon name="check" size={16} />
-			</button>
-		{/if}
-		<span class="block-icon"><UiIcon name="sliders" size={18} /></span>
-		<div class="head-txt">
-			<h3>Инструменты в шапке</h3>
-			<span class="muted">Кнопки справа от действия страницы</span>
-		</div>
-		<em class="count">{onCount}</em>
-
-		<UiMenu align="end" wide>
-			{#snippet trigger({ toggle: openMenu })}
-				<button class="menu-btn" onclick={openMenu} aria-label="Меню блока" type="button">
-					<UiIcon name="more" size={18} />
-				</button>
-			{/snippet}
-
-			{#snippet content({ close })}
-				<div class="menu-items">
-					<button
-						class="menu-item"
-						onclick={() => {
-							sortingEnabled = !sortingEnabled;
-							end();
-							close();
-						}}
-						type="button"
-					>
-						<UiIcon name={sortingEnabled ? 'check' : 'chevron'} size={15} />
-						<span>{sortingEnabled ? 'Выключить сортировку' : 'Включить сортировку'}</span>
-					</button>
-					{#if onCount === toolsOrder.length}
-						<button
-							class="menu-item"
-							onclick={() => {
-								trackerState.setAllTools(false);
-								noiseState.stop();
-								close();
-							}}
-							type="button"
-						>
-							<UiIcon name="x" size={15} />
-							<span>Выключить все</span>
-						</button>
-					{:else}
-						<button
-							class="menu-item"
-							onclick={() => {
-								trackerState.setAllTools(true);
-								close();
-							}}
-							type="button"
-						>
-							<UiIcon name="check" size={15} />
-							<span>Включить все</span>
-						</button>
-					{/if}
-				</div>
-			{/snippet}
-		</UiMenu>
-	</header>
+	<div class="panel">
+		<button
+			class="panel-btn"
+			class:on={sortingEnabled}
+			onclick={toggleSort}
+			aria-pressed={sortingEnabled}
+			type="button"
+		>
+			<UiIcon name={sortingEnabled ? 'check' : 'grip'} size={15} />
+			<span>{sortingEnabled ? 'Готово' : 'Сортировать'}</span>
+		</button>
+		<button class="panel-btn" onclick={toggleAll} type="button">
+			<UiIcon name={onCount === toolsOrder.length ? 'x' : 'check'} size={15} />
+			<span>{onCount === toolsOrder.length ? 'Выключить все' : 'Включить все'}</span>
+		</button>
+	</div>
 
 	<ul class="tools" bind:this={listEl} class:dragging-active={!!dragKey}>
 		{#each toolsOrder as key (key)}
@@ -177,111 +131,49 @@
 </section>
 
 <style>
-	/* Карточка та же, что у блока модулей: блок — это и есть карточка на странице */
+	/* Блок больше не карточка: панель и список идут прямо по странице, без общей плашки */
 	.block {
-		background: var(--card);
-		border: 1px solid var(--border);
-		border-radius: var(--r-lg);
-		padding: var(--sp-5) var(--sp-6);
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-4);
-	}
-	.block-head {
-		display: flex;
-		align-items: center;
-		gap: var(--sp-4);
-	}
-	.sort-toggle-btn {
-		width: 32px;
-		height: 32px;
-		border-radius: 50%;
-		display: grid;
-		place-items: center;
-		background: var(--card2);
-		border: none;
-		color: var(--primary);
-		cursor: pointer;
-		flex-shrink: 0;
-		transition: background var(--dur-fast) ease;
-	}
-	.sort-toggle-btn:hover {
-		background: var(--border);
-	}
-	.block-icon {
-		width: 34px;
-		height: 34px;
-		border-radius: var(--r-md);
-		display: grid;
-		place-items: center;
-		background: var(--card2);
-		color: var(--primary);
-		flex-shrink: 0;
-	}
-	.head-txt {
-		flex: 1;
-		min-width: 0;
-	}
-	.head-txt h3 {
-		font-size: var(--fs-md);
-		font-weight: 600;
-		color: var(--text);
-		margin: 0;
-	}
-	.head-txt .muted {
-		font-size: var(--fs-xs);
-		display: block;
-		margin-top: 2px;
-	}
-	.count {
-		font-style: normal;
-		font-size: var(--fs-xs);
-		font-weight: 600;
-		background: var(--card2);
-		color: var(--dim);
-		padding: 2px 8px;
-		border-radius: 999px;
-		flex-shrink: 0;
-	}
-	.menu-btn {
-		width: 32px;
-		height: 32px;
-		border-radius: 50%;
-		display: grid;
-		place-items: center;
-		background: transparent;
-		border: none;
-		color: var(--dim);
-		cursor: pointer;
-		transition: background var(--dur-fast) ease;
-	}
-	.menu-btn:hover {
-		background: var(--card2);
-		color: var(--text);
-	}
-	.menu-items {
-		display: flex;
-		flex-direction: column;
-		padding: var(--sp-1);
-	}
-	.menu-item {
-		display: flex;
-		align-items: center;
 		gap: var(--sp-3);
-		padding: var(--sp-2) var(--sp-3);
-		background: transparent;
+	}
+	/* Панель над списком: то, что раньше пряталось в меню «три точки», теперь в один тап */
+	.panel {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: var(--sp-2);
+		padding: var(--sp-2);
+		background: var(--card2);
+		border-radius: var(--r-md);
+	}
+	.panel-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--sp-2);
+		min-height: 38px;
+		padding: 0 var(--sp-4);
 		border: none;
 		border-radius: var(--r-sm);
-		color: var(--text);
+		background: transparent;
+		color: var(--dim);
 		font-size: var(--fs-sm);
+		font-weight: 600;
 		cursor: pointer;
-		text-align: left;
 		white-space: nowrap;
+		transition:
+			background var(--dur-fast) ease,
+			color var(--dur-fast) ease;
 	}
-	.menu-item:hover {
-		background: var(--card2);
+	.panel-btn:hover {
+		background: var(--card);
+		color: var(--text);
 	}
-
+	/* Сортировка включена: та же кнопка стала «Готово» и подсвечена — режим видно без отдельной галочки */
+	.panel-btn.on {
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
 	.tools {
 		list-style: none;
 		padding: 0;

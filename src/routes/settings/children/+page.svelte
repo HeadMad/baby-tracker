@@ -2,4 +2,4 @@
 	import { ModulesSettingsPage } from '$lib/svelte/pages/index.js';
 </script>
 
-<ModulesSettingsPage tab="child" />
+<ModulesSettingsPage block="child" />

@@ -2,29 +2,30 @@
 	/**
 	 * ModulesSettingsPage — конструктор модулей одного блока: дети или родители.
 	 *
-	 * Страница одна, блоков два — поэтому сверху табы, а ниже `ModuleList` выбранного блока.
-	 * Вся логика конструктора осталась в ModuleList: перетаскивание карточек, включение и
-	 * выключение, настройки модуля в спойлере, сортировка из меню блока. Меняется только то,
-	 * какой блок показан.
+	 * Блоков два, и каждый открывается своей страницей из меню настроек — переключателя-табов
+	 * здесь нет: выбор блока уже сделан там, где на него нажали, а лишний переключатель только
+	 * дублировал меню и съедал верх экрана.
 	 *
-	 * Табы — ссылки, а не локальное состояние: так адрес всегда честно говорит, что открыто,
-	 * а «назад» и перезагрузка возвращают туда же. Блок статистики модулями не настраивается —
-	 * его здесь нет.
+	 * Вся логика конструктора осталась в ModuleList: перетаскивание карточек, включение и
+	 * выключение, настройки модуля в спойлере, панель с сортировкой и добавлением. Меняется
+	 * только то, какой блок показан. Блок статистики модулями не настраивается — его здесь нет.
 	 */
 	import { goto } from '$app/navigation';
 	import { base } from '$app/paths';
 	import AppHeader from '$lib/svelte/features/AppHeader/index.js';
 	import ModuleList from '$lib/svelte/features/ModuleList/index.js';
-	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
+	import { BLOCKS } from '$lib/js/Modules/index.js';
+	import { trackerState } from '$lib/svelte/state/index.js';
+	import { plural } from '$lib/js/Format/index.js';
 
-	let { tab = 'child' } = $props();
+	/** Блок открыт страницей: `/settings/children/` → `child`, `/settings/parents/` → `parent` */
+	let { block = 'child' } = $props();
 
-	const TABS = [
-		{ value: 'child', label: 'Дети', icon: 'baby', href: `${base}/settings/children/` },
-		{ value: 'parent', label: 'Родители', icon: 'mom', href: `${base}/settings/parents/` }
-	];
-
-	const current = $derived(TABS.find((t) => t.value === tab) ?? TABS[0]);
+	const meta = $derived(BLOCKS[block] ?? BLOCKS.child);
+	/* Сколько карточек в блоке. Раньше это был счётчик в шапке блока, но шапка ушла вслед за
+	   плашкой — место счётчика теперь в подзаголовке страницы, где он ничего не двигает */
+	const total = $derived(trackerState.allModules(block).length);
+	const subtitle = $derived(`${meta.label} · ${total} ${plural(total, 'модуль', 'модуля', 'модулей')}`);
 
 	/** Назад — в меню настроек */
 	function back() {
@@ -32,28 +33,15 @@
 	}
 </script>
 
-<AppHeader title="Модули" subtitle="Порядок карточек" {back} />
+<AppHeader title="Модули" {subtitle} {back} />
 
 <div class="page-enter">
-	<div class="seg" role="tablist" aria-label="Блок настроек">
-		{#each TABS as t (t.value)}
-			<a
-				role="tab"
-				href={t.href}
-				class:active={t.value === current.value}
-				aria-selected={t.value === current.value}
-			>
-				<UiIcon name={t.icon} size={16} />
-				{t.label}
-			</a>
-		{/each}
-	</div>
-
-	<ModuleList block={current.value} />
+	<ModuleList {block} />
 
 	<p class="hint">
-		Сверху вниз — порядок карточек на странице «{current.label}». Свитчер включает и выключает модуль, ручка
-		перетаскивает, меню блока добавляет новые модули и включает сортировку.
+		Сверху вниз — порядок карточек на странице «{meta.label}». Свитчер включает и выключает модуль, ручка
+		перетаскивает; «Сортировать» показывает ручки, «Добавить» заводит новый модуль и сразу открывает его
+		настройки.
 	</p>
 </div>
 

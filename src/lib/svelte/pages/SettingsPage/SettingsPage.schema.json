@@ -2,15 +2,11 @@
   "name": "SettingsPage",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Меню настроек: разводит по разделам (модули детей, модули родителей, инструменты шапки) плюс синхронизация и данные. Тема — действие в шапке",
+  "description": "Меню настроек: три раздела без плашек, отделённые вертикальными отступами — что настроить, синхронизация и данные. Тема — действие в шапке",
   "imports": [
     {
       "name": "base",
       "from": "$app/paths"
-    },
-    {
-      "name": "UiCard",
-      "from": "$lib/svelte/ui/UiCard/index.js"
     },
     {
       "name": "UiButton",
@@ -25,35 +21,11 @@
       "from": "$lib/svelte/features/AppHeader/index.js"
     },
     {
-      "name": "trackerState",
+      "name": "trackerState, toastState, noiseState, uiState",
       "from": "$lib/svelte/state/index.js"
     },
     {
-      "name": "toastState",
-      "from": "$lib/svelte/state/index.js"
-    },
-    {
-      "name": "noiseState",
-      "from": "$lib/svelte/state/index.js"
-    },
-    {
-      "name": "uiState",
-      "from": "$lib/svelte/state/index.js"
-    },
-    {
-      "name": "THEMES",
-      "from": "$lib/js/Theme/index.js"
-    },
-    {
-      "name": "applyTheme",
-      "from": "$lib/js/Theme/index.js"
-    },
-    {
-      "name": "nextTheme",
-      "from": "$lib/js/Theme/index.js"
-    },
-    {
-      "name": "themeIcon",
+      "name": "THEMES, applyTheme, nextTheme, themeIcon",
       "from": "$lib/js/Theme/index.js"
     }
   ],
@@ -78,5 +50,5 @@
     "/settings/parents/",
     "/settings/tools/"
   ],
-  "rendered": "<AppHeader title=\"Настройки\" action={theme} /> → UiCard «Что настроить» (3 пункта-ссылки) + UiCard «Синхронизация» + UiCard «Данные»"
+  "rendered": "<AppHeader title=\"Настройки\" action={theme} /> → section.sect «Что настроить» (строки-ссылки с разделителями) → section.sect «Синхронизация» → section.sect «Данные»"
 }

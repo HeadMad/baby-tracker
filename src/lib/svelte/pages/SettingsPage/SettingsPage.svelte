@@ -10,11 +10,14 @@
 	 * Здесь остаётся то, что не про модули: вход в разделы, тема (иконка в шапке),
 	 * синхронизация и работа с данными.
 	 *
+	 * Разделы — не карточки: заголовок и содержимое идут прямо по странице, а друг от друга их
+	 * отделяют вертикальные отступы. Плашка вокруг каждой группы превращала экран настроек в
+	 * набор вложенных рамок, где рамка в рамке спорили за внимание.
+	 *
 	 * Тема переехала из карточки «Данные» в шапку страницы: одна иконка, клик переключает
 	 * тёмная → светлая → системная. Это настройка на один тап, держать её в списке кнопок было незачем.
 	 */
 	import { base } from '$app/paths';
-	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import AppHeader from '$lib/svelte/features/AppHeader/index.js';
@@ -97,7 +100,8 @@
 		в шапке.
 	</p>
 
-	<UiCard title="Что настроить" icon="sliders">
+	<section class="sect">
+		<h2 class="sect-title">Что настроить</h2>
 		<div class="menu">
 			{#each items as item (item.href)}
 				<a class="menu-row" href={item.href}>
@@ -114,9 +118,10 @@
 			Профили добавляются и переименовываются из шапки — нажатие на аватарку слева. Здесь только то, как
 			разложены карточки.
 		</p>
-	</UiCard>
+	</section>
 
-	<UiCard title="Синхронизация" icon="shield">
+	<section class="sect">
+		<h2 class="sect-title">Синхронизация</h2>
 		{#if auth.status === 'signed'}
 			<div class="auth-row">
 				<span class="dot on"></span>
@@ -142,9 +147,10 @@
 			Общая база для родственников появится на Supabase: вход, приглашение по ссылке, синхронизация в
 			реальном времени.
 		</p>
-	</UiCard>
+	</section>
 
-	<UiCard title="Данные" icon="download">
+	<section class="sect">
+		<h2 class="sect-title">Данные</h2>
 		<div class="data-actions">
 			<UiButton
 				variant="secondary"
@@ -173,15 +179,29 @@
 				Удалить все данные
 			</UiButton>
 		</div>
-	</UiCard>
+	</section>
 </div>
 
 <style>
+	/* Разделы друг от друга отделяет только воздух — это и есть вся группировка */
 	.page-enter {
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-6);
+		gap: var(--sp-10);
 		padding-bottom: var(--sp-12);
+	}
+	.sect {
+		display: flex;
+		flex-direction: column;
+		gap: var(--sp-4);
+	}
+	.sect-title {
+		margin: 0;
+		font-size: var(--fs-xs);
+		font-weight: 700;
+		letter-spacing: 0.6px;
+		text-transform: uppercase;
+		color: var(--dim);
 	}
 	.lead {
 		font-size: var(--fs-md);
@@ -193,20 +213,24 @@
 	.menu {
 		display: flex;
 		flex-direction: column;
-		gap: var(--sp-2);
 	}
+	/* Строки меню — тоже без плашек: разделители вместо фона, как в системных настройках */
 	.menu-row {
 		display: flex;
 		align-items: center;
 		gap: var(--sp-3);
-		padding: var(--sp-3);
-		background: var(--card2);
-		border-radius: var(--r-md);
+		padding: var(--sp-4) var(--sp-2);
+		background: transparent;
+		border-bottom: 1px solid var(--border);
 		color: var(--text);
 		text-decoration: none;
+		transition: background var(--dur-fast) ease;
+	}
+	.menu-row:last-child {
+		border-bottom: none;
 	}
 	.menu-row:active {
-		filter: brightness(0.95);
+		background: var(--card2);
 	}
 	.m-icon {
 		width: 32px;
@@ -214,7 +238,7 @@
 		border-radius: var(--r-sm);
 		display: grid;
 		place-items: center;
-		background: var(--card);
+		background: var(--card2);
 		color: var(--dim);
 		flex-shrink: 0;
 	}
@@ -269,6 +293,6 @@
 		font-size: var(--fs-sm);
 		line-height: var(--lh-relaxed);
 		color: var(--dim);
-		margin: var(--sp-4) 0 0;
+		margin: 0;
 	}
 </style>

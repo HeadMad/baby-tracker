@@ -2,8 +2,12 @@
   "name": "ModulesSettingsPage",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Конструктор модулей одного блока (дети или родители) с табами: перетаскивание, включение, настройки модуля и сортировка живут в ModuleList",
+  "description": "Конструктор модулей одного блока (дети или родители). Табов-переключателей нет: блок задан страницей, в блок входят из меню настроек. В шапке — блок и число модулей",
   "imports": [
+    {
+      "name": "base",
+      "from": "$app/paths"
+    },
     {
       "name": "AppHeader",
       "from": "$lib/svelte/features/AppHeader/index.js"
@@ -13,26 +17,35 @@
       "from": "$lib/svelte/features/ModuleList/index.js"
     },
     {
-      "name": "UiIcon",
-      "from": "$lib/svelte/ui/UiIcon/index.js"
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "BLOCKS",
+      "from": "$lib/js/Modules/index.js"
+    },
+    {
+      "name": "plural",
+      "from": "$lib/js/Format/index.js"
     }
   ],
   "props": [
     {
-      "name": "tab",
+      "name": "block",
       "type": "'child'|'parent'",
       "required": false,
-      "description": "Какой блок открыт табом по умолчанию; дальше переключение идёт ссылками",
+      "description": "Какой блок показан; задаётся страницей",
       "defaultValue": "'child'"
     }
   ],
   "reads": [
-    "BASE_PATH"
+    "BLOCKS[block]",
+    "trackerState.allModules(block).length"
   ],
   "writes": [],
   "routes": [
-    "/settings/children/ → tab='child'",
-    "/settings/parents/ → tab='parent'"
+    "/settings/children/ → block='child'",
+    "/settings/parents/ → block='parent'"
   ],
-  "rendered": "<AppHeader title=\"Модули\" back={goto /settings/} /> → .seg с табами-ссылками → ModuleList block={tab}"
+  "rendered": "<AppHeader title=\"Модули\" subtitle=\"Дети · 6 модулей\" back={goto /settings/} /> → ModuleList block={block} → подсказка"
 }

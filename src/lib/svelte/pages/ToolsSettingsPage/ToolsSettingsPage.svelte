@@ -12,6 +12,12 @@
 	import { base } from '$app/paths';
 	import AppHeader from '$lib/svelte/features/AppHeader/index.js';
 	import ToolList from '$lib/svelte/features/ToolList/index.js';
+	import { trackerState } from '$lib/svelte/state/index.js';
+	import { plural } from '$lib/js/Format/index.js';
+
+	/* Счётчик переехал из шапки блока в подзаголовок страницы: «2 кнопки в шапке» */
+	const onCount = $derived(trackerState.toolsOn.length);
+	const subtitle = $derived(`${onCount} ${plural(onCount, 'кнопка', 'кнопки', 'кнопок')} в шапке`);
 
 	/** Назад — в меню настроек; шапка одна на все страницы, стрелка та же */
 	function back() {
@@ -19,7 +25,7 @@
 	}
 </script>
 
-<AppHeader title="Инструменты" subtitle="Кнопки в шапке" {back} />
+<AppHeader title="Инструменты" {subtitle} {back} />
 
 <div class="page-enter">
 	<ToolList />

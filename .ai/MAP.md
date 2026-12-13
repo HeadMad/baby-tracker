@@ -60,7 +60,7 @@
 - `GenericCard/` (`GenericCard.svelte`) — Generic wrapper card for tracker modules
 - `MealsCard/` (`MealsCard.svelte`) — Mom nutrition tracking card component
 - `MedsCard/` (`MedsCard.svelte`) — Medication and vitamins tracking card component
-- `ModuleList/` (`ModuleList.svelte`) — Module list block for settings screen
+- `ModuleList/` (`ModuleList.svelte`) — Конструктор модулей блока на экране настроек
 - `ModuleRenderer/` (`ModuleRenderer.svelte`) — Module type to card component mapper
 - `ModuleRow/` (`ModuleRow.svelte`) — Module row item component for settings drag and drop
 - `ModuleSettingsForm/` (`ModuleSettingsForm.svelte`) — Module configuration settings form component
@@ -71,7 +71,7 @@
 - `RemindersCard/` (`RemindersCard.svelte`) — Reminders module card component
 - `SleepCard/` (`SleepCard.svelte`) — Sleep card: compact full-bleed sky scene (orb under the header, one bottom row
 - `SymptomsCard/` (`SymptomsCard.svelte`) — Symptoms and mood quick logging card
-- `ToolList/` (`ToolList.svelte`) — Блок инструментов шапки на экране настроек: строки со свитчерами, меню блока
+- `ToolList/` (`ToolList.svelte`) — Блок инструментов шапки: над списком панель с кнопками «Сортировать» (тумблер
 - `WaterCard/` (`WaterCard.svelte`) — Mom water intake tracking card component
 
 ## src/lib/svelte/widgets/
@@ -80,9 +80,9 @@
 ## src/lib/svelte/pages/
 - `ChildrenPage/` (`ChildrenPage.svelte`) — Children profile management screen
 - `DiaryPage/` (`DiaryPage.svelte`) — Diary screen for viewing and filtering events
-- `ModulesSettingsPage/` (`ModulesSettingsPage.svelte`) — Конструктор модулей одного блока (дети или родители) с табами: перетаскивание
+- `ModulesSettingsPage/` (`ModulesSettingsPage.svelte`) — Конструктор модулей одного блока (дети или родители)
 - `ParentsPage/` (`ParentsPage.svelte`) — Parents profile management screen
-- `SettingsPage/` (`SettingsPage.svelte`) — Меню настроек: разводит по разделам (модули детей, модули родителей
+- `SettingsPage/` (`SettingsPage.svelte`) — Меню настроек: три раздела без плашек, отделённые вертикальными отступами
 - `ToolsSettingsPage/` (`ToolsSettingsPage.svelte`) — Настройка инструментов шапки: тот же интерфейс, что у блоков модулей
 
 ## src/routes/

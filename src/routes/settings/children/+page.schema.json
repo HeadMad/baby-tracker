@@ -2,7 +2,7 @@
   "name": "+page (/settings/children/)",
   "type": "component",
   "svelteVersion": 5,
-  "description": "/settings/children/. Настройки модулей блока «Дети»: тот же конструктор, что у родителей, активный таб — дети",
+  "description": "/settings/children/. Настройки модулей блока «Дети»: тот же конструктор, что у соседнего блока, блок задан страницей. Переключателя-табов нет — в блок входят из меню настроек",
   "imports": [
     {
       "name": "ModulesSettingsPage",
@@ -10,5 +10,5 @@
     }
   ],
   "props": [],
-  "rendered": "<ModulesSettingsPage tab=\"child\" />"
+  "rendered": "<ModulesSettingsPage block=\"child\" />"
 }

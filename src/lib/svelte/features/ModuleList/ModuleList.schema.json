@@ -2,31 +2,27 @@
   "name": "ModuleList",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Module list block for settings screen",
+  "description": "Конструктор модулей блока на экране настроек. Блок — не карточка: над списком панель с кнопками «Сортировать» (тумблер: включает ручки и становится «Готово») и «Добавить», ниже строки с разделителями",
   "imports": [
+    {
+      "name": "flip",
+      "from": "svelte/animate"
+    },
+    {
+      "name": "flushSync",
+      "from": "svelte"
+    },
     {
       "name": "UiIcon",
       "from": "$lib/svelte/ui/UiIcon/index.js"
-    },
-    {
-      "name": "UiMenu",
-      "from": "$lib/svelte/ui/UiMenu/index.js"
     },
     {
       "name": "ModuleRow",
       "from": "$lib/svelte/features/ModuleRow/index.js"
     },
     {
-      "name": "trackerState",
+      "name": "trackerState, uiState",
       "from": "$lib/svelte/state/index.js"
-    },
-    {
-      "name": "uiState",
-      "from": "$lib/svelte/state/index.js"
-    },
-    {
-      "name": "BLOCKS",
-      "from": "$lib/js/Modules/index.js"
     },
     {
       "name": "typesFor",
@@ -38,7 +34,22 @@
       "name": "block",
       "type": "'child'|'parent'|'stats'",
       "required": true,
-      "description": "Module list block for settings screen"
+      "description": "Какой блок настраивается; задаётся страницей, не табом"
     }
-  ]
+  ],
+  "reads": [
+    "trackerState.allModules(block)"
+  ],
+  "writes": [
+    "trackerState.toggleModule(id)",
+    "trackerState.removeModule(id)",
+    "trackerState.addModule(block, type)",
+    "trackerState.reorderModules(ids)",
+    "uiState.openModuleSettings(id)"
+  ],
+  "localState": [
+    "sortingEnabled — включает кнопка «Сортировать»; пока включена, кнопка читается как «Готово», а слева у строк появляются ручки",
+    "drag — { id, from, lastY, lift } текущей перетаскиваемой строки"
+  ],
+  "rendered": "<section.block> (без плашки) → .panel («Сортировать» / «Готово», «Добавить») → ul.mods → li.slot (разделитель) → ModuleRow"
 }

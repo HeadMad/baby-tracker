@@ -2,7 +2,7 @@
   "name": "ToolList",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Блок инструментов шапки на экране настроек: строки со свитчерами, меню блока с сортировкой и «выключить/включить все», перетаскивание ручкой задаёт порядок кнопок слева направо",
+  "description": "Блок инструментов шапки: над списком панель с кнопками «Сортировать» (тумблер, включает ручки и становится «Готово») и «Выключить все» / «Включить все»; строки со свитчерами и разделителями, без плашки-карточки",
   "imports": [
     {
       "name": "flip",
@@ -13,19 +13,11 @@
       "from": "$lib/svelte/ui/UiIcon/index.js"
     },
     {
-      "name": "UiMenu",
-      "from": "$lib/svelte/ui/UiMenu/index.js"
-    },
-    {
       "name": "UiSwitch",
       "from": "$lib/svelte/ui/UiSwitch/index.js"
     },
     {
-      "name": "trackerState",
-      "from": "$lib/svelte/state/index.js"
-    },
-    {
-      "name": "noiseState",
+      "name": "trackerState, noiseState",
       "from": "$lib/svelte/state/index.js"
     },
     {
@@ -48,8 +40,8 @@
     "noiseState.stop()"
   ],
   "localState": [
-    "sortingEnabled — включается пунктом меню блока, показывает ручки перетаскивания",
+    "sortingEnabled — включает кнопка «Сортировать»; пока включена, кнопка читается как «Готово»",
     "dragKey — ключ инструмента, который тянут"
   ],
-  "rendered": "<section.block> → header.block-head (иконка, «Инструменты в шапке», счётчик, UiMenu) → ul.tools → li.slot → .tool (ручка при сортировке, иконка, название с пояснением, UiSwitch)"
+  "rendered": "<section.block> (без плашки) → .panel («Сортировать» / «Готово», «Выключить все» / «Включить все») → ul.tools → li.slot → .tool (ручка при сортировке, иконка, название, UiSwitch)"
 }

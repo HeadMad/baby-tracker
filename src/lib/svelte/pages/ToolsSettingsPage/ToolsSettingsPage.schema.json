@@ -5,16 +5,30 @@
   "description": "Настройка инструментов шапки: тот же интерфейс, что у блоков модулей — свитчеры, меню блока с сортировкой и порядок кнопок слева направо на всех страницах",
   "imports": [
     {
+      "name": "base",
+      "from": "$app/paths"
+    },
+    {
       "name": "AppHeader",
       "from": "$lib/svelte/features/AppHeader/index.js"
     },
     {
       "name": "ToolList",
       "from": "$lib/svelte/features/ToolList/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "plural",
+      "from": "$lib/js/Format/index.js"
     }
   ],
   "props": [],
-  "reads": [],
+  "reads": [
+    "trackerState.toolsOn.length"
+  ],
   "writes": [],
-  "rendered": "<AppHeader title=\"Инструменты\" back={goto /settings/} /> → ToolList"
+  "rendered": "<AppHeader title=\"Инструменты\" subtitle=\"2 кнопки в шапке\" back={goto /settings/} /> → ToolList → подсказка"
 }
