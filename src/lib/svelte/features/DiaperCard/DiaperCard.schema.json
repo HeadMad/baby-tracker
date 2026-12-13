@@ -2,7 +2,7 @@
   "name": "DiaperCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Diaper change tracking card component",
+  "description": "Diaper change card: three type chips open a sheet (bottom sheet) with optional consistency and a «Дата и время» field above the action buttons, pre-filled with now and editable so a missed change can be backdated; future times are rejected, and the «слишком часто» warning is computed from the chosen moment, not from now",
   "imports": [
     {
       "name": "UiCard",
@@ -10,6 +10,14 @@
     },
     {
       "name": "UiChip",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiButton",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "UiSheet",
       "from": "$lib/svelte/ui/index.js"
     },
     {
@@ -21,6 +29,10 @@
       "from": "$lib/svelte/state/index.js"
     },
     {
+      "name": "clockState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
       "name": "DIAPER",
       "from": "$lib/js/Db/index.js"
     },
@@ -29,19 +41,31 @@
       "from": "$lib/js/Db/index.js"
     },
     {
-      "name": "fmtT",
+      "name": "fmtT, toIso, dateToStr, dateRu, todayStr, eventDay",
       "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "fmtDur",
+      "from": "$lib/js/Format/index.js"
     }
   ],
   "props": [],
   "reads": [
     "trackerState.db.diapers",
+    "trackerState.lastDiaper()",
+    "clockState.now",
     "DIAPER",
     "CONSISTENCY"
   ],
   "writes": [
-    "trackerState.addDiaper(type, consistency)",
-    "toastState.push()"
+    "trackerState.addDiaper(type, consistency, timeIso)",
+    "trackerState.removeRecord('diapers', id)",
+    "toastState.pushUndo()"
   ],
-  "rendered": "UiCard(\"Подгузник\") → чипы DIAPER + чипы CONSISTENCY при необходимости; в шапке — ссылка на /diary/?c=diapers"
+  "rendered": "UiCard(\"Подгузник\") → чипы DIAPER (Мокрый / Грязный / Смешанный), в шапке ссылка «Сегодня: N» на /diary/?c=diapers; UiSheet → чипы CONSISTENCY при необходимости, в футере поле datetime-local «Дата и время» и кнопки «Отмена» / «Записать»",
+  "localState": {
+    "pending": "string | null — выбранный тип, шторка открыта",
+    "consistency": "string | null — стул для poo и mixed",
+    "when": "string — 'YYYY-MM-DDTHH:MM' для нативного datetime-local, стартует с текущего момента"
+  }
 }

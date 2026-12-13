@@ -54,7 +54,7 @@
 - `BathCard/` (`BathCard.svelte`) — Bath event tracking card component
 - `BellMenu/` (`BellMenu.svelte`) — Header notification bell popover with missed and scheduled tabs
 - `ChildEditModal/` (`ChildEditModal.svelte`) — Child profile edit modal: name, birth date, sex (boy/girl) and avatar; sex
-- `DiaperCard/` (`DiaperCard.svelte`) — Diaper change tracking card component
+- `DiaperCard/` (`DiaperCard.svelte`) — Diaper change card: three type chips open a sheet (bottom sheet) with optional
 - `DiaryRow/` (`DiaryRow.svelte`) — Строка ленты дневника: меню с примечанием, правкой, скрытием из отчёта
 - `FeedCard/` (`FeedCard.svelte`) — Модуль «Кормление»: таймеры груди с настройкой «двумя одновременно» и бутылочка
 - `GenericCard/` (`GenericCard.svelte`) — Generic wrapper card for tracker modules

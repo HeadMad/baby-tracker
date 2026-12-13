@@ -20,7 +20,7 @@ import {
 import { defaultSettings, MODULE_TYPES } from '$lib/js/Modules/index.js';
 import { readJson, removeKey, writeJson } from '$lib/js/Storage/index.js';
 import { uid } from '$lib/js/Id/index.js';
-import { dateToStr, repeatNext, todayStr } from '$lib/js/Date/index.js';
+import { dateToStr, repeatNext, todayStr, validDate } from '$lib/js/Date/index.js';
 import { normalizeToolsOff, normalizeToolsOrder } from '$lib/js/Tools/index.js';
 import { normalizeSex } from '$lib/js/Gender/index.js';
 
@@ -540,10 +540,23 @@ export default function createTrackerState() {
 	   Подгузник и симптомы
 	   ══════════════════════════════════════════════════════════ */
 
-	function addDiaper(type, consistency = null) {
+	/**
+	 * Добавить смену подгузника.
+	 *
+	 * `time` — момент смены в ISO. Нужен для пропущенной записи: подгузник меняли раньше, а вносим
+	 * его сейчас. Не передана или не разбирается — берём текущий момент, как было раньше.
+	 * `updatedAt` всегда «сейчас»: это время правки записи, а не самого события.
+	 *
+	 * @param {string} type
+	 * @param {string|null} consistency
+	 * @param {string|null} time ISO-строка момента смены
+	 * @returns {string} id записи — для тоста «Отмена»
+	 */
+	function addDiaper(type, consistency = null, time = null) {
 		const iso = nowIso();
+		const at = time && validDate(time) ? new Date(time).toISOString() : iso;
 		const id = uid();
-		db.diapers.push(touch({ id, childId: db.activeChildId, type, consistency, time: iso, updatedAt: iso }));
+		db.diapers.push(touch({ id, childId: db.activeChildId, type, consistency, time: at, updatedAt: iso }));
 		persist();
 		return id;
 	}
