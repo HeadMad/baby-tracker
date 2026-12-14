@@ -2,7 +2,7 @@
   "name": "ModulesModule",
   "type": "utility",
   "framework": "vanilla-js",
-  "description": "Pluggable modules registry",
+  "description": "Реестр типов модулей и видов для конструктора: включение модуля — свитчером в строке списка, внутри настроек «да/нет» — чекбоксами, выбор одного из вариантов — радиокнопками",
   "constants": [
     {
       "name": "BLOCKS",
@@ -22,7 +22,12 @@
     {
       "name": "ICON_OPTIONS",
       "type": "object[]",
-      "description": "Pluggable modules registry"
+      "description": "Что можно поставить иконкой модулю: значения — имена из js/Icons, никаких эмодзи"
+    },
+    {
+      "name": "MODULE_KINDS",
+      "type": "object[]",
+      "description": "Виды модуля для конструктора: id, type (тип реестра), label, icon, hint, available. Вид задаёт шаблон поведения, тип — настройки и карточку"
     }
   ],
   "functions": [
@@ -156,6 +161,74 @@
         "type": "{ type: string, about: string, tips: string[] }|null",
         "description": "null — тип неизвестен"
       }
+    },
+    {
+      "name": "kindOf",
+      "description": "Вид модуля по id, либо первый — на случай неизвестного значения",
+      "parameters": [
+        {
+          "name": "id",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "object",
+        "description": "Элемент MODULE_KINDS"
+      }
+    },
+    {
+      "name": "builderFields",
+      "description": "Поля конструктора для вида модуля: схема типа, если тип уже в реестре, иначе общая база — название, помощь, иконка. По ней строится и форма, и значения черновика",
+      "parameters": [
+        {
+          "name": "kindId",
+          "type": "string"
+        }
+      ],
+      "returns": {
+        "type": "object[]",
+        "description": "Массив полей: key, label, type, default, hint, optional"
+      }
+    },
+    {
+      "name": "instanceInfo",
+      "description": "Описание и подсказки для модалки «?» конкретного экземпляра: настройка help перекрывает описание типа",
+      "parameters": [
+        {
+          "name": "instance",
+          "type": "object|null"
+        }
+      ],
+      "returns": {
+        "type": "object",
+        "description": "{ type, about, tips }"
+      }
+    }
+  ],
+  "fieldTypes": [
+    {
+      "type": "text",
+      "renders": "ModuleFields → UiField"
+    },
+    {
+      "type": "area",
+      "renders": "ModuleFields → UiField rows>0"
+    },
+    {
+      "type": "number",
+      "renders": "ModuleFields → UiField type=number"
+    },
+    {
+      "type": "icons",
+      "renders": "ModuleFields → сетка кнопок с UiIcon"
+    },
+    {
+      "type": "radio",
+      "renders": "ModuleFields → UiRadio (вместо выпадающего списка)"
+    },
+    {
+      "type": "check",
+      "renders": "ModuleFields → чекбокс (вместо свитчера: свитчер — это включение модуля)"
     }
   ]
 }

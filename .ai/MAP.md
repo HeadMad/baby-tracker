@@ -10,7 +10,7 @@
 - `Icons/` (`icons.js`) — Lucide-style SVG icon registry (24x24, stroke=currentColor)
 - `Id/` (`id.js`) — Unique record ID generator
 - `Image/` (`image.js`) — Local profile image processor: canvas compression and data URL
-- `Modules/` (`modules.js`) — Pluggable modules registry
+- `Modules/` (`modules.js`) — Реестр типов модулей и видов для конструктора: включение модуля — свитчером
 - `Noise/` (`noise.js`) — Web Audio sound generator: white/pink/brown noise and heartbeat
 - `Notifications/` (`notifications.js`) — Notification feed for the header bell: missed and upcoming events from
 - `Report/` (`report.js`) — Plain text pediatrician report generator for N days
@@ -38,6 +38,7 @@
 - `UiMenu/` (`UiMenu.svelte`) — Popover menu component anchored to trigger
 - `UiModal/` (`UiModal.svelte`) — Centered modal dialog component with backdrop overlay
 - `UiMultiSelect/` (`UiMultiSelect.svelte`) — Multi-select with tag chips, filtering popover, icons, and custom option modal
+- `UiRadio/` (`UiRadio.svelte`) — Группа радиокнопок: выбор одного варианта там, где раньше был выпадающий список
 - `UiSection/` (`UiSection.svelte`) — Смысловой блок настроек: карточка на --card без обводки
 - `UiSegmented/` (`UiSegmented.svelte`) — Segmented control switch component
 - `UiSelect/` (`UiSelect.svelte`) — Custom select dropdown component with label
@@ -62,10 +63,12 @@
 - `GenericCard/` (`GenericCard.svelte`) — Generic wrapper card for tracker modules
 - `MealsCard/` (`MealsCard.svelte`) — Mom nutrition tracking card component
 - `MedsCard/` (`MedsCard.svelte`) — Аптечка ребёнка или родителя
+- `ModuleFields/` (`ModuleFields.svelte`) — Поля настроек по схеме типа модуля: text, area, number, icons, radio и check
 - `ModuleList/` (`ModuleList.svelte`) — Конструктор модулей блока: панель действий «Сортировать»/«Добавить» слева
+- `ModulePreview/` (`ModulePreview.svelte`) — Карточка-предпросмотр нового модуля: шапка и тело повторяют карточки страниц
 - `ModuleRenderer/` (`ModuleRenderer.svelte`) — Module type to card component mapper
 - `ModuleRow/` (`ModuleRow.svelte`) — Module row item component for settings drag and drop
-- `ModuleSettingsForm/` (`ModuleSettingsForm.svelte`) — Module configuration settings form component
+- `ModuleSettingsForm/` (`ModuleSettingsForm.svelte`) — Настройки существующего модуля: схема полей из реестра, запись в trackerState
 - `ModuleSettingsHost/` (`ModuleSettingsHost.svelte`) — Host container for module settings modal
 - `NoiseMenu/` (`NoiseMenu.svelte`) — Инструмент шапки: белый шум — круглая кнопка и поповер с видом, громкостью
 - `NotesCard/` (`NotesCard.svelte`) — Mom notes list tracking card component
@@ -82,6 +85,7 @@
 ## src/lib/svelte/pages/
 - `ChildrenPage/` (`ChildrenPage.svelte`) — Children profile management screen
 - `DiaryPage/` (`DiaryPage.svelte`) — Diary screen for viewing and filtering events
+- `ModuleBuilderPage/` (`ModuleBuilderPage.svelte`) — Конструктор нового модуля блока: превью карточки, вид модуля радиокнопками
 - `ModulesSettingsPage/` (`ModulesSettingsPage.svelte`) — Конструктор модулей одного блока (дети или родители)
 - `ParentsPage/` (`ParentsPage.svelte`) — Parents profile management screen
 - `SettingsPage/` (`SettingsPage.svelte`) — Меню настроек: три смысловых блока-карточки `UiSection` — «Что настроить»
@@ -95,5 +99,7 @@
 - `parent/+page.svelte`
 - `settings/+page.svelte`
 - `settings/children/+page.svelte`
+- `settings/children/new/+page.svelte`
 - `settings/parents/+page.svelte`
+- `settings/parents/new/+page.svelte`
 - `settings/tools/+page.svelte`

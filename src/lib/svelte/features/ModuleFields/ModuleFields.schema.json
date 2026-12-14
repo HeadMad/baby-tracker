@@ -1,0 +1,41 @@
+{
+  "name": "ModuleFields",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Поля настроек по схеме типа модуля: text, area, number, icons, radio и check",
+  "imports": [
+    { "name": "UiField", "from": "$lib/svelte/ui/UiField/index.js" },
+    { "name": "UiIcon", "from": "$lib/svelte/ui/UiIcon/index.js" },
+    { "name": "UiRadio", "from": "$lib/svelte/ui/UiRadio/index.js" }
+  ],
+  "props": [
+    {
+      "name": "fields",
+      "type": "array",
+      "required": false,
+      "defaultValue": [],
+      "isBindable": false,
+      "description": "Схема полей из MODULE_TYPES[type].settings"
+    },
+    {
+      "name": "values",
+      "type": "object",
+      "required": false,
+      "defaultValue": {},
+      "isBindable": false,
+      "description": "Текущие значения по ключам полей; отсутствующий ключ берётся из field.default"
+    },
+    {
+      "name": "onchange",
+      "type": "function",
+      "required": false,
+      "defaultValue": null,
+      "isEvent": true,
+      "arguments": [
+        { "name": "key", "type": "string", "description": "Ключ поля" },
+        { "name": "value", "type": "string|number|boolean", "description": "Новое значение" }
+      ],
+      "description": "Правка поля; сохранение — забота родителя"
+    }
+  ]
+}

@@ -2,7 +2,10 @@ export {
 	BLOCKS,
 	BLOCK_ORDER,
 	MODULE_TYPES,
+	MODULE_KINDS,
 	ICON_OPTIONS,
+	kindOf,
+	builderFields,
 	typeOf,
 	typesFor,
 	defaultSettings,
@@ -11,5 +14,6 @@ export {
 	hasSettings,
 	isGeneric,
 	newModuleTitle,
-	moduleInfo
+	moduleInfo,
+	instanceInfo
 } from './modules.js';

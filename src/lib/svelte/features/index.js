@@ -27,6 +27,8 @@ export { default as GenericCard } from './GenericCard/index.js';
 /* конструктор модулей */
 export { default as ModuleList } from './ModuleList/index.js';
 export { default as ModuleRow } from './ModuleRow/index.js';
+export { default as ModuleFields } from './ModuleFields/index.js';
+export { default as ModulePreview } from './ModulePreview/index.js';
 export { default as ModuleSettingsForm } from './ModuleSettingsForm/index.js';
 export { default as ModuleSettingsHost } from './ModuleSettingsHost/index.js';
 export { default as ModuleRenderer } from './ModuleRenderer/index.js';

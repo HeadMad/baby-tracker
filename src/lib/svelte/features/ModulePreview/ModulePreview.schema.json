@@ -1,0 +1,33 @@
+{
+  "name": "ModulePreview",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Карточка-предпросмотр нового модуля: шапка и тело повторяют карточки страниц детей и родителей, но собраны из черновика конструктора — тапы не проходят",
+  "imports": [
+    { "name": "UiCard", "from": "$lib/svelte/ui/UiCard/index.js" },
+    { "name": "UiIcon", "from": "$lib/svelte/ui/UiIcon/index.js" },
+    { "name": "kindOf", "from": "$lib/js/Modules/index.js" }
+  ],
+  "props": [
+    {
+      "name": "kind",
+      "type": "'timer'|'reminder'",
+      "required": false,
+      "defaultValue": "timer",
+      "isBindable": false,
+      "description": "Вид модуля: выбирает раскладку тела и действие в шапке"
+    },
+    {
+      "name": "values",
+      "type": "object",
+      "required": false,
+      "defaultValue": {},
+      "isBindable": false,
+      "description": "Черновик настроек: title, help и icon. Пустое название превращается в «Новый модуль», «?» появляется только при заполненной помощи"
+    }
+  ],
+  "kinds": [
+    { "kind": "timer", "aside": "«Сегодня: 0»", "body": "крупный счётчик, действие «Начать», строка последней записи" },
+    { "kind": "reminder", "aside": "круглый «+»", "body": "группа «Предстоят», отметки со временем" }
+  ]
+}

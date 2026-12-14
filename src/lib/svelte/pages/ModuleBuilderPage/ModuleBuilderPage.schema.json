@@ -1,0 +1,36 @@
+{
+  "name": "ModuleBuilderPage",
+  "type": "page",
+  "svelteVersion": 5,
+  "description": "Конструктор нового модуля блока: превью карточки, вид модуля радиокнопками, поля из реестра типов и создание модуля в trackerState",
+  "imports": [
+    { "name": "AppHeader", "from": "$lib/svelte/features/AppHeader/index.js" },
+    { "name": "ModulePreview", "from": "$lib/svelte/features/ModulePreview/index.js" },
+    { "name": "ModuleFields", "from": "$lib/svelte/features/ModuleFields/index.js" },
+    { "name": "UiButton", "from": "$lib/svelte/ui/UiButton/index.js" },
+    { "name": "UiRadio", "from": "$lib/svelte/ui/UiRadio/index.js" },
+    { "name": "UiSection", "from": "$lib/svelte/ui/UiSection/index.js" },
+    { "name": "MODULE_KINDS", "from": "$lib/js/Modules/index.js" },
+    { "name": "trackerState", "from": "$lib/svelte/state/index.js" }
+  ],
+  "props": [
+    {
+      "name": "block",
+      "type": "'child'|'parent'",
+      "required": false,
+      "defaultValue": "child",
+      "isBindable": false,
+      "description": "Блок, в который добавляется модуль; задаёт заголовок, возврат и адрес списка модулей"
+    }
+  ],
+  "routes": [
+    "/settings/children/new — block=\"child\"",
+    "/settings/parents/new — block=\"parent\""
+  ],
+  "sections": [
+    "Превью — ModulePreview из черновика",
+    "Тип модуля — UiRadio по MODULE_KINDS, подсказка выбранного вида",
+    "Название и помощь — ModuleFields по настройкам типа",
+    "Действие — «Создать модуль», выключено для видов без карточки и без названия"
+  ]
+}

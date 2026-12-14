@@ -1,0 +1,64 @@
+{
+  "name": "UiRadio",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Группа радиокнопок: выбор одного варианта там, где раньше был выпадающий список",
+  "imports": [],
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "isBindable": false,
+      "description": "Подпись над группой"
+    },
+    {
+      "name": "hint",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "isBindable": false,
+      "description": "Пояснение под группой"
+    },
+    {
+      "name": "options",
+      "type": "array",
+      "required": false,
+      "defaultValue": [],
+      "isBindable": false,
+      "description": "Варианты: [{ value: string, label: string }]"
+    },
+    {
+      "name": "value",
+      "type": "string|null",
+      "required": false,
+      "defaultValue": null,
+      "isBindable": false,
+      "description": "Выбранное значение. Своего состояния у компонента нет: правда живёт у родителя"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "isBindable": false,
+      "description": "Имя группы для нативных input'ов; по умолчанию случайное, чтобы группы не склеивались"
+    },
+    {
+      "name": "onChange",
+      "type": "function",
+      "required": false,
+      "defaultValue": null,
+      "isEvent": true,
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "description": "Значение выбранного варианта"
+        }
+      ],
+      "description": "Клик по варианту; вызывается только на изменение, не на повторный выбор"
+    }
+  ]
+}

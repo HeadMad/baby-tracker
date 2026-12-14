@@ -42,6 +42,22 @@
       "defaultValue": "''"
     },
     {
+      "name": "rows",
+      "type": "number",
+      "required": false,
+      "defaultValue": 0,
+      "isBindable": false,
+      "description": "Больше нуля — поле становится многострочным (textarea с этой высотой в строках)"
+    },
+    {
+      "name": "optional",
+      "type": "boolean",
+      "required": false,
+      "defaultValue": false,
+      "isBindable": false,
+      "description": "Пометка «необязательно» мелким серым под подписью поля: так родитель видит, что поле можно пропустить, не читая подсказку"
+    },
+    {
       "name": "maxlength",
       "type": "number|undefined",
       "required": false,

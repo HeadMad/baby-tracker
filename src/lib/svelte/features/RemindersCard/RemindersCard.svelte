@@ -25,7 +25,7 @@
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
-	import { moduleInfo } from '$lib/js/Modules/index.js';
+	import { instanceInfo } from '$lib/js/Modules/index.js';
 	import {
 		addDays,
 		dateToStr,
@@ -163,7 +163,22 @@
 	}
 </script>
 
-<UiCard title={heading} icon={cardIcon} collapsible {cardId} info={moduleInfo(instance?.type || 'reminders')}>
+<UiCard title={heading} icon={cardIcon} collapsible {cardId} info={instanceInfo(instance)}>
+	{#snippet aside()}
+		<!-- «Добавить» живёт в шапке рядом с «?»: это действие блока, а не его содержимое.
+		     Кнопка круглая и без подписи — подпись не влезает рядом с названием, а «+»
+		     в ряду действий читается без пояснений. Так же устроена аптечка. -->
+		<button
+			class="add-btn"
+			type="button"
+			onclick={openCreate}
+			aria-label="Добавить напоминание"
+			title="Добавить напоминание"
+		>
+			<UiIcon name="plus" size={18} />
+		</button>
+	{/snippet}
+
 	{#if upcoming.length}
 		<p class="group muted">Предстоят</p>
 		<ul class="list">
@@ -217,12 +232,10 @@
 
 	{#if !mine.length}
 		<p class="muted empty">
-			Пока пусто — добавьте первое напоминание. Оно появится здесь, а когда время наступит, его
-			покажет колокольчик в шапке.
+			Пока пусто — добавьте первое напоминание кнопкой «+» в шапке. Оно появится здесь, а когда
+			время наступит, его покажет колокольчик в шапке.
 		</p>
 	{/if}
-
-	<UiButton variant="soft" icon="plus" block onclick={openCreate}>Добавить напоминания</UiButton>
 </UiCard>
 
 <UiSheet bind:open={sheetOpen} title="Новое напоминание" onclose={reset}>
@@ -264,6 +277,27 @@
 </UiSheet>
 
 <style>
+	/* Круглая кнопка шапки того же размера, что «?» в UiCard: действия блока стоят в одном ряду */
+	.add-btn {
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		background: transparent;
+		border: none;
+		color: var(--dim);
+		cursor: pointer;
+		flex-shrink: 0;
+		transition:
+			background var(--dur-fast) ease,
+			color var(--dur-fast) ease;
+	}
+	.add-btn:hover,
+	.add-btn:active {
+		background: var(--card2);
+		color: var(--text);
+	}
 	.group {
 		font-size: var(--fs-xs);
 		text-transform: uppercase;

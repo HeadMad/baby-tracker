@@ -12,7 +12,7 @@
 	import MedsCard from '../MedsCard/index.js';
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
 	import { fmtT } from '$lib/js/Date/index.js';
-	import { moduleInfo } from '$lib/js/Modules/index.js';
+	import { instanceInfo } from '$lib/js/Modules/index.js';
 
 	let { instance, cardId = '' } = $props();
 
@@ -39,7 +39,7 @@
 {#if mode === 'meds'}
 	<MedsCard owner="child" {title} {cardId} />
 {:else}
-	<UiCard {title} {icon} collapsible {cardId} info={moduleInfo(instance.type)}>
+	<UiCard {title} {icon} collapsible {cardId} info={instanceInfo(instance)}>
 		<div class="add-row">
 			<input
 				class="input"

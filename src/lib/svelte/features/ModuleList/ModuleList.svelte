@@ -18,8 +18,9 @@
 	import { flushSync } from 'svelte';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 		import ModuleRow from '../ModuleRow/index.js';
-	import { trackerState, uiState } from '$lib/svelte/state/index.js';
-	import { typesFor } from '$lib/js/Modules/index.js';
+	import { goto } from '$app/navigation';
+	import { base } from '$app/paths';
+	import { trackerState } from '$lib/svelte/state/index.js';
 
 	let { block } = $props();
 
@@ -112,14 +113,9 @@
 		end();
 	}
 
+	/** Добавление живёт на отдельной странице-конструкторе: там сначала видно, что получится */
 	function addModule() {
-		const used = new Set(modules.map((m) => m.type));
-		const free = typesFor(block).filter(
-			(t) => t.block === block && !t.generic && !t.repeatable && !used.has(t.id)
-		);
-		const type = free[0]?.id || 'reminders';
-		const id = trackerState.addModule(block, type);
-		if (id) uiState.openModuleSettings(id);
+		goto(`${base}/settings/${block === 'parent' ? 'parents' : 'children'}/new/`);
 	}
 </script>
 

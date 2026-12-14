@@ -2,23 +2,11 @@
   "name": "ModuleSettingsForm",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Module configuration settings form component",
+  "description": "Настройки существующего модуля: схема полей из реестра, запись в trackerState",
   "imports": [
     {
-      "name": "UiField",
-      "from": "$lib/svelte/ui/UiField/index.js"
-    },
-    {
-      "name": "UiSelect",
-      "from": "$lib/svelte/ui/UiSelect/index.js"
-    },
-    {
-      "name": "UiSwitch",
-      "from": "$lib/svelte/ui/UiSwitch/index.js"
-    },
-    {
-      "name": "UiIcon",
-      "from": "$lib/svelte/ui/UiIcon/index.js"
+      "name": "ModuleFields",
+      "from": "../ModuleFields/index.js"
     },
     {
       "name": "trackerState",
@@ -34,29 +22,16 @@
       "name": "instance",
       "type": "object",
       "required": true,
-      "description": "Module configuration settings form component"
+      "isBindable": false,
+      "description": "Экземпляр модуля из раскладки: id, type и settings"
     }
   ],
   "fieldTypes": [
-    {
-      "type": "text",
-      "renders": "UiField"
-    },
-    {
-      "type": "number",
-      "renders": "UiField type=number"
-    },
-    {
-      "type": "select",
-      "renders": "UiSelect"
-    },
-    {
-      "type": "toggle",
-      "renders": "UiSwitch"
-    },
-    {
-      "type": "icons",
-      "renders": "сетка кнопок с UiIcon"
-    }
+    { "type": "text", "renders": "ModuleFields → UiField" },
+    { "type": "area", "renders": "ModuleFields → UiField rows>0" },
+    { "type": "number", "renders": "ModuleFields → UiField type=number" },
+    { "type": "icons", "renders": "ModuleFields → сетка кнопок с UiIcon" },
+    { "type": "radio", "renders": "ModuleFields → UiRadio (вместо выпадающего списка)" },
+    { "type": "check", "renders": "ModuleFields → чекбокс (вместо свитчера)" }
   ]
 }

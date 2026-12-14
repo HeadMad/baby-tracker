@@ -36,9 +36,18 @@ export const BLOCK_ORDER = ['child', 'parent', 'stats'];
 
 const f = {
 	text: (key, label, def, hint) => ({ key, label, type: 'text', default: def, hint }),
+	/** Многострочный текст: помощь под «?» бывает длиннее одной строки */
+	area: (key, label, def, hint) => ({ key, label, type: 'area', default: def, hint }),
+	/**
+	 * «Помощь» под «?» — единственное поле, которое можно оставить пустым: тогда карточка
+	 * показывает описание типа. Отсюда `optional` — в форме у метки появляется «необязательно».
+	 */
+	help: (hint) => ({ key: 'help', label: 'Помощь', type: 'area', default: '', hint, optional: true }),
 	number: (key, label, def, extra = {}) => ({ key, label, type: 'number', default: def, ...extra }),
-	select: (key, label, def, options, hint) => ({ key, label, type: 'select', default: def, options, hint }),
-	toggle: (key, label, def, hint) => ({ key, label, type: 'toggle', default: def, hint }),
+	/** Радиокнопки: вариантов мало и они короткие, поэтому все видны сразу — лишнего тапа нет */
+	radio: (key, label, def, options, hint) => ({ key, label, type: 'radio', default: def, options, hint }),
+	/** Чекбокс, а не свитчер: «да/нет»-полей в настройках много, свитчер там читался бы как ещё одно включение модуля */
+	check: (key, label, def, hint) => ({ key, label, type: 'check', default: def, hint }),
 	/** Сетка иконок: та же SVG-иконка, что и везде в интерфейсе, никаких эмодзи */
 	icons: (key, label, def, options, hint) => ({ key, label, type: 'icons', default: def, options, hint })
 };
@@ -69,6 +78,68 @@ const OWNER_OPTIONS = [
 	{ value: 'child', label: 'Ребёнок' },
 	{ value: 'parent', label: 'Родитель' }
 ];
+
+/* ─────────────────────── Виды модуля для конструктора ─────────────────────── */
+
+/**
+ * Вид модуля — то, что выбирают на странице конструктора, а не в настройках.
+ *
+ * Вид — это шаблон поведения, из которого рождается модуль: `timer` считает время между
+ * двумя нажатиями, `reminder` ведёт список отметок со временем. Сам модуль при этом получает
+ * тип из реестра (`type`): настройки и карточка берутся оттуда, поэтому конструктор ничего
+ * не рисует сам — он только собирает значения.
+ *
+ * `available` — есть ли у вида карточка. Таймер пока только в превью: его карточка и
+ * коллекция записей — следующий шаг, а создавать модуль, который негде показать, нельзя.
+ */
+export const MODULE_KINDS = [
+	{
+		id: 'timer',
+		type: 'timer',
+		label: 'Таймер',
+		icon: 'clock',
+		hint: 'Одна кнопка запускает отсчёт, вторая закрывает запись. Так работают «Сон» и «Купание».',
+		available: false
+	},
+	{
+		id: 'reminder',
+		type: 'reminders',
+		label: 'Напоминание',
+		icon: 'bell',
+		hint: 'Список отметок со временем: что сделать и когда. Так работает модуль «Напоминания».',
+		available: true
+	}
+];
+
+/** Вид модуля по id, либо первый — на случай неизвестного значения */
+export function kindOf(id) {
+	return MODULE_KINDS.find((k) => k.id === id) || MODULE_KINDS[0];
+}
+
+/**
+ * Поля конструктора для вида — то, что спрашивают при сборке нового модуля.
+ *
+ * Если тип вида уже есть в реестре, его схема и есть форма конструктора: иначе собранный
+ * модуль потом редактировался бы не теми полями, которыми собирался. Пока типа нет
+ * (таймер: его карточки ещё не существует), вид получает общую базу — название, помощь
+ * и иконку. Ключи базы те же, что у напоминаний, поэтому, когда тип появится, перекладывать
+ * ничего не придётся.
+ */
+export function builderFields(kindId) {
+	const kind = kindOf(kindId);
+	const type = MODULE_TYPES[kind.type];
+	if (type) return type.settings;
+	return [
+		f.text(
+			'title',
+			'Название модуля',
+			'',
+			'Так модуль будет называться в карточке и в списке настроек. Без названия собрать нельзя.'
+		),
+		f.help('Текст под «?» в шапке карточки. Пусто — останется описание вида модуля.'),
+		f.icons('icon', 'Иконка', kind.icon, ICON_OPTIONS)
+	];
+}
 
 /* ─────────────────────── Реестр типов ─────────────────────── */
 
@@ -105,7 +176,7 @@ export const MODULE_TYPES = {
 			'Объём бутылочки вводится вручную (до 9999 мл), кнопки шагают по 10 мл и упираются в 400.',
 		],
 		settings: [
-			f.toggle(
+			f.check(
 				'dual',
 				'Кормить двумя одновременно',
 				false,
@@ -156,7 +227,7 @@ export const MODULE_TYPES = {
 		],
 		settings: [
 			f.text('title', 'Заголовок карточки', 'Лекарства'),
-			f.select('owner', 'Чья аптечка', 'child', OWNER_OPTIONS)
+			f.radio('owner', 'Чья аптечка', 'child', OWNER_OPTIONS)
 		]
 	},
 	symptoms: {
@@ -205,7 +276,7 @@ export const MODULE_TYPES = {
 		settings: [
 			f.text('title', 'Заголовок карточки', 'Вода'),
 			f.number('goal', 'Цель, стаканов в день', 8, { min: 1, max: 40 }),
-			f.toggle('remind', 'Напоминать пить воду', false)
+			f.check('remind', 'Напоминать пить воду', false)
 		]
 	},
 	reminders: {
@@ -222,8 +293,9 @@ export const MODULE_TYPES = {
 			'Напоминания живут в двух местах: в карточке и в колокольчике шапки — отметка одна на двоих.',
 			'Повторы «каждый день» взводятся на каждый день заново — список не копит сотни строк.',
 		],
-		settings: [
+			settings: [
 			f.text('title', 'Название модуля', 'Напоминания'),
+			f.help('Текст под «?» в шапке карточки. Пусто — останется описание типа модуля.'),
 			f.icons('icon', 'Иконка', 'bell', ICON_OPTIONS)
 		]
 	},
@@ -242,7 +314,6 @@ export const MODULE_TYPES = {
 		],
 		settings: [f.text('title', 'Заголовок карточки', 'Заметки')]
 	},
-
 	/* ── Устаревший конструктор (v7): его заменил типовой модуль «Напоминания».
 	      Оставлен, чтобы старые экземпляры в раскладке не потерялись при миграции. ── */
 	reminder: {
@@ -263,7 +334,7 @@ export const MODULE_TYPES = {
 		settings: [
 			f.text('title', 'Название модуля', 'Мой модуль'),
 			f.icons('icon', 'Иконка', 'note', ICON_OPTIONS),
-			f.select('mode', 'Что ведёт', 'list', [
+			f.radio('mode', 'Что ведёт', 'list', [
 				{ value: 'list', label: 'Список отметок' },
 				{ value: 'meds', label: 'Лекарства' },
 				{ value: 'note', label: 'Заметки' }
@@ -279,7 +350,7 @@ export const MODULE_TYPES = {
 		title: 'Сводка',
 		icon: 'chart',
 		description: 'Сон, кормления, подгузники, симптомы — одним блоком.',
-		settings: [f.toggle('compact', 'Компактный вид строк', false)]
+		settings: [f.check('compact', 'Компактный вид строк', false)]
 	},
 	timeline: {
 		id: 'timeline',
@@ -288,7 +359,7 @@ export const MODULE_TYPES = {
 		title: 'События',
 		icon: 'clock',
 		description: 'Все записи дня по времени, со связками «симптом ← еда».',
-		settings: [f.toggle('compact', 'Компактный вид строк', false)]
+		settings: [f.check('compact', 'Компактный вид строк', false)]
 	}
 };
 
@@ -316,6 +387,27 @@ export function moduleInfo(type) {
 /** Тип модуля по id, либо null */
 export function typeOf(type) {
 	return MODULE_TYPES[type] || null;
+}
+
+/**
+ * Что рассказать о конкретном модуле: `about` и подсказки для модалки «?».
+ *
+ * Отличается от `moduleInfo(type)` тем, что читает настройки экземпляра: у модулей, собранных
+ * конструктором, описание своё (поле «Помощь»), а тип у них общий. Настройка важнее описания
+ * типа — иначе все собранные модули рассказывали бы одно и то же. Подсказки остаются от типа:
+ * они про поведение блока, а не про слова родителя.
+ *
+ * @param {{ type: string, settings?: object } | null} instance
+ * @returns {{ type: string, about: string, tips: string[] }}
+ */
+export function instanceInfo(instance) {
+	const meta = typeOf(instance?.type);
+	const help = String(instance?.settings?.help || '').trim();
+	return {
+		type: instance?.type || '',
+		about: help || meta?.description || '',
+		tips: Array.isArray(meta?.tips) ? meta.tips : []
+	};
 }
 
 /** Все типы блока, включая универсальный (block: '*') */
