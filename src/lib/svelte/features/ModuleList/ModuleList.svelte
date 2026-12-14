@@ -17,6 +17,7 @@
 	import { flip } from 'svelte/animate';
 	import { flushSync } from 'svelte';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
+	import UiSection from '$lib/svelte/ui/UiSection/index.js';
 		import ModuleRow from '../ModuleRow/index.js';
 	import { trackerState, uiState } from '$lib/svelte/state/index.js';
 	import { typesFor } from '$lib/js/Modules/index.js';
@@ -123,8 +124,8 @@
 	}
 </script>
 
-<section class="block">
-	<div class="panel">
+<UiSection title="Модули">
+	{#snippet actions()}
 		<button
 			class="panel-btn"
 			class:on={sortingEnabled}
@@ -139,7 +140,7 @@
 			<UiIcon name="plus" size={15} />
 			<span>Добавить</span>
 		</button>
-	</div>
+	{/snippet}
 
 	{#if modules.length}
 		<ul class="mods" bind:this={listEl} class:dragging-active={!!drag}>
@@ -166,29 +167,9 @@
 	{:else}
 		<p class="empty muted">Пока пусто — добавьте первый модуль.</p>
 	{/if}
-</section>
+</UiSection>
 
 <style>
-	/* Блок больше не карточка: панель и список идут прямо по странице, без общей плашки */
-	.block {
-		display: flex;
-		flex-direction: column;
-		/* Панель отделена от списка линией, поэтому до первой строки хватает 10px:
-		   резать блок второй раз отступом не нужно. Иконки кнопок и строк совпадают без
-		   подгонки: у кнопки левое поле --sp-4, ровно на столько сдвинут значок в строке */
-		gap: var(--sp-5);
-	}
-	/* Панель над списком: то, что раньше пряталось в меню «три точки», теперь в один тап.
-	   Подложки нет — это строка управления, а не плашка: от списка её держит линия,
-	   от шапки страницы — padding-top страницы */
-	.panel {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: var(--sp-2);
-		padding: 0 0 var(--sp-3);
-		border-bottom: 1px solid var(--border);
-	}
 	.panel-btn {
 		display: inline-flex;
 		align-items: center;

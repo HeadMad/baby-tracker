@@ -1,0 +1,37 @@
+{
+  "name": "UiSection",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Смысловой блок настроек: карточка на --card без обводки, в шапке — плашка с названием на --card2 и, справа, действия блока",
+  "imports": [],
+  "props": [
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "defaultValue": "",
+      "description": "Название блока в шапке: uppercase, в плашке на --card2"
+    },
+    {
+      "name": "meta",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "Уточнение справа от плашки мелким текстом (например, счётчик)"
+    },
+    {
+      "name": "actions",
+      "type": "snippet",
+      "required": false,
+      "defaultValue": null,
+      "description": "Действия блока в шапке справа: кнопки «Сортировать», «Добавить». На узком экране переносятся на свою строку"
+    },
+    {
+      "name": "children",
+      "type": "snippet",
+      "required": true,
+      "description": "Содержимое блока: список строк, кнопки или форма"
+    }
+  ],
+  "rendered": "<section class=\"sect\"> карточка на --card без рамки: header (плашка названия + meta + actions справа) → body с gap 8px"
+}

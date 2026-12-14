@@ -38,6 +38,7 @@
 - `UiMenu/` (`UiMenu.svelte`) — Popover menu component anchored to trigger
 - `UiModal/` (`UiModal.svelte`) — Centered modal dialog component with backdrop overlay
 - `UiMultiSelect/` (`UiMultiSelect.svelte`) — Multi-select with tag chips, filtering popover, icons, and custom option modal
+- `UiSection/` (`UiSection.svelte`) — Смысловой блок настроек: карточка на --card без обводки, в шапке — плашка
 - `UiSegmented/` (`UiSegmented.svelte`) — Segmented control switch component
 - `UiSelect/` (`UiSelect.svelte`) — Custom select dropdown component with label
 - `UiSheet/` (`UiSheet.svelte`) — Mobile bottom sheet overlay component
@@ -60,7 +61,7 @@
 - `GenericCard/` (`GenericCard.svelte`) — Generic wrapper card for tracker modules
 - `MealsCard/` (`MealsCard.svelte`) — Mom nutrition tracking card component
 - `MedsCard/` (`MedsCard.svelte`) — Medication and vitamins tracking card component
-- `ModuleList/` (`ModuleList.svelte`) — Конструктор модулей блока на экране настроек
+- `ModuleList/` (`ModuleList.svelte`) — Конструктор модулей блока: карточка `UiSection` «Модули» без обводки, в шапке
 - `ModuleRenderer/` (`ModuleRenderer.svelte`) — Module type to card component mapper
 - `ModuleRow/` (`ModuleRow.svelte`) — Module row item component for settings drag and drop
 - `ModuleSettingsForm/` (`ModuleSettingsForm.svelte`) — Module configuration settings form component
@@ -71,7 +72,7 @@
 - `RemindersCard/` (`RemindersCard.svelte`) — Reminders module card component
 - `SleepCard/` (`SleepCard.svelte`) — Sleep card: compact full-bleed sky scene (orb under the header, one bottom row
 - `SymptomsCard/` (`SymptomsCard.svelte`) — Symptoms and mood quick logging card
-- `ToolList/` (`ToolList.svelte`) — Блок инструментов шапки: над списком панель с кнопками «Сортировать» (тумблер
+- `ToolList/` (`ToolList.svelte`) — Инструменты шапки: карточка `UiSection` «Инструменты» без обводки, в шапке
 - `WaterCard/` (`WaterCard.svelte`) — Mom water intake tracking card component
 
 ## src/lib/svelte/widgets/
@@ -82,7 +83,7 @@
 - `DiaryPage/` (`DiaryPage.svelte`) — Diary screen for viewing and filtering events
 - `ModulesSettingsPage/` (`ModulesSettingsPage.svelte`) — Конструктор модулей одного блока (дети или родители)
 - `ParentsPage/` (`ParentsPage.svelte`) — Parents profile management screen
-- `SettingsPage/` (`SettingsPage.svelte`) — Меню настроек: три раздела без плашек, отделённые вертикальными отступами
+- `SettingsPage/` (`SettingsPage.svelte`) — Меню настроек: три смысловых блока-карточки `UiSection` — «Что настроить»
 - `ToolsSettingsPage/` (`ToolsSettingsPage.svelte`) — Настройка инструментов шапки: тот же интерфейс, что у блоков модулей
 
 ## src/routes/

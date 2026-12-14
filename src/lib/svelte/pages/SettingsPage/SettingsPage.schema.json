@@ -2,7 +2,7 @@
   "name": "SettingsPage",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Меню настроек: три раздела без плашек, отделённые вертикальными отступами — что настроить, синхронизация и данные. Тема — действие в шапке",
+  "description": "Меню настроек: три смысловых блока-карточки `UiSection` — «Что настроить», «Синхронизация», «Данные». Обводки нет ни у карточки, ни у плашки: --card и --card2. Тема — действие в шапке страницы",
   "imports": [
     {
       "name": "base",
@@ -27,6 +27,10 @@
     {
       "name": "THEMES, applyTheme, nextTheme, themeIcon",
       "from": "$lib/js/Theme/index.js"
+    },
+    {
+      "name": "UiSection",
+      "from": "$lib/svelte/ui/UiSection/index.js"
     }
   ],
   "props": [],
@@ -50,5 +54,5 @@
     "/settings/parents/",
     "/settings/tools/"
   ],
-  "rendered": "<AppHeader title=\"Настройки\" action={theme} /> → section.sect «Что настроить» (строки-ссылки с разделителями) → section.sect «Синхронизация» → section.sect «Данные»"
+  "rendered": "<AppHeader title=\"Настройки\" action={theme} /> → UiSection «Что настроить» (строки-ссылки с разделителями) → UiSection «Синхронизация» (статус входа + кнопка) → UiSection «Данные» (бэкап, импорт, удаление)"
 }

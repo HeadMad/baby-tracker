@@ -10,9 +10,9 @@
 	 * Здесь остаётся то, что не про модули: вход в разделы, тема (иконка в шапке),
 	 * синхронизация и работа с данными.
 	 *
-	 * Разделы — не карточки: заголовок и содержимое идут прямо по странице, а друг от друга их
-	 * отделяют вертикальные отступы. Плашка вокруг каждой группы превращала экран настроек в
-	 * набор вложенных рамок, где рамка в рамке спорили за внимание.
+	 * Разделы — карточки `UiSection`: смысловой блок отделён не только воздухом, но и фоном, а
+	 * название живёт плашкой в шапке блока. Обводки нет ни у карточки, ни у плашки — только
+	 * --card и --card2: рамки поверх фона делали экран набором вложенных коробок.
 	 *
 	 * Тема переехала из карточки «Данные» в шапку страницы: одна иконка, клик переключает
 	 * тёмная → светлая → системная. Это настройка на один тап, держать её в списке кнопок было незачем.
@@ -20,6 +20,7 @@
 	import { base } from '$app/paths';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
+	import UiSection from '$lib/svelte/ui/UiSection/index.js';
 	import AppHeader from '$lib/svelte/features/AppHeader/index.js';
 	import { trackerState, toastState, noiseState, uiState } from '$lib/svelte/state/index.js';
 	import { THEMES, applyTheme, nextTheme, themeIcon } from '$lib/js/Theme/index.js';
@@ -100,8 +101,7 @@
 		в шапке.
 	</p>
 
-	<section class="sect">
-		<h2 class="sect-title">Что настроить</h2>
+	<UiSection title="Что настроить">
 		<div class="menu">
 			{#each items as item (item.href)}
 				<a class="menu-row" href={item.href}>
@@ -114,10 +114,9 @@
 				</a>
 			{/each}
 		</div>
-	</section>
+	</UiSection>
 
-	<section class="sect">
-		<h2 class="sect-title">Синхронизация</h2>
+	<UiSection title="Синхронизация">
 		{#if auth.status === 'signed'}
 			<div class="auth-row">
 				<span class="dot on"></span>
@@ -139,10 +138,9 @@
 				Войти по коду или почте
 			</UiButton>
 		{/if}
-	</section>
+	</UiSection>
 
-	<section class="sect">
-		<h2 class="sect-title">Данные</h2>
+	<UiSection title="Данные">
 		<div class="data-actions">
 			<UiButton
 				variant="secondary"
@@ -171,7 +169,7 @@
 				Удалить все данные
 			</UiButton>
 		</div>
-	</section>
+	</UiSection>
 </div>
 
 <style>
@@ -182,19 +180,6 @@
 		flex-direction: column;
 		gap: var(--sp-16);
 		padding-bottom: var(--sp-16);
-	}
-	.sect {
-		display: flex;
-		flex-direction: column;
-		gap: var(--sp-5);
-	}
-	.sect-title {
-		margin: 0;
-		font-size: var(--fs-xs);
-		font-weight: 700;
-		letter-spacing: 0.6px;
-		text-transform: uppercase;
-		color: var(--dim);
 	}
 	.lead {
 		font-size: var(--fs-md);
