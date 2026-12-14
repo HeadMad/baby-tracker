@@ -38,7 +38,7 @@
 - `UiMenu/` (`UiMenu.svelte`) — Popover menu component anchored to trigger
 - `UiModal/` (`UiModal.svelte`) — Centered modal dialog component with backdrop overlay
 - `UiMultiSelect/` (`UiMultiSelect.svelte`) — Multi-select with tag chips, filtering popover, icons, and custom option modal
-- `UiSection/` (`UiSection.svelte`) — Смысловой блок настроек: карточка на --card без обводки, в шапке — плашка
+- `UiSection/` (`UiSection.svelte`) — Смысловой блок настроек: карточка на --card без обводки
 - `UiSegmented/` (`UiSegmented.svelte`) — Segmented control switch component
 - `UiSelect/` (`UiSelect.svelte`) — Custom select dropdown component with label
 - `UiSheet/` (`UiSheet.svelte`) — Mobile bottom sheet overlay component
@@ -61,7 +61,7 @@
 - `GenericCard/` (`GenericCard.svelte`) — Generic wrapper card for tracker modules
 - `MealsCard/` (`MealsCard.svelte`) — Mom nutrition tracking card component
 - `MedsCard/` (`MedsCard.svelte`) — Medication and vitamins tracking card component
-- `ModuleList/` (`ModuleList.svelte`) — Конструктор модулей блока: карточка `UiSection` «Модули» без обводки, в шапке
+- `ModuleList/` (`ModuleList.svelte`) — Конструктор модулей блока: карточка `UiSection` без обводки и без
 - `ModuleRenderer/` (`ModuleRenderer.svelte`) — Module type to card component mapper
 - `ModuleRow/` (`ModuleRow.svelte`) — Module row item component for settings drag and drop
 - `ModuleSettingsForm/` (`ModuleSettingsForm.svelte`) — Module configuration settings form component

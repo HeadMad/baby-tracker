@@ -2,15 +2,15 @@
   "name": "UiSection",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Смысловой блок настроек: карточка на --card без обводки, в шапке — плашка с названием на --card2 и, справа, действия блока",
+  "description": "Смысловой блок настроек: карточка на --card без обводки. В шапке — плашка с названием на --card2 (необязательно) и справа действия блока",
   "imports": [],
   "props": [
     {
       "name": "title",
       "type": "string",
-      "required": true,
+      "required": false,
       "defaultValue": "",
-      "description": "Название блока в шапке: uppercase, в плашке на --card2"
+      "description": "Название блока в шапке: uppercase, в плашке на --card2. Пусто — заголовок не рисуется вовсе (карточка только с действиями), чип-заглушка не остаётся"
     },
     {
       "name": "meta",
