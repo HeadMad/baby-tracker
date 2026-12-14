@@ -17,7 +17,6 @@
 	import { flip } from 'svelte/animate';
 	import { flushSync } from 'svelte';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
-	import UiSection from '$lib/svelte/ui/UiSection/index.js';
 		import ModuleRow from '../ModuleRow/index.js';
 	import { trackerState, uiState } from '$lib/svelte/state/index.js';
 	import { typesFor } from '$lib/js/Modules/index.js';
@@ -124,12 +123,13 @@
 	}
 </script>
 
-<!-- Плашки с названием нет: «Модули» уже стоит в шапке страницы, а второй такой же
-	     заголовок в карточке только повторял слово. В шапке блока — только действия -->
-<UiSection>
-	{#snippet actions()}
+<!-- Панель действий: кнопки слева и отбиты линией от списка — они относятся ко всему
+     списку. Блок не карточка: своего фона у него нет, подложку несёт каждая строка,
+     поэтому список читается как набор карточек, а не как таблица с разделителями -->
+<div class="panel">
+	<div class="tools">
 		<button
-			class="panel-btn"
+			class="tool-btn"
 			class:on={sortingEnabled}
 			onclick={toggleSort}
 			aria-pressed={sortingEnabled}
@@ -138,11 +138,11 @@
 			<UiIcon name={sortingEnabled ? 'check' : 'grip'} size={15} />
 			<span>{sortingEnabled ? 'Готово' : 'Сортировать'}</span>
 		</button>
-		<button class="panel-btn" onclick={addModule} type="button">
+		<button class="tool-btn" onclick={addModule} type="button">
 			<UiIcon name="plus" size={15} />
 			<span>Добавить</span>
 		</button>
-	{/snippet}
+	</div>
 
 	{#if modules.length}
 		<ul class="mods" bind:this={listEl} class:dragging-active={!!drag}>
@@ -169,10 +169,25 @@
 	{:else}
 		<p class="empty muted">Пока пусто — добавьте первый модуль.</p>
 	{/if}
-</UiSection>
+</div>
 
 <style>
-	.panel-btn {
+	/* Блок — не карточка: своего фона нет, вокруг открытая страница */
+	.panel {
+		display: flex;
+		flex-direction: column;
+	}
+	/* Действия слева и отбиты линией от списка: они относятся ко всему списку.
+	   Сами кнопки — обычные ghost-кнопки, обводку им не даём, режим видно по заливке */
+	.tools {
+		display: flex;
+		align-items: center;
+		gap: var(--sp-2);
+		padding-bottom: var(--sp-4);
+		margin-bottom: var(--sp-5);
+		border-bottom: 1px solid var(--border);
+	}
+	.tool-btn {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--sp-2);
@@ -190,12 +205,13 @@
 			background var(--dur-fast) ease,
 			color var(--dur-fast) ease;
 	}
-	.panel-btn:hover {
+	.tool-btn:hover {
 		background: var(--card2);
 		color: var(--text);
 	}
-	/* Сортировка включена: та же кнопка стала «Готово» и подсвечена — режим видно без отдельной галочки */
-	.panel-btn.on {
+	/* Сортировка включена: та же кнопка стала «Готово» и подсвечена — режим видно
+	   без отдельной галочки */
+	.tool-btn.on {
 		background: var(--accent-soft);
 		color: var(--accent);
 	}
@@ -205,25 +221,27 @@
 		margin: 0;
 		display: flex;
 		flex-direction: column;
+		gap: var(--sp-3);
 		position: relative;
 	}
 	.mods.dragging-active {
 		user-select: none;
 		cursor: grabbing;
 	}
-	/* Слот держит разделитель и участвует во FLIP-анимации — сам себя он не двигает,
-	   transform вешает только Svelte на время переезда. */
+	/* Строка — самостоятельная карточка на полупрозрачной подложке: обводки нет,
+	   место разделителя занимает воздух между подложками.
+	   Слот участвует в FLIP-анимации — сам себя он не двигает, transform вешает
+	   только Svelte на время переезда. */
 	.slot {
 		list-style: none;
 		position: relative;
-		border-bottom: 1px solid var(--border);
+		background: var(--tile);
+		border-radius: var(--r-md);
 	}
-	.slot:last-child {
-		border-bottom: none;
-	}
+	/* Пока строку тащат, подложка не нужна: строка едет своей плашкой поверх списка */
 	.slot.dragged {
 		z-index: 5;
-		border-bottom-color: transparent;
+		background: transparent;
 	}
 	.empty {
 		font-size: var(--fs-sm);

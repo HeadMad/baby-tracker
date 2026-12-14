@@ -396,7 +396,9 @@
 		justify-content: center;
 		gap: var(--sp-2);
 		min-height: 30px;
-		padding: 0 var(--sp-3);
+		/* Подпись не должна липнуть к краям пилюли: 12px по бокам — вровень с «Готово»
+		   и остальными ghost-кнопками; на ≤359px кнопка сжимается до иконки ниже */
+		padding: 0 var(--sp-6);
 		background: transparent;
 		border: 1px solid var(--border);
 		border-radius: var(--r-pill);
@@ -449,16 +451,12 @@
 		position: relative;
 		display: flex;
 		border-radius: var(--r-lg);
-		background: var(--card2);
-		border: 1px solid var(--border);
+		background: var(--tile);
 		color: var(--text);
-		transition:
-			background var(--dur-fast) ease,
-			border-color var(--dur-fast) ease;
+		transition: background var(--dur-fast) ease;
 	}
 	.side.active {
 		background: var(--accent-soft);
-		border-color: var(--accent);
 		color: var(--accent);
 	}
 	.side-main {
@@ -551,8 +549,7 @@
 		flex-direction: column;
 		gap: 2px;
 		padding: var(--sp-3) var(--sp-4);
-		background: var(--card2);
-		border: 1px solid var(--border);
+		background: var(--tile);
 		border-radius: var(--r-lg);
 	}
 	.last-note-title {
@@ -662,8 +659,7 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--sp-2);
-		background: var(--card2);
-		border: 1px solid var(--border);
+		background: var(--tile);
 		border-radius: var(--r-lg);
 		padding: var(--sp-2) var(--sp-3);
 		min-height: 52px;
@@ -725,8 +721,7 @@
 		align-items: center;
 	}
 	.preset {
-		background: var(--card2);
-		border: 1px solid var(--border);
+		background: var(--tile);
 		border-radius: var(--r-lg);
 		font-size: var(--fs-sm);
 		font-weight: 700;
@@ -741,7 +736,6 @@
 	}
 	.preset.on {
 		background: var(--accent-soft);
-		border-color: var(--accent);
 		color: var(--accent);
 	}
 

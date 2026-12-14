@@ -89,8 +89,7 @@
 		flex: 1;
 		min-height: var(--tap);
 		border-radius: var(--r-md);
-		background: var(--card2);
-		border: 1px solid var(--border);
+		background: var(--tile);
 		font-weight: 700;
 		font-size: var(--fs-md);
 		color: var(--text);
@@ -98,7 +97,6 @@
 	.wbtn.plus {
 		flex: 2;
 		background: var(--info-soft);
-		border-color: var(--info);
 		color: var(--info);
 	}
 </style>

@@ -93,8 +93,7 @@
 	.meal {
 		padding: var(--sp-5) var(--sp-6);
 		border-radius: var(--r-md);
-		background: var(--card2);
-		border: 1px solid var(--border);
+		background: var(--tile);
 	}
 	.meal-top {
 		display: flex;

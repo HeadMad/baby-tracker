@@ -111,11 +111,13 @@
 	.mod.off .mod-icon {
 		opacity: 0.45;
 	}
+	/* Строка живёт на подложке слота: поля по бокам её же, чтобы текст не липнул
+	   к скруглению, когда строка читается как отдельная карточка */
 	.row {
 		display: flex;
 		align-items: center;
 		gap: var(--sp-3);
-		padding: var(--sp-3) 0;
+		padding: var(--sp-3) var(--sp-4);
 		min-height: 48px;
 	}
 	.grip {
@@ -197,7 +199,7 @@
 	   и читается как вложенная карточка. Фон --bg, а не --card2: у .input в global.css
 	   заливка --card2, на такой подложке поля остались бы с одной рамкой. */
 	.acc {
-		margin: var(--sp-2) 0 var(--sp-5);
+		margin: var(--sp-1) var(--sp-3) var(--sp-4);
 		padding: var(--sp-6);
 		display: flex;
 		flex-direction: column;

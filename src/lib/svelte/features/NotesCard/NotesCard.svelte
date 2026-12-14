@@ -174,9 +174,8 @@
 		gap: var(--sp-3);
 	}
 	.note {
-		border: 1px solid var(--border);
 		border-radius: var(--r-md);
-		background: var(--card2);
+		background: var(--tile);
 		overflow: hidden;
 	}
 	/* раскрытая — утопленная подложка: видно, что она перестала быть строкой списка */

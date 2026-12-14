@@ -400,8 +400,7 @@
 		gap: var(--sp-3);
 		padding: var(--sp-5) var(--sp-6);
 		border-radius: var(--r-md);
-		background: var(--card2);
-		border: 1px solid var(--border);
+		background: var(--tile);
 	}
 	/* Шапка резервирует место под абсолютное меню: высота не меньше кнопки,
 	   правый отступ — чтобы длинное название не заезжало под иконку */

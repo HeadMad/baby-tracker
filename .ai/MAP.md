@@ -62,7 +62,7 @@
 - `GenericCard/` (`GenericCard.svelte`) — Generic wrapper card for tracker modules
 - `MealsCard/` (`MealsCard.svelte`) — Mom nutrition tracking card component
 - `MedsCard/` (`MedsCard.svelte`) — Аптечка ребёнка или родителя
-- `ModuleList/` (`ModuleList.svelte`) — Конструктор модулей блока: карточка `UiSection` без обводки и без
+- `ModuleList/` (`ModuleList.svelte`) — Конструктор модулей блока: панель действий «Сортировать»/«Добавить» слева
 - `ModuleRenderer/` (`ModuleRenderer.svelte`) — Module type to card component mapper
 - `ModuleRow/` (`ModuleRow.svelte`) — Module row item component for settings drag and drop
 - `ModuleSettingsForm/` (`ModuleSettingsForm.svelte`) — Module configuration settings form component
