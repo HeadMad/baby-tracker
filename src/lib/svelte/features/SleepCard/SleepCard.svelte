@@ -26,7 +26,7 @@
 	 */
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
-	import UiTimer from '$lib/svelte/ui/UiTimer/index.js';
+	import UiTimerRow from '$lib/svelte/ui/UiTimerRow/index.js';
 	import { trackerState, toastState, clockState } from '$lib/svelte/state/index.js';
 	import { fmtT } from '$lib/js/Date/index.js';
 	import { moduleInfo } from '$lib/js/Modules/index.js';
@@ -148,22 +148,19 @@
 		</div>
 
 		<!-- Вся нижняя строка у нижнего края блока: крупный таймер слева, кнопка справа.
-		     Верхняя половина отдана небу — луне и солнцу, поэтому цифры их не задевают -->
-		<div class="row">
-			<div class="facts">
-				{#if active}
-					<UiTimer start={active.start} size={40} />
-					<span class="note">спит с {fmtT(active.start)}</span>
-				{:else if lastWake}
-					<UiTimer start={lastWake.end} size={40} />
-					<span class="note">бодрствует с {fmtT(wakeStart)}</span>
-				{:else}
-					<span class="facts-title">Готовы начать</span>
-					<span class="note">нажмите «Уложить», когда малыш заснёт</span>
-				{/if}
-			</div>
-
-			<div class="cta">
+		     Верхняя половина отдана небу — луне и солнцу, поэтому цифры их не задевают.
+		     Раскладка общая с «Купанием» и будущими таймерами — она живёт в UiTimerRow -->
+		<UiTimerRow
+			start={active ? active.start : lastWake?.end || null}
+			size={40}
+			title={lastWake ? '' : 'Готовы начать'}
+			note={active
+				? `спит с ${fmtT(active.start)}`
+				: lastWake
+					? `бодрствует с ${fmtT(wakeStart)}`
+					: 'нажмите «Уложить», когда малыш заснёт'}
+		>
+			{#snippet action()}
 				<UiButton
 					variant={active ? 'primary' : 'ghost'}
 					small
@@ -172,8 +169,8 @@
 				>
 					{active ? pickSex(child, 'Проснулся', 'Проснулась') : 'Уложить'}
 				</UiButton>
-			</div>
-		</div>
+			{/snippet}
+		</UiTimerRow>
 	</div>
 </UiCard>
 
@@ -520,34 +517,6 @@
 	/* ── Нижняя строка: цифры слева, кнопка справа ───────────── */
 	/* wrap — страховка: если очень длинный таймер не встаёт рядом с кнопкой, кнопка уйдёт
 	   на вторую строку, а не наедет на цифры */
-	.row {
-		position: relative;
-		z-index: 1;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: var(--sp-3) var(--sp-4);
-	}
-	.facts {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 1px;
-		min-width: 0;
-	}
-	.note {
-		font-size: var(--fs-xs);
-		color: var(--ink-soft);
-		line-height: 1.25;
-		transition: color 600ms ease;
-	}
-	.facts-title {
-		font-size: var(--fs-base);
-		font-weight: 700;
-		color: var(--ink);
-		transition: color 600ms ease;
-	}
 	/* Таймер живёт в UiTimer и знает только про --text: на небе краска своя */
 	.scene :global(.timer) {
 		color: var(--ink);
@@ -555,15 +524,9 @@
 		transition: color 600ms ease;
 	}
 
-	/* Кнопка делит нижнюю строку с таймером: действие справа, цифры слева.
-	   margin-left: auto держит её у правого края и тогда, когда строка переносится */
-	.cta {
-		display: flex;
-		justify-content: flex-end;
-		flex-shrink: 0;
-		margin-left: auto;
-	}
-	.cta :global(.btn) {
+	/* Кнопка живёт в UiTimerRow, поэтому её оформление цепляем от сцены: сама строка ничего
+	   про стекло не знает — на «Купании» тех же кнопок на небе нет */
+	.scene :global(.btn) {
 		backdrop-filter: blur(10px);
 		box-shadow: 0 1px 10px rgba(0, 0, 0, 0.08);
 		transition:
@@ -571,14 +534,14 @@
 			border-color 600ms ease,
 			color 600ms ease;
 	}
-	.cta :global(.btn-ghost) {
+	.scene :global(.btn-ghost) {
 		background: var(--glass);
 		border: 1px solid var(--glass-line);
 		color: var(--ink);
 	}
 	/* «Проснулся» — главное действие, но тоже стеклянное: небо просвечивает сквозь кнопку,
 	   её выделяет плотная подложка и рамка, а не сплошная заливка */
-	.cta :global(.btn-primary) {
+	.scene :global(.btn-primary) {
 		background: var(--btn-bg);
 		border: 1px solid var(--btn-line);
 		color: var(--ink);
@@ -590,24 +553,12 @@
 	   на десктопе полоса прокрутки отнимает у страницы ~15px ширины. Оба состояния берут один
 	   размер: переключение сна и бодрствования не должно менять кегль.
 
-	   Размер задаёт UiTimer инлайном, поэтому здесь нужен !important — единственное место,
-	   где он оправдан. */
+	   Размер таймера на узком экране живёт в UiTimerRow — он общий с «Купанием»; здесь остаётся
+	   только поле сцены. */
 	@media (max-width: 380px) {
 		.scene {
 			padding-left: var(--sp-5);
 			padding-right: var(--sp-5);
-		}
-		.scene :global(.timer) {
-			font-size: 34px !important;
-		}
-		.cta :global(.btn svg) {
-			display: none;
-		}
-		/* Кнопка тоже поджимается: на 320px с классической полосой прокрутки восьмизначный
-		   таймер («11:07:01») и «Проснулась» расходятся по ширине на считаные пиксели */
-		.cta :global(.btn) {
-			padding-left: var(--sp-4);
-			padding-right: var(--sp-4);
 		}
 	}
 

@@ -45,6 +45,7 @@
 - `UiStepper/` (`UiStepper.svelte`) — Number stepper component with increment/decrement actions
 - `UiSwitch/` (`UiSwitch.svelte`) — Toggle switch component with label
 - `UiTimer/` (`UiTimer.svelte`) — Live elapsed time counter from absolute timestamp
+- `UiTimerRow/` (`UiTimerRow.svelte`) — Нижняя строка модуля-таймера: крупный счётчик с подписью слева, действие справа
 - `UiToggle/` (`UiToggle.svelte`) — Custom toggle switch with side labels and icon thumb
 
 ## src/lib/svelte/features/
@@ -52,7 +53,7 @@
 - `AppTabBar/` (`AppTabBar.svelte`) — Bottom navigation bar for main app sections
 - `AuthModal/` (`AuthModal.svelte`) — Authentication form with email code verification
 - `AvatarPicker/` (`AvatarPicker.svelte`) — Avatar picker component with preview and selection
-- `BathCard/` (`BathCard.svelte`) — Bath event tracking card component
+- `BathCard/` (`BathCard.svelte`) — Купание как модуль-таймер: та же раскладка, что у «Сна» — крупный счётчик
 - `BellMenu/` (`BellMenu.svelte`) — Header notification bell popover with missed and scheduled tabs
 - `ChildEditModal/` (`ChildEditModal.svelte`) — Child profile edit modal: name, birth date, sex (boy/girl) and avatar; sex
 - `DiaperCard/` (`DiaperCard.svelte`) — Diaper change card: three type chips open a sheet (bottom sheet) with optional
@@ -60,7 +61,7 @@
 - `FeedCard/` (`FeedCard.svelte`) — Модуль «Кормление»: таймеры груди с настройкой «двумя одновременно» и бутылочка
 - `GenericCard/` (`GenericCard.svelte`) — Generic wrapper card for tracker modules
 - `MealsCard/` (`MealsCard.svelte`) — Mom nutrition tracking card component
-- `MedsCard/` (`MedsCard.svelte`) — Medication and vitamins tracking card component
+- `MedsCard/` (`MedsCard.svelte`) — Аптечка ребёнка или родителя
 - `ModuleList/` (`ModuleList.svelte`) — Конструктор модулей блока: карточка `UiSection` без обводки и без
 - `ModuleRenderer/` (`ModuleRenderer.svelte`) — Module type to card component mapper
 - `ModuleRow/` (`ModuleRow.svelte`) — Module row item component for settings drag and drop

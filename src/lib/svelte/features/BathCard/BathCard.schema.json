@@ -2,7 +2,7 @@
   "name": "BathCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Bath event tracking card component",
+  "description": "Купание как модуль-таймер: та же раскладка, что у «Сна» — крупный счётчик слева, действие справа (общая строка `UiTimerRow`). Одно действие запускает запись, второе закрывает её; в покое на месте таймера «Готовы начать» с подсказкой, а после купания — итог последнего",
   "imports": [
     {
       "name": "UiCard",
@@ -10,10 +10,6 @@
     },
     {
       "name": "UiButton",
-      "from": "$lib/svelte/ui/index.js"
-    },
-    {
-      "name": "UiTimer",
       "from": "$lib/svelte/ui/index.js"
     },
     {
@@ -39,9 +35,28 @@
     {
       "name": "fmtDur",
       "from": "$lib/js/Format/index.js"
+    },
+    {
+      "name": "UiTimerRow",
+      "from": "$lib/svelte/ui/index.js"
     }
   ],
-  "props": [],
+  "props": [
+    {
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "defaultValue": "Купание",
+      "description": "Заголовок карточки, переопределяется в настройках модуля"
+    },
+    {
+      "name": "cardId",
+      "type": "string",
+      "required": false,
+      "defaultValue": "",
+      "description": "Id экземпляра модуля: нужен для запоминания свёрнутости"
+    }
+  ],
   "reads": [
     "trackerState.activeBath",
     "trackerState.db.baths"
@@ -50,5 +65,5 @@
     "trackerState.bathStart()",
     "trackerState.bathStop()"
   ],
-  "rendered": "UiCard(\"Купание\") → активный таймер либо кнопка старта + «Сегодня: N» в слоте aside — ссылка на /diary/?c=baths"
+  "rendered": "UiCard(\"Купание\", aside — «Сегодня: N» ссылкой на /diary/?c=baths) → UiTimerRow(start = активное купание, size 30, title «Готовы начать», note «начали в …» / «последнее в … · 12 мин») → action: «Начать купание» / «Закончить купание»"
 }

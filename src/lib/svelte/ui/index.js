@@ -17,3 +17,4 @@ export { default as UiSheet } from './UiSheet/index.js';
 export { default as UiStepper } from './UiStepper/index.js';
 export { default as UiSwitch } from './UiSwitch/index.js';
 export { default as UiTimer } from './UiTimer/index.js';
+export { default as UiTimerRow } from './UiTimerRow/index.js';

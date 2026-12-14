@@ -178,7 +178,28 @@
 	info={moduleInfo('meds')}
 >
 	{#snippet aside()}
-		<a class="today-link muted" href={`${base}/diary/?c=medLogs`}>Сегодня: {logs.length}</a>
+		<a
+			class="today-link muted"
+			href={`${base}/diary/?c=medLogs`}
+			aria-label={`Сегодня приёмов: ${logs.length}, открыть дневник`}
+		>
+			<!-- Счётчик живёт в шапке рядом с «+». На узком экране он уходит целиком: три
+			     элемента в строку не встают, а обрезать название блока нельзя — оно и есть
+			     заголовок карточки. Сжать ссылку до цифры хуже: получается тач-цель в 7px -->
+			<span class="today-count">Сегодня: {logs.length}</span>
+		</a>
+		<!-- «Добавить» живёт в шапке рядом со счётчиком: это действие блока, а не его содержимое.
+		     Кнопка круглая и без подписи — подпись «Добавить лекарство» в шапке не влезает рядом
+		     с названием, а «+» рядом со счётчиком и «?» читается без пояснений -->
+		<button
+			class="add-btn"
+			type="button"
+			onclick={openCreate}
+			aria-label={isParent ? 'Добавить препарат' : 'Добавить лекарство'}
+			title={isParent ? 'Добавить препарат' : 'Добавить лекарство'}
+		>
+			<UiIcon name="plus" size={18} />
+		</button>
 	{/snippet}
 
 	{#if meds.length}
@@ -254,10 +275,6 @@
 			Список пуст — добавьте препарат, чтобы фиксировать приёмы одним нажатием.
 		</p>
 	{/if}
-
-	<UiButton variant="ghost" icon="plus" block small onclick={openCreate}>
-		{isParent ? 'Добавить препарат' : 'Добавить лекарство'}
-	</UiButton>
 
 </UiCard>
 
@@ -340,6 +357,35 @@
 	}
 	.today-link:hover {
 		color: var(--text);
+	}
+	/* Порог 380px, а не 360: уже на 360 «Сегодня: 0» выдавливало название блока в многоточие.
+	   Дневник по-прежнему открывается из нижнего меню — потеря короче, чем обрезанный заголовок */
+	@media (max-width: 380px) {
+		.today-link {
+			display: none;
+		}
+	}
+	/* Круглая кнопка шапки того же размера, что «?» в UiCard: действия блока стоят в одном ряду
+	   и не спорят за высоту строки */
+	.add-btn {
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		background: transparent;
+		border: none;
+		color: var(--dim);
+		cursor: pointer;
+		flex-shrink: 0;
+		transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+	}
+	.add-btn:hover {
+		background: var(--card2);
+		color: var(--text);
+	}
+	.add-btn:active {
+		background: var(--card2);
 	}
 	.med-list {
 		display: flex;
