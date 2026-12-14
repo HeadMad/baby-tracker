@@ -113,13 +113,18 @@ body::before {
 }
 
 /* --- Кнопки --- */
+/* Правило внутренних отступов: вертикального padding у кнопки нет, высоту даёт
+   min-height (тач-цель), текст центрируется. Значит по бокам нужно не меньше
+   «воздуха», чем сверху/снизу, и лучше чуть больше — отсюда токены --btn-px-*.
+   Кнопки, которым ширину даёт сетка (flex: 1 / grid 1fr), могут оставлять по бокам
+   меньше: их ширина не зависит от padding, а текст всё равно по центру. */
 .btn {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	gap: var(--sp-4);
 	min-height: var(--tap);
-	padding: 0 var(--sp-8);
+	padding: 0 var(--btn-px-md);
 	border-radius: var(--r-lg);
 	font-size: 15.5px;
 	font-weight: 600;
@@ -195,7 +200,7 @@ body::before {
 	color: var(--dim);
 	font-size: 13px;
 	text-decoration: underline;
-	padding: 0 var(--sp-4);
+	padding: 0 var(--btn-px-md);
 }
 
 /* --- Сегменты (переключатель режимов) --- */

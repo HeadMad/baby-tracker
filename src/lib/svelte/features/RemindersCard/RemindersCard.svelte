@@ -383,8 +383,9 @@
 		justify-content: center;
 		gap: var(--sp-3);
 		min-height: var(--tap);
-		/* Иконка часов не должна упираться в рамку: боковой зазор шире, чем у .input */
-		padding: 0 var(--sp-6);
+		/* Иконка часов не должна упираться в рамку: боковой зазор не меньше
+		   вертикального воздуха 48px-кнопки и шире, чем у .input */
+		padding: 0 var(--btn-px-lg);
 		border-radius: var(--r-md);
 		border: 1.5px solid var(--border);
 		background: transparent;
@@ -408,7 +409,8 @@
 		}
 		.repeat {
 			gap: 6px;
-			padding: 0 var(--sp-3);
+			/* Тесная пара «поле + кнопка»: 12px — пол, ниже которого подпись липнет к рамке */
+			padding: 0 var(--btn-px-sm);
 		}
 	}
 	.actions {

@@ -452,7 +452,9 @@
 		align-items: center;
 		gap: var(--sp-2);
 		min-height: 40px;
-		padding: 0 var(--sp-4) 0 var(--sp-5);
+		/* Высота 40px при тексте 12.5px — 13.75px воздуха сверху/снизу;
+		   по бокам не меньше, иначе подпись липнет к рамке */
+		padding: 0 var(--btn-px-md);
 		border-radius: var(--r-sm);
 		border: 1px solid var(--border);
 		background: transparent;
@@ -516,7 +518,7 @@
 		justify-content: center;
 		gap: var(--sp-3);
 		min-height: var(--tap);
-		padding: 0 var(--sp-6);
+		padding: 0 var(--btn-px-lg);
 		border-radius: var(--r-md);
 		border: 1.5px solid var(--border);
 		background: transparent;
@@ -564,7 +566,8 @@
 		}
 		.repeat {
 			gap: 6px;
-			padding: 0 var(--sp-3);
+			/* Тесная пара «поле + кнопка»: 12px — пол, ниже которого подпись липнет к рамке */
+			padding: 0 var(--btn-px-sm);
 		}
 	}
 </style>

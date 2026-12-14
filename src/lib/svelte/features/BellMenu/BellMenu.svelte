@@ -213,7 +213,7 @@
 	}
 	.clear {
 		width: 100%;
-		padding: var(--sp-4) var(--sp-3) var(--sp-2);
+		padding: var(--sp-4) var(--sp-6) var(--sp-3);
 		border: none;
 		border-top: 1px solid var(--border);
 		background: transparent;
@@ -243,7 +243,7 @@
 		align-items: center;
 		justify-content: center;
 		gap: var(--sp-2);
-		padding: var(--sp-4) var(--sp-1) var(--sp-3);
+		padding: var(--sp-4) var(--sp-4) var(--sp-3);
 		border: none;
 		border-bottom: 2px solid transparent;
 		margin-bottom: -1px;

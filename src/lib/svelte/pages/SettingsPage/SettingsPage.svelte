@@ -197,7 +197,8 @@
 		display: flex;
 		align-items: center;
 		gap: var(--sp-3);
-		padding: var(--sp-5) var(--sp-2);
+		/* Строка-кнопка: боковой отступ не меньше вертикального */
+		padding: var(--sp-5) var(--btn-px-sm);
 		background: transparent;
 		border-bottom: 1px solid var(--border);
 		color: var(--text);

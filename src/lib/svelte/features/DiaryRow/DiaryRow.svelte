@@ -709,7 +709,7 @@
 		flex: 1;
 		min-height: var(--tap);
 		height: var(--tap);
-		padding: 0 var(--sp-6);
+		padding: 0 var(--btn-px-md);
 	}
 	.sheet-actions :global(.btn-primary) {
 		border: 1px solid transparent;

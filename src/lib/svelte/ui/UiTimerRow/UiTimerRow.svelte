@@ -87,8 +87,8 @@
 			display: none;
 		}
 		.cta :global(.btn) {
-			padding-left: var(--sp-4);
-			padding-right: var(--sp-4);
+			padding-left: var(--btn-px-md);
+			padding-right: var(--btn-px-md);
 		}
 	}
 </style>

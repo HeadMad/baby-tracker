@@ -199,7 +199,7 @@
 		align-items: center;
 		gap: var(--sp-2);
 		min-height: 36px;
-		padding: 0 var(--sp-5);
+		padding: 0 var(--btn-px-sm);
 		border-radius: var(--r-md);
 		border: 1px dashed color-mix(in srgb, var(--accent) 55%, var(--border));
 		background: transparent;

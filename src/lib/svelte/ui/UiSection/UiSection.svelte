@@ -84,8 +84,8 @@
 			gap: var(--sp-1);
 		}
 		.sect-actions :global(button) {
-			padding-left: var(--sp-2);
-			padding-right: var(--sp-2);
+			padding-left: var(--btn-px-xs);
+			padding-right: var(--btn-px-xs);
 		}
 	}
 	.sect-body {

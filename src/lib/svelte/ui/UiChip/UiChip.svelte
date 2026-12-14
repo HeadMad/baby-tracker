@@ -23,7 +23,7 @@
 		justify-content: center;
 		gap: var(--sp-3);
 		min-height: var(--tap);
-		padding: 0 var(--sp-6);
+		padding: 0 var(--btn-px-lg);
 		border-radius: var(--r-md);
 		background: var(--card2);
 		border: 1px solid var(--border);
@@ -32,8 +32,11 @@
 		color: var(--text);
 		line-height: 1.15;
 	}
+	/* Растянутый чип (grid 1fr, ряд из трёх): ширину даёт сетка, текст по центру —
+	   большой боковой отступ только съедал бы место под подпись */
 	.full {
 		width: 100%;
+		padding: 0 var(--sp-2);
 	}
 	.chip.active {
 		border-color: var(--accent-strong);

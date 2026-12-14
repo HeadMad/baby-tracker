@@ -192,7 +192,7 @@
 		align-items: center;
 		gap: var(--sp-2);
 		min-height: 38px;
-		padding: 0 var(--sp-4);
+		padding: 0 var(--btn-px-sm);
 		border: none;
 		border-radius: var(--r-sm);
 		background: transparent;

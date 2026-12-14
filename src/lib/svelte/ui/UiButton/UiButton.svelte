@@ -23,7 +23,7 @@
 <style>
 	.btn-sm {
 		min-height: var(--tap);
-		padding: 0 var(--sp-7);
+		padding: 0 var(--btn-px-md);
 		font-size: 13.5px;
 		border-radius: 11px;
 		gap: var(--sp-3);

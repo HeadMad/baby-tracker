@@ -667,7 +667,7 @@
 		justify-content: center;
 		gap: var(--sp-2);
 		min-height: 30px;
-		padding: 0 var(--sp-3);
+		padding: 0 var(--btn-px-xs);
 		border-radius: var(--r-sm);
 		border: 1px solid var(--border);
 		background: var(--card2);
@@ -694,7 +694,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: var(--sp-1);
-		padding: 0 var(--sp-2);
+		padding: 0 var(--btn-px-xs);
 		min-height: 30px;
 		border: none;
 		background: transparent;
@@ -709,7 +709,7 @@
 	}
 	@media (max-width: 560px) {
 		.sel-btn {
-			padding: 0 var(--sp-2);
+			padding: 0 var(--sp-3);
 			min-width: 30px;
 		}
 		.sel-btn .lbl {
@@ -748,7 +748,7 @@
 		align-items: center;
 		gap: var(--sp-2);
 		min-height: 34px;
-		padding: 0 var(--sp-4);
+		padding: 0 var(--btn-px-sm);
 		border-radius: 999px;
 		background: var(--card);
 		border: 1px solid var(--border);
