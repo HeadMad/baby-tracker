@@ -1,0 +1,96 @@
+{
+  "name": "NotifyState",
+  "type": "store",
+  "framework": "svelte5-runes",
+  "description": "Внешние оповещения из той же ленты, что и колокольчик: бейдж на иконке, системное уведомление, снимок для фоновой проверки",
+  "imports": [
+    {
+      "name": "setBadge",
+      "from": "$lib/js/Badge/index.js"
+    },
+    {
+      "name": "clearBadge",
+      "from": "$lib/js/Badge/index.js"
+    },
+    {
+      "name": "* as push",
+      "from": "$lib/js/Push/index.js"
+    },
+    {
+      "name": "fmtT",
+      "from": "$lib/js/Date/index.js"
+    }
+  ],
+  "factory": {
+    "name": "createNotifyState",
+    "description": "Создать состояние оповещений; в приложении живёт один экземпляр в state/index.js"
+  },
+  "state": [
+    {
+      "name": "permission",
+      "type": "'granted'|'denied'|'default'|'unsupported'",
+      "readonly": true,
+      "description": "Разрешение на уведомления; 'unsupported' — Notification API нет"
+    },
+    {
+      "name": "missed",
+      "type": "number",
+      "readonly": true,
+      "description": "Пропущенных в ленте: то же число, что висит на бейдже иконки"
+    },
+    {
+      "name": "pending",
+      "type": "boolean",
+      "readonly": true,
+      "description": "Идёт запрос разрешения — кнопка в настройках неактивна"
+    },
+    {
+      "name": "enabled",
+      "type": "boolean",
+      "readonly": true,
+      "description": "Разрешение выдано: шторка и бейдж работают"
+    },
+    {
+      "name": "requestable",
+      "type": "boolean",
+      "readonly": true,
+      "description": "Разрешение ещё не спрашивали (после отказа кнопка бессмысленна)"
+    }
+  ],
+  "methods": [
+    {
+      "name": "init",
+      "description": "Прочитать разрешение и включить периодическую фоновую проверку, если оно уже выдано",
+      "arguments": [],
+      "returns": {
+        "type": "void",
+        "description": "Синхронно, побочных запросов к системе не делает"
+      }
+    },
+    {
+      "name": "enable",
+      "description": "Спросить разрешение и подписаться на рассылку (подписка ждёт VAPID-ключа); только из клика",
+      "arguments": [],
+      "returns": {
+        "type": "Promise<void>",
+        "description": "Резолвится после ответа системы"
+      }
+    },
+    {
+      "name": "sync",
+      "description": "Свести бейдж, снимок событий и уведомления в шторке со свежей лентой buildBellFeed",
+      "arguments": [
+        {
+          "name": "feed",
+          "type": "{missed: object[], upcoming: object[]}",
+          "description": "Результат buildBellFeed(db, now)"
+        }
+      ],
+      "returns": {
+        "type": "void",
+        "description": "Бейдж ставится только при изменении числа; снимок пишется не чаще раза в минуту"
+      }
+    }
+  ],
+  "usedBy": ["routes/+layout.svelte", "pages/SettingsPage"]
+}

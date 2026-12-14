@@ -1,0 +1,201 @@
+{
+  "name": "PushModule",
+  "type": "utility",
+  "framework": "vanilla-js",
+  "description": "Системные уведомления через service worker, push-подписка (ждёт сервер) и снимок событий для фоновой проверки",
+  "imports": [
+    {
+      "name": "base",
+      "from": "$app/paths"
+    }
+  ],
+  "constants": [
+    {
+      "name": "VAPID_PUBLIC_KEY",
+      "type": "string",
+      "description": "Публичный ключ сервера рассылки; пусто — Web Push выключен, работает только локальный показ уведомлений"
+    },
+    {
+      "name": "PUSH_ENDPOINT",
+      "type": "string",
+      "description": "Адрес, куда отправляется подписка; пусто — рассылки нет"
+    },
+    {
+      "name": "PERIODIC_TAG",
+      "type": "string",
+      "description": "Тег периодической фоновой проверки, тот же в sw.js"
+    },
+    {
+      "name": "NOTIFY_CACHE",
+      "type": "string",
+      "description": "Кэш снимка событий; sw.js не удаляет его при обновлении сборки"
+    }
+  ],
+  "exports": [
+    {
+      "name": "notificationsSupported",
+      "type": "function",
+      "description": "Умеет ли браузер показывать уведомления",
+      "arguments": [],
+      "returns": {
+        "type": "boolean",
+        "description": "true — Notification есть в window"
+      }
+    },
+    {
+      "name": "notificationPermission",
+      "type": "function",
+      "description": "Текущее разрешение на уведомления",
+      "arguments": [],
+      "returns": {
+        "type": "'granted'|'denied'|'default'|'unsupported'",
+        "description": "Состояние разрешения"
+      }
+    },
+    {
+      "name": "requestNotificationPermission",
+      "type": "function",
+      "description": "Спросить разрешение; на iOS только из клика пользователя",
+      "arguments": [],
+      "returns": {
+        "type": "Promise<'granted'|'denied'|'default'|'unsupported'>",
+        "description": "Ответ системы"
+      }
+    },
+    {
+      "name": "pushSupported",
+      "type": "function",
+      "description": "Есть ли Push API (нужен для рассылки с сервера)",
+      "arguments": [],
+      "returns": {
+        "type": "boolean",
+        "description": "true — можно подписываться"
+      }
+    },
+    {
+      "name": "serviceWorkerRegistration",
+      "type": "function",
+      "description": "Существующая регистрация service worker или новая",
+      "arguments": [],
+      "returns": {
+        "type": "Promise<ServiceWorkerRegistration|null>",
+        "description": "null, если воркер недоступен"
+      }
+    },
+    {
+      "name": "currentSubscription",
+      "type": "function",
+      "description": "Текущая push-подписка устройства",
+      "arguments": [],
+      "returns": {
+        "type": "Promise<PushSubscription|null>",
+        "description": "null — подписки нет или API недоступно"
+      }
+    },
+    {
+      "name": "subscribe",
+      "type": "function",
+      "description": "Подписаться на рассылку и отдать подписку на сервер; без VAPID-ключа no-op",
+      "arguments": [
+        {
+          "name": "vapidKey",
+          "type": "string",
+          "optional": true,
+          "default": "VAPID_PUBLIC_KEY",
+          "description": "Публичный ключ сервера"
+        }
+      ],
+      "returns": {
+        "type": "Promise<PushSubscription|null>",
+        "description": "Подписка или null, если push не настроен"
+      }
+    },
+    {
+      "name": "unsubscribe",
+      "type": "function",
+      "description": "Отписаться от рассылки",
+      "arguments": [],
+      "returns": {
+        "type": "Promise<boolean>",
+        "description": "true — подписка удалена"
+      }
+    },
+    {
+      "name": "show",
+      "type": "function",
+      "description": "Показать системное уведомление через service worker: висит в шторке и кликается",
+      "arguments": [
+        {
+          "name": "title",
+          "type": "string",
+          "description": "Заголовок — имя напоминания или приёма"
+        },
+        {
+          "name": "options",
+          "type": "object",
+          "optional": true,
+          "default": "{}",
+          "description": "{ body, tag, url }: текст, ключ склейки одинаковых уведомлений, куда вести по клику"
+        }
+      ],
+      "returns": {
+        "type": "Promise<boolean>",
+        "description": "false — нет разрешения или браузер отказал"
+      }
+    },
+    {
+      "name": "writeNotifySnapshot",
+      "type": "function",
+      "description": "Записать снимок ближайших событий, чтобы sw.js проверил их без приложения",
+      "arguments": [
+        {
+          "name": "snapshot",
+          "type": "{missed: number, items: Array<{id: string, title: string, body: string, at: number}>}",
+          "description": "Пропущенные и предстоящие события с абсолютным временем"
+        }
+      ],
+      "returns": {
+        "type": "Promise<boolean>",
+        "description": "true — снимок записан"
+      }
+    },
+    {
+      "name": "readNotifySnapshot",
+      "type": "function",
+      "description": "Прочитать снимок обратно (отладка и тесты)",
+      "arguments": [],
+      "returns": {
+        "type": "Promise<object|null>",
+        "description": "Снимок или null"
+      }
+    },
+    {
+      "name": "enablePeriodicSync",
+      "type": "function",
+      "description": "Включить периодическую фоновую проверку (Chromium/Android, установленное PWA)",
+      "arguments": [
+        {
+          "name": "tag",
+          "type": "string",
+          "optional": true,
+          "default": "PERIODIC_TAG",
+          "description": "Тег синхронизации"
+        }
+      ],
+      "returns": {
+        "type": "Promise<boolean>",
+        "description": "true — проверка зарегистрирована"
+      }
+    },
+    {
+      "name": "requestSweep",
+      "type": "function",
+      "description": "Попросить воркер проверить снимок прямо сейчас",
+      "arguments": [],
+      "returns": {
+        "type": "Promise<boolean>",
+        "description": "true — сообщение ушло в активный воркер"
+      }
+    }
+  ]
+}

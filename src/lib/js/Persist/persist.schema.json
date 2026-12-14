@@ -1,0 +1,39 @@
+{
+  "name": "PersistModule",
+  "type": "utility",
+  "framework": "vanilla-js",
+  "description": "Просит браузер не вычищать хранилище: navigator.storage.persist() при старте",
+  "imports": [],
+  "exports": [
+    {
+      "name": "storagePersisted",
+      "type": "function",
+      "description": "Хранилище уже persistent (браузер не будет чистить базу сам)",
+      "arguments": [],
+      "returns": {
+        "type": "Promise<boolean>",
+        "description": "false, если Storage API нет или браузер отказал"
+      }
+    },
+    {
+      "name": "ensurePersisted",
+      "type": "function",
+      "description": "Идемпотентно просит у браузера защищённое хранилище; вызывается один раз при старте приложения",
+      "arguments": [],
+      "returns": {
+        "type": "Promise<'granted'|'denied'|'unsupported'|'error'>",
+        "description": "Ответ браузера; 'unsupported' — API нет (старый браузер, SSR)"
+      }
+    },
+    {
+      "name": "storageEstimate",
+      "type": "function",
+      "description": "Занятое и доступное место для диагностики хранилища",
+      "arguments": [],
+      "returns": {
+        "type": "Promise<{usage: number, quota: number}>",
+        "description": "Байты; нули, если браузер не отвечает"
+      }
+    }
+  ]
+}

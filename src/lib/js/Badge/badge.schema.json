@@ -1,0 +1,45 @@
+{
+  "name": "BadgeModule",
+  "type": "utility",
+  "framework": "vanilla-js",
+  "description": "Красное число на иконке приложения через Badging API, с тихим отказом на неподдерживаемых платформах",
+  "imports": [],
+  "exports": [
+    {
+      "name": "badgesSupported",
+      "type": "function",
+      "description": "Есть ли navigator.setAppBadge в этом браузере",
+      "arguments": [],
+      "returns": {
+        "type": "boolean",
+        "description": "true — бейдж можно ставить"
+      }
+    },
+    {
+      "name": "setBadge",
+      "type": "function",
+      "description": "Поставить на иконку число непрочитанных; 0 снимает бейдж",
+      "arguments": [
+        {
+          "name": "count",
+          "type": "number",
+          "description": "Сколько показать; отрицательные и NaN считаются нулём"
+        }
+      ],
+      "returns": {
+        "type": "boolean",
+        "description": "false — API нет или браузер бросил исключение (не ломает экран)"
+      }
+    },
+    {
+      "name": "clearBadge",
+      "type": "function",
+      "description": "Снять бейдж совсем",
+      "arguments": [],
+      "returns": {
+        "type": "boolean",
+        "description": "false — API нет"
+      }
+    }
+  ]
+}

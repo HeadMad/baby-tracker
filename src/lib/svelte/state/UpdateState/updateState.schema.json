@@ -1,0 +1,60 @@
+{
+  "name": "UpdateState",
+  "type": "store",
+  "framework": "svelte5-runes",
+  "description": "Замечает скачанную новую сборку PWA и применяет её по кнопке: skip-waiting, controllerchange, reload",
+  "imports": [
+    {
+      "name": "base",
+      "from": "$app/paths"
+    }
+  ],
+  "factory": {
+    "name": "createUpdateState",
+    "description": "Создать состояние обновления; в приложении живёт один экземпляр в state/index.js"
+  },
+  "state": [
+    {
+      "name": "ready",
+      "type": "boolean",
+      "readonly": true,
+      "description": "Новая версия скачана и ждёт активации: показываем карточку в настройках и красную точку на иконке настроек"
+    },
+    {
+      "name": "busy",
+      "type": "boolean",
+      "readonly": true,
+      "description": "Идёт применение обновления: кнопка гаснет, повторный тап игнорируется"
+    }
+  ],
+  "methods": [
+    {
+      "name": "init",
+      "description": "Регистрирует sw.js, подписывается на updatefound и visibilitychange, запускает проверку раз в 30 минут. В dev-режиме выходит сразу",
+      "arguments": [],
+      "returns": {
+        "type": "Promise<void>",
+        "description": "Резолвится после попытки регистрации"
+      }
+    },
+    {
+      "name": "check",
+      "description": "Спросить у браузера, не появилась ли новая сборка на хостинге",
+      "arguments": [],
+      "returns": {
+        "type": "Promise<void>",
+        "description": "Ошибки офлайна глотаются"
+      }
+    },
+    {
+      "name": "apply",
+      "description": "Отпустить ожидающего воркера и перезагрузить страницу; страховочный reload через 3.5 с",
+      "arguments": [],
+      "returns": {
+        "type": "Promise<void>",
+        "description": "Резолвится, когда перезагрузка уже запущена"
+      }
+    }
+  ],
+  "usedBy": ["pages/SettingsPage", "features/AppTabBar", "routes/+layout.svelte"]
+}

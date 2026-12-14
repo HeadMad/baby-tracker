@@ -1,9 +1,10 @@
 <script>
 	import { onMount } from 'svelte';
-	import { base } from '$app/paths';
 	import '$lib/css/index.css';
-	import { trackerState, clockState, uiState } from '$lib/svelte/state/index.js';
+	import { trackerState, clockState, uiState, updateState, notifyState } from '$lib/svelte/state/index.js';
 	import { applyTheme, watchSystem } from '$lib/js/Theme/index.js';
+	import { ensurePersisted } from '$lib/js/Persist/index.js';
+	import { buildBellFeed } from '$lib/js/Notifications/index.js';
 	import { AppTabBar } from '$lib/svelte/features/index.js';
 	import ChildEditModal from '$lib/svelte/features/ChildEditModal/index.js';
 	import ParentEditModal from '$lib/svelte/features/ParentEditModal/index.js';
@@ -21,15 +22,29 @@
 		   по настройке ОС — это делает js/Theme, здесь только вызов */
 		applyTheme(trackerState.settings.theme);
 
-		// PWA: регистрируем service worker только в собранной версии
-		if ('serviceWorker' in navigator && import.meta.env.PROD) {
-			navigator.serviceWorker.register(`${base}/sw.js`, { scope: `${base}/` }).catch(() => {
-				/* офлайн-режим просто не включится — приложение продолжит работать */
-			});
-		}
+		/* PWA: просим браузер не вычищать IndexedDB, когда ему не хватит места.
+		   Без этого iOS/Android вправе удалить базу целиком, не спрашивая. */
+		ensurePersisted();
+
+		/* PWA: регистрация service worker и слежение за обновлениями сборки.
+		   Новая версия не подхватывается молча — она ждёт кнопки в настройках. */
+		updateState.init();
+
+		/* Внешние оповещения: бейдж на иконке и снимок событий для фоновой проверки */
+		notifyState.init();
 
 		return () => clockState.stop();
 	});
+
+	/* Одна лента на всё: колокольчик рисует buildBellFeed сам, а бейдж и системные
+	   уведомления считаются здесь по тому же списку — разойтись они не могут */
+	$effect(() => {
+		void clockState.now;
+		notifyState.sync(buildBellFeed(trackerState.db, clockState.now));
+	});
+
+	/* Красная точка у «Настроек» в нижней панели: там ждёт карточка об обновлении */
+	const badges = $derived(updateState.ready ? { settings: true } : {});
 
 	// системную тему могли переключить в ОС при открытом приложении
 	$effect(() => {
@@ -43,7 +58,7 @@
 	{@render children()}
 </main>
 
-<AppTabBar />
+<AppTabBar {badges} />
 <ToastHost />
 
 <!-- Оверлеи: одна точка правды в uiState, поэтому любые карточки и шапки

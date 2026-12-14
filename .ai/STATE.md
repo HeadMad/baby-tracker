@@ -1,30 +1,30 @@
 # AI State
 
-## Сделано (один родитель + страница профиля)
+## PWA: хранилище, оповещения, офлайн, обновление по запросу
 
-- **База v5**: `db.parent` — объект вместо `parents[]` и `activeParentId`. `migrate()` берёт первого
-  из старого списка, остальных отбрасывает; бэкапы v1–v4 и старый localStorage поднимаются как раньше.
-- **TrackerState**: `parent` + `updateParent(patch)` вместо `parents / activeParent / addParent /
-  removeParent / setActiveParent`. Дети по-прежнему списком, их добавление не менялось.
-- **Шапка**: у ребёнка меню как было (переключение, «Редактировать», «Добавить ребёнка»); у родителя
-  поповера больше нет — аватарка и имя стали ссылкой на `/parent/profile/`, шеврон справа говорит,
-  что это переход.
-- **Новая страница** `pages/ParentProfilePage` + маршрут `/parent/profile/`: аватарка 88px, имя,
-  статус, «Изменить профиль», ниже `UiSection` «Дети» — строки с возрастом, тап открывает
-  ChildEditModal. Header страницы — «Профиль» со стрелкой назад на `/parent/`.
-- **ParentEditModal** — только правка единственного профиля: ни «Добавить», ни «Удалить».
-- **UiState**: `openParent()` без аргументов; `editingId` теперь только про ребёнка.
-- Обновлены схемы, `docs/PROFILES.md`, `docs/HEADER.md`, `SettingsPage` (читает `parent`).
-
-## Проверено
-
-`svelte-check` — 0 ошибок (2 старых a11y в UiModal), `vite build` — ok. Playwright (390px): база v4
-с двумя родителями сворачивается в одного («Аня»), клик по имени в шапке ведёт в профиль, правка
-имени сохраняется в IndexedDB и переживает перезагрузку, «назад» возвращает на `/parent/`, меню детей
-не сломано. 320/390/430 — переполнений нет, кнопка 48px, строки 57px, таб «Родители» активен на
-подстранице, иконка-заглушка аватарки не приглушается шевроном.
-
-## Следующий шаг
-
-Шаринг ведения ребёнка ссылкой/QR: точка входа — строка ребёнка на странице родителя (кнопка
-«Доступ»), в `db` поле вида `child.share = { token, mode }`, затем раздел синхронизации в `docs/SYNC.md`.
+- **Хранилище**: `js/Persist` — `ensurePersisted()` в `+layout.svelte` при старте просит
+  `navigator.storage.persist()`, чтобы iOS/Android не чистили IndexedDB сами. Идемпотентно.
+- **Бейдж**: `js/Badge` (`setAppBadge`, тихий отказ). Число ставит `NotifyState.sync(feed)`
+  из `+layout.svelte` по той же ленте `buildBellFeed`, что рисует колокольчик — только при
+  смене числа. iOS: только домашний экран + разрешение на уведомления.
+- **Вне приложения**: `js/Push` + `NotifyState`. Раз в минуту в кэш `malysh-notify` пишется
+  снимок событий на 48 ч; `sw.js` по `periodicsync` (Chromium/Android) показывает наступившее
+  (окно свежести 3 ч) и ставит бейдж. Пока приложение свёрнуто — `showNotification` из окна.
+  Настоящий Web Push готов в клиенте (`subscribe`, `push`, `notificationclick`), но ждёт
+  сервер: `VAPID_PUBLIC_KEY` / `PUSH_ENDPOINT` в `js/Push/push.js` пусты.
+- **Офлайн**: навигация в `sw.js` стала cache-first + обновление HTML в фоне + таймаут 4 с на
+  первый запуск. Слабый интернет больше не держит пустой экран.
+- **Обновление**: из `install` убран `skipWaiting` — воркер ждёт. `vite.config.js` подставляет
+  `__BUILD_ID__` (хеш из `_app/version.json`) в `sw.js` и имя кэша, иначе браузер не увидел бы
+  выкладку. `state/UpdateState`: `updatefound` → `ready`, проверка при старте/фокусе/30 мин,
+  `apply()` → skip-waiting → `controllerchange` → reload (страховка 3.5 с).
+- **Интерфейс**: карточка «Вышла новая версия» вверху `/settings/`; `AppTabBar` понимает
+  `badges[tab] = true` (точка без числа) — точка у «Настроек» из `+layout.svelte`. Раздел
+  «Уведомления» в настройках: разрешение и кнопка «Включить».
+- **Файлы**: новые `js/Persist`, `js/Badge`, `js/Push`, `state/UpdateState`, `state/NotifyState`,
+  `docs/PWA.md`; правились `static/sw.js`, `vite.config.js`, `+layout.svelte`, `AppTabBar`,
+  `SettingsPage`, `state/index.js`, `CLAUDE.md`.
+- **Проверено**: `npm run build` (BUILD_ID подставляется), `node --check` для `sw.js`,
+  `npm run check` — 0 ошибок (2 старых предупреждения UiModal/UiSheet).
+- **Следующий шаг**: проверить на живом устройстве — Android (бейдж + periodicsync),
+  iOS (бейдж после разрешения, карточка обновления). Ветку `docs/SYNC.md` не трогали.

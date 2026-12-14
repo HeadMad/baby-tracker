@@ -3,6 +3,11 @@
 	import { base } from '$app/paths';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 
+	/**
+	 * Значки на иконках: `badges[tab] = число` — счётчик непрочитанного,
+	 * `badges[tab] = true` — просто красная точка (есть что-то важное, но считать нечего:
+	 * так помечаются настройки, когда внутри ждёт карточка обновления).
+	 */
 	let { badges = {} } = $props();
 
 	const tabs = [
@@ -35,7 +40,11 @@
 			>
 				<UiIcon name={tab.icon} size={23} />
 				<span>{tab.label}</span>
-				{#if badges[tab.value] > 0}<em class="dot">{badges[tab.value]}</em>{/if}
+				{#if badges[tab.value] === true}
+					<em class="dot flag" aria-label="Есть важное"></em>
+				{:else if badges[tab.value] > 0}
+					<em class="dot">{badges[tab.value]}</em>
+				{/if}
 			</a>
 		{/each}
 	</div>
@@ -94,5 +103,13 @@
 		font-style: normal;
 		display: grid;
 		place-items: center;
+	}
+	/* Точка без числа: тот же угол, но меньше — иначе она читается как «один» */
+	.dot.flag {
+		width: 9px;
+		height: 9px;
+		min-width: 9px;
+		padding: 0;
+		transform: translateX(16px);
 	}
 </style>

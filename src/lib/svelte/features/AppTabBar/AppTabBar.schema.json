@@ -2,7 +2,7 @@
   "name": "AppTabBar",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Bottom navigation bar for main app sections",
+  "description": "Нижняя панель разделов: значки-счётчики и красная точка «есть важное» (обновление сборки)",
   "imports": [
     {
       "name": "page",
@@ -20,10 +20,10 @@
   "props": [
     {
       "name": "badges",
-      "type": "object",
+      "type": "Record<'child'|'parent'|'diary'|'settings', number|true>",
       "required": false,
       "defaultValue": {},
-      "description": "Bottom navigation bar for main app sections"
+      "description": "Значки на иконках: число — счётчик непрочитанного, true — просто красная точка без числа (настройки с карточкой обновления)"
     }
   ],
   "reads": [

@@ -3,7 +3,7 @@
 ## 1. Context Economy Protocol (CRITICAL)
 - **Session Start**: Read ONLY `CLAUDE.md`, `.ai/STATE.md`, `.ai/MAP.md`. Do NOT run `find`, `ls -R`, or read `package-lock.json` / `static/`.
 - **Contract-First**: Read `*.schema.json` to understand API/store/component contracts. Open `.js`/`.svelte` source files ONLY when editing them.
-- **Documentation**: Open `docs/` files strictly one by one, only when relevant (`MODULES.md`, `HEADER.md`, `PROFILES.md`, `SYNC.md`, `TASKS.md`, `ARCHITECTURE.md`).
+- **Documentation**: Open `docs/` files strictly one by one, only when relevant (`MODULES.md`, `HEADER.md`, `PROFILES.md`, `SYNC.md`, `TASKS.md`, `PWA.md`, `ARCHITECTURE.md`).
 - **Terminal & Git**: Run `npm run ai:sync && npm run check | tail -n 20` before commit. Update `.ai/STATE.md` before pushing.
 
 ## 2. Atomic Architecture & Layering Rules
