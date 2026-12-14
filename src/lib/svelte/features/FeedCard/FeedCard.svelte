@@ -7,12 +7,12 @@
 	 * Бутылочка: радиокнопки содержимого, объём — contenteditable (цифры, до 4 знаков),
 	 * пресеты 60/90/120, сверху — плашка о последнем кормлении бутылочкой.
 	 *
-	 * Способ кормления переключает кнопка в шапке блока (aside), а не табы в теле: табы съедали
-	 * строку над содержимым, а режим нужно видеть и у свёрнутой карточки. Надпись на кнопке
-	 * называет то, куда она ведёт, — чем кормят сейчас, видно по самому телу.
+	 * Способ кормления переключают две плашки-сегмента над содержимым. Плашки без обводки —
+	 * только фон: невыбранная на --card2, выбранная на --accent-strong.
 	 */
 	import UiCard from '$lib/svelte/ui/UiCard/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
+	import UiSegmented from '$lib/svelte/ui/UiSegmented/index.js';
 	import UiTimer from '$lib/svelte/ui/UiTimer/index.js';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import { trackerState, toastState } from '$lib/svelte/state/index.js';
@@ -29,8 +29,6 @@
 	const VOL_STEP = 10;
 
 	let mode = $state('breast');
-	/* Кнопка в шапке подписана тем режимом, в который переключит */
-	const nextMode = $derived(mode === 'breast' ? 'bottle' : 'breast');
 	let volume = $state(90);
 	let content = $state('milk');
 
@@ -219,10 +217,6 @@
 		}
 	}
 
-	function switchMode() {
-		mode = nextMode;
-	}
-
 	function saveBottle() {
 		if (volume <= 0) {
 			toastState.push('Укажите объём бутылочки', 'warn');
@@ -235,22 +229,16 @@
 </script>
 
 <UiCard title={title} icon="breast" collapsible {cardId} info={moduleInfo('feed')}>
-	{#snippet aside({ collapsed })}
-		<!-- У свёрнутой карточки тела не видно: переключение сменило бы режим молча. Пусть сначала
-		     развернут — тап по названию блока -->
-		{#if !collapsed}
-			<button
-				type="button"
-				class="mode-switch"
-				onclick={switchMode}
-				title={nextMode === 'bottle' ? 'Переключить на бутылочку' : 'Переключить на грудь'}
-				aria-label={nextMode === 'bottle' ? 'Переключить на бутылочку' : 'Переключить на грудь'}
-			>
-				<span class="mode-switch-icon"><UiIcon name={nextMode} size={15} /></span>
-				<span class="mode-switch-label">{nextMode === 'bottle' ? 'Бутылочка' : 'Грудь'}</span>
-			</button>
-		{/if}
-	{/snippet}
+	<div class="modes">
+		<UiSegmented
+			bind:value={mode}
+			ariaLabel="Способ кормления"
+			options={[
+				{ value: 'breast', label: 'Грудь', icon: 'breast' },
+				{ value: 'bottle', label: 'Бутылочка', icon: 'bottle' }
+			]}
+		/>
+	</div>
 
 	{#if mode === 'breast'}
 		<div class="sides">
@@ -387,56 +375,31 @@
 
 <style>
 	/* ── Переключатель способа кормления ── */
-	/* Живёт в шапке: в теле — только таймеры или форма. Подпись называет то, куда кнопка ведёт:
-	   текущий режим виден по самому телу. Ширину не фиксируем — правая часть шапки прижата
-	   к краю, поэтому смена слова двигает только левый край кнопки, а не название блока */
-	.mode-switch {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: var(--sp-2);
-		min-height: 30px;
-		padding: 0 var(--sp-3);
+	/* Две плашки над содержимым. Без обводки — только фон: невыбранная на --card2, выбранная
+	   на --accent-strong. Общий `.seg` рисует ещё и подложку-корыто вокруг обеих плашек; здесь
+	   она лишняя: тело карточки само лежит на --card, третий уровень вложенности читался бы
+	   как отдельный блок. Отступ снизу задаёт .modes — ток же воздух, что и внутри тела */
+	.modes {
+		margin-bottom: var(--sp-6);
+	}
+	.modes :global(.seg) {
+		margin-bottom: 0;
+		padding: 0;
+		gap: var(--sp-3);
 		background: transparent;
-		border: 1px solid var(--border);
+	}
+	.modes :global(.seg button) {
+		background: var(--card2);
+		border: none;
 		border-radius: var(--r-pill);
 		color: var(--dim);
-		font-size: var(--fs-xs);
-		font-weight: 700;
-		white-space: nowrap;
-		cursor: pointer;
-		-webkit-tap-highlight-color: transparent;
 		transition:
 			background var(--dur-fast) ease,
-			color var(--dur-fast) ease,
-			border-color var(--dur-fast) ease;
+			color var(--dur-fast) ease;
 	}
-	.mode-switch:hover {
-		color: var(--text);
-	}
-	.mode-switch:active {
-		background: var(--accent-soft);
-		border-color: var(--accent);
-		color: var(--accent);
-	}
-	/* В узкой шапке иконка рядом с подписью выдавливает название блока в многоточие:
-	   до 360px остаётся она одна (бутылочка или грудь), с 360px — только слово */
-	.mode-switch-icon {
-		display: none;
-		place-items: center;
-	}
-	@media (max-width: 359px) {
-		.mode-switch {
-			min-width: 32px;
-			min-height: 32px;
-			padding: 0;
-		}
-		.mode-switch-icon {
-			display: grid;
-		}
-		.mode-switch-label {
-			display: none;
-		}
+	.modes :global(.seg button.active) {
+		background: var(--accent-strong);
+		color: var(--on-accent);
 	}
 
 	/* ── Плитки груди ── */
