@@ -1,0 +1,58 @@
+{
+  "name": "ParentProfilePage",
+  "type": "page",
+  "svelteVersion": 5,
+  "description": "Личная страница владельца устройства: аватарка крупно, имя, статус, кнопка правки профиля и список детей; открывается кликом по аватарке или имени в шапке экрана родителя",
+  "imports": [
+    {
+      "name": "base",
+      "from": "$app/paths"
+    },
+    {
+      "name": "goto",
+      "from": "$app/navigation"
+    },
+    {
+      "name": "AppHeader",
+      "from": "$lib/svelte/features/AppHeader/index.js"
+    },
+    {
+      "name": "UiAvatar",
+      "from": "$lib/svelte/ui/UiAvatar/index.js"
+    },
+    {
+      "name": "UiButton",
+      "from": "$lib/svelte/ui/UiButton/index.js"
+    },
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/UiIcon/index.js"
+    },
+    {
+      "name": "UiSection",
+      "from": "$lib/svelte/ui/UiSection/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "uiState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "ageLabel",
+      "from": "$lib/js/Format/index.js"
+    }
+  ],
+  "props": [],
+  "reads": [
+    "trackerState.parent",
+    "trackerState.children"
+  ],
+  "writes": [
+    "uiState.openParent()",
+    "uiState.openChild(id)"
+  ],
+  "rendered": "AppHeader с заголовком «Профиль» и возвратом на /parent/; карточка-герой (UiAvatar 88, имя, статус, UiButton «Изменить профиль»); UiSection «Дети» со строками-кнопками, каждая открывает ChildEditModal"
+}

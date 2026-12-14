@@ -2,7 +2,7 @@
   "name": "createTrackerState",
   "type": "state-utility",
   "svelteVersion": 5,
-  "description": "Single source of truth for tracker state and IndexedDB sync",
+  "description": "Single source of truth for tracker state and IndexedDB sync; один родитель, несколько детей",
   "imports": [
     {
       "name": "COLL",
@@ -65,6 +65,10 @@
         "type": "object|null",
         "description": "Single source of truth for tracker state and localStorage sync"
       },
+      "parent": {
+        "type": "object",
+        "description": "Владелец устройства: один профиль на приложение, без списка и без переключения"
+      },
       "addChild": {
         "type": "function",
         "description": "Single source of truth for tracker state and localStorage sync"
@@ -73,35 +77,15 @@
         "type": "function",
         "description": "Single source of truth for tracker state and localStorage sync"
       },
+      "updateParent": {
+        "type": "function",
+        "description": "Обновить свой профиль: name, status, avatar; id не нужен — профиль один"
+      },
       "removeChild": {
         "type": "function",
         "description": "Single source of truth for tracker state and localStorage sync"
       },
       "setActiveChild": {
-        "type": "function",
-        "description": "Single source of truth for tracker state and localStorage sync"
-      },
-      "parents": {
-        "type": "object[]",
-        "description": "Single source of truth for tracker state and localStorage sync"
-      },
-      "activeParent": {
-        "type": "object|null",
-        "description": "Single source of truth for tracker state and localStorage sync"
-      },
-      "addParent": {
-        "type": "function",
-        "description": "Single source of truth for tracker state and localStorage sync"
-      },
-      "updateParent": {
-        "type": "function",
-        "description": "Single source of truth for tracker state and localStorage sync"
-      },
-      "removeParent": {
-        "type": "function",
-        "description": "Single source of truth for tracker state and localStorage sync"
-      },
-      "setActiveParent": {
         "type": "function",
         "description": "Single source of truth for tracker state and localStorage sync"
       },

@@ -30,7 +30,7 @@
 	const settings = $derived(trackerState.settings);
 	const auth = $derived(trackerState.auth);
 	const kids = $derived(trackerState.children);
-	const adults = $derived(trackerState.parents);
+	const parent = $derived(trackerState.parent);
 
 	/** Пункты меню: куда идём и что там внутри. Имена профилей — вместо счётчика «3» */
 	const items = $derived([
@@ -44,7 +44,7 @@
 			href: `${base}/settings/parents/`,
 			icon: 'mom',
 			label: 'Родители',
-			meta: adults.length ? adults.map((p) => p.name).join(', ') : 'карточки и их порядок'
+			meta: parent?.name || 'карточки и их порядок'
 		},
 		{
 			href: `${base}/settings/tools/`,

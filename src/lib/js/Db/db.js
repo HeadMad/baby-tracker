@@ -4,11 +4,16 @@
  * Что изменилось относительно v1:
  *   • несколько детей (children[]) вместо одного babyName;
  *   • родители как список (parents[]) вместо единственной «мамы»: папа, бабушка,
- *     дедушка — равноправные роли;
+ *     дедушка — равноправные роли (v5 отменил это, см. ниже);
  *   • раскладка модулей (layout) с порядком, свитчерами и настройками;
  *   • авторизация (auth) как заготовка под синхронизацию.
  *
  * Ключ не менялся с переезда на IndexedDB — старая база поднимается через migrate().
+ *
+ * v5: взрослый в приложении один — это владелец устройства, а не список ролей.
+ * Поэтому `parent` — объект, а не `parents[]`, и нет `activeParentId`: переключаться
+ * не на кого. Детей по-прежнему несколько, и ведение каждого можно будет
+ * поделить ссылкой или QR-кодом — это следующий шаг, текущий контракт его не блокирует.
  */
 
 import { uid } from '../Id/id.js';
@@ -20,7 +25,7 @@ import { TOOL_ORDER, normalizeToolsOff, normalizeToolsOrder } from '../Tools/too
 
 export const DB_KEY = 'baby_tracker_db_v1';
 /* v4: у напоминания появился moduleId — список живёт в модуле, а не на странице */
-export const DB_VERSION = 4;
+export const DB_VERSION = 5;
 
 /** Коллекции событий базы */
 export const COLL = {
@@ -169,13 +174,12 @@ export function defaultParent() {
 /** Пустая база */
 export function defaultDb() {
 	const child = defaultChild();
-	const parent = defaultParent();
 	return {
 		version: DB_VERSION,
 		children: [child],
 		activeChildId: child.id,
-		parents: [parent],
-		activeParentId: parent.id,
+		/* v5: владелец устройства один, поэтому объект, а не список профилей */
+		parent: defaultParent(),
 		auth: { status: 'guest', method: null, email: null, codeSentAt: null },
 		settings: {
 			theme: 'dark',
@@ -446,15 +450,12 @@ export function migrate(raw) {
 			? src.activeChildId
 			: children[0].id;
 
-	/* --- родители --- */
+	/* --- родитель: один на приложение ---
+	   v5: parents[] свернулся в parent. Старая база и бэкап приходят со списком —
+	   берём первого, остальных отбрасываем: второго взрослого в приложении больше нет. */
 	const rawParents = Array.isArray(src.parents) ? src.parents : [];
-	const parents = rawParents.map((p) => cleanParent(p)).filter(Boolean);
-	if (!parents.length) parents.push(db.parents[0]);
-	db.parents = parents;
-	db.activeParentId =
-		typeof src.activeParentId === 'string' && parents.some((p) => p.id === src.activeParentId)
-			? src.activeParentId
-			: parents[0].id;
+	const rawParent = src.parent && typeof src.parent === 'object' ? src.parent : rawParents[0];
+	db.parent = cleanParent(rawParent, db.parent.id) || db.parent;
 
 	/* --- авторизация --- */
 	const a = src.auth && typeof src.auth === 'object' ? src.auth : {};

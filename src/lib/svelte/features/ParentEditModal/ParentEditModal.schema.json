@@ -2,7 +2,7 @@
   "name": "ParentEditModal",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Parent profile edit modal component",
+  "description": "Модалка единственного профиля родителя: имя, статус, аватарка. Без создания и удаления — второй профиль в приложении не предусмотрен",
   "imports": [
     {
       "name": "UiModal",
@@ -41,5 +41,11 @@
       "description": "Parent profile edit modal component",
       "isEvent": true
     }
+  ],
+  "reads": [
+    "trackerState.parent"
+  ],
+  "writes": [
+    "trackerState.updateParent({ name, status, avatar })"
   ]
 }

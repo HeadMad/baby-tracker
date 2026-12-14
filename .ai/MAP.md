@@ -2,7 +2,7 @@
 
 ## src/lib/js/
 - `Date/` (`date.js`) — Pure date and time utility functions
-- `Db/` (`db.js`) — Storage contract v3: records, default DB, sanitizers, and migrators
+- `Db/` (`db.js`) — Storage contract v5: один родитель и несколько детей, records, default DB
 - `Diary/` (`diary.js`) — Builds sorted daily event stream with calculated durations
 - `Fold/` (`fold.js`) — Module card collapse state persisted across reloads
 - `Format/` (`format.js`) — Formatting numbers and durations for ru-RU interface
@@ -24,7 +24,7 @@
 - `ClockState/` (`clockState.svelte.js`) — Unified ticking timestamp for active timers
 - `NoiseState/` (`noiseState.svelte.js`) — Audio generator state management over Web Audio, settings persisted in IndexedDB
 - `ToastState/` (`toastState.svelte.js`) — Toast notification queue manager
-- `TrackerState/` (`trackerState.svelte.js`) — Single source of truth for tracker state and IndexedDB sync
+- `TrackerState/` (`trackerState.svelte.js`) — Single source of truth for tracker state and IndexedDB sync; один родитель
 - `UiState/` (`uiState.svelte.js`) — Transient UI state for open menus, active tabs, and modals
 
 ## src/lib/svelte/ui/
@@ -73,7 +73,7 @@
 - `ModuleSettingsHost/` (`ModuleSettingsHost.svelte`) — Host container for module settings modal
 - `NoiseMenu/` (`NoiseMenu.svelte`) — Инструмент шапки: белый шум — круглая кнопка и поповер с видом, громкостью
 - `NotesCard/` (`NotesCard.svelte`) — Mom notes list tracking card component
-- `ParentEditModal/` (`ParentEditModal.svelte`) — Parent profile edit modal component
+- `ParentEditModal/` (`ParentEditModal.svelte`) — Модалка единственного профиля родителя: имя, статус, аватарка
 - `RemindersCard/` (`RemindersCard.svelte`) — Reminders module card component
 - `SleepCard/` (`SleepCard.svelte`) — Sleep card: compact full-bleed sky scene (orb under the header, one bottom row
 - `SymptomsCard/` (`SymptomsCard.svelte`) — Symptoms and mood quick logging card
@@ -88,6 +88,7 @@
 - `DiaryPage/` (`DiaryPage.svelte`) — Diary screen for viewing and filtering events
 - `ModuleBuilderPage/` (`ModuleBuilderPage.svelte`) — Конструктор нового модуля блока: превью карточки, вид модуля радиокнопками
 - `ModulesSettingsPage/` (`ModulesSettingsPage.svelte`) — Конструктор модулей одного блока (дети или родители)
+- `ParentProfilePage/` (`ParentProfilePage.svelte`) — Личная страница владельца устройства: аватарка крупно, имя, статус, кнопка
 - `ParentsPage/` (`ParentsPage.svelte`) — Parents profile management screen
 - `SettingsPage/` (`SettingsPage.svelte`) — Меню настроек: три смысловых блока-карточки `UiSection` — «Что настроить»
 - `ToolsSettingsPage/` (`ToolsSettingsPage.svelte`) — Настройка инструментов шапки: тот же интерфейс, что у блоков модулей
@@ -98,6 +99,7 @@
 - `diary/+page.svelte`
 - `mom/+page.svelte`
 - `parent/+page.svelte`
+- `parent/profile/+page.svelte`
 - `settings/+page.svelte`
 - `settings/children/+page.svelte`
 - `settings/children/new/+page.svelte`

@@ -48,7 +48,7 @@ function isTaken(logs, medId, owner, day) {
 }
 
 function ownerName(db, med, owner) {
-	if (owner === 'parent') return db.parents?.[0]?.name || 'Родитель';
+	if (owner === 'parent') return db.parent?.name || 'Родитель';
 	const child = (db.children || []).find((c) => c.id === med.childId);
 	return child?.name || 'Малыш';
 }

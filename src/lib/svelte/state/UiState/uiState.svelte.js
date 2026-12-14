@@ -16,7 +16,7 @@ export default function createUiState() {
 	/** 'child' | 'parent' | 'auth' | null */
 	let modal = $state(null);
 
-	/** id редактируемого ребёнка/родителя; null — создание нового */
+	/** id редактируемого ребёнка; null — создание нового. У родителя профиль один, ему id не нужен */
 	let editingId = $state(null);
 
 	const openModuleSettings = (id) => {
@@ -32,8 +32,9 @@ export default function createUiState() {
 		modal = 'child';
 	};
 
-	const openParent = (id = null) => {
-		editingId = id;
+	/* Родитель один на приложение: открывать нечего, кроме собственного профиля */
+	const openParent = () => {
+		editingId = null;
 		modal = 'parent';
 	};
 

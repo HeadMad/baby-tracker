@@ -42,7 +42,7 @@
       "name": "scope",
       "type": "'child'|'parent'",
       "required": false,
-      "description": "Чей профиль слева: ребёнок или родитель",
+      "description": "Чей профиль слева: у ребёнка клик открывает переключение профилей, у родителя ведёт на /parent/profile/",
       "defaultValue": "'child'"
     },
     {
@@ -79,6 +79,6 @@
   "reads": [
     "trackerState.toolsOn",
     "trackerState.activeChild",
-    "trackerState.activeParent"
+    "trackerState.parent"
   ]
 }

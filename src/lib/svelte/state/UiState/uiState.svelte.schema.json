@@ -26,7 +26,7 @@
       },
       "editingId": {
         "type": "string|null",
-        "description": "Transient UI state for open menus, active tabs, and modals"
+        "description": "id редактируемого ребёнка; null — создание нового. Родителю id не нужен: профиль один"
       },
       "openChild": {
         "type": "function",
@@ -34,7 +34,8 @@
       },
       "openParent": {
         "type": "function",
-        "description": "Transient UI state for open menus, active tabs, and modals"
+        "parameters": [],
+        "description": "Открыть единственный профиль родителя — без аргументов"
       },
       "openAuth": {
         "type": "function",
@@ -42,10 +43,6 @@
       },
       "close": {
         "type": "function",
-        "description": "Transient UI state for open menus, active tabs, and modals"
-      },
-      "moduleSettingsId": {
-        "type": "string|null",
         "description": "Transient UI state for open menus, active tabs, and modals"
       }
     }

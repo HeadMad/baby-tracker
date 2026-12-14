@@ -1,0 +1,14 @@
+{
+  "name": "+page (/parent/profile/)",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "/parent/profile/ — страница владельца устройства, открывается кликом по аватарке или имени в шапке /parent/. Рендерит ParentProfilePage.",
+  "imports": [
+    {
+      "name": "ParentProfilePage",
+      "from": "$lib/svelte/pages/index.js"
+    }
+  ],
+  "props": [],
+  "rendered": "<ParentProfilePage />"
+}

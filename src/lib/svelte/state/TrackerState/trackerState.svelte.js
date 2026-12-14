@@ -123,50 +123,25 @@ export default function createTrackerState() {
 	}
 
 	/* ══════════════════════════════════════════════════════════
-	   Родители (без «мамы по умолчанию»)
+	   Родитель — владелец устройства, один на приложение
 	   ══════════════════════════════════════════════════════════ */
 
-	const parents = $derived(db.parents);
-	const activeParent = $derived(db.parents.find((p) => p.id === db.activeParentId) || db.parents[0] || null);
+	const parent = $derived(db.parent);
 
-	function setActiveParent(id) {
-		if (!db.parents.some((p) => p.id === id)) return;
-		db.activeParentId = id;
+	/**
+	 * Обновить профиль владельца устройства.
+	 *
+	 * Дети — список, взрослый — один объект: обновлять всегда есть кого только одного,
+	 * поэтому id в аргументах не нужен, а второго профиля просто не существует.
+	 */
+	function updateParent(patch = {}) {
+		const p = db.parent;
+		if (!p) return;
+		if (typeof patch.name === 'string') p.name = patch.name.trim().slice(0, 40) || p.name;
+		if (typeof patch.status === 'string') p.status = patch.status.trim().slice(0, 24);
+		if (typeof patch.avatar === 'string') p.avatar = patch.avatar;
+		touch(p);
 		persist();
-	}
-
-	function addParent({ name = 'Родитель', status = '', avatar = '' } = {}) {
-		const id = uid();
-		db.parents.push({
-			id,
-			name: String(name || 'Родитель').trim().slice(0, 40) || 'Родитель',
-			// статус — свободный текст: «Мама», «Бабушка», «Няня»; пусто — не подписываем
-			status: String(status || '').trim().slice(0, 24),
-			avatar: typeof avatar === 'string' ? avatar : '',
-			updatedAt: nowIso()
-		});
-		persist();
-		return id;
-	}
-
-	function updateParent(id, patch = {}) {
-		const parent = db.parents.find((p) => p.id === id);
-		if (!parent) return;
-		if (typeof patch.name === 'string') parent.name = patch.name.trim().slice(0, 40) || parent.name;
-		if (typeof patch.status === 'string') parent.status = patch.status.trim().slice(0, 24);
-		if (typeof patch.avatar === 'string') parent.avatar = patch.avatar;
-		touch(parent);
-		persist();
-	}
-
-	function removeParent(id) {
-		if (db.parents.length <= 1) return false;
-		const idx = db.parents.findIndex((p) => p.id === id);
-		if (idx === -1) return false;
-		db.parents.splice(idx, 1);
-		if (db.activeParentId === id) db.activeParentId = db.parents[0].id;
-		persist();
-		return true;
 	}
 
 	/* ══════════════════════════════════════════════════════════
@@ -1042,17 +1017,11 @@ export default function createTrackerState() {
 		removeChild,
 		setActiveChild,
 
-		/* родители */
-		get parents() {
-			return parents;
+		/* родитель: один на приложение */
+		get parent() {
+			return parent;
 		},
-		get activeParent() {
-			return activeParent;
-		},
-		addParent,
 		updateParent,
-		removeParent,
-		setActiveParent,
 
 		/* авторизация */
 		get auth() {

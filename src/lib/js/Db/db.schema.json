@@ -2,7 +2,7 @@
   "name": "DbModule",
   "type": "utility",
   "framework": "vanilla-js",
-  "description": "Storage contract v3: records, default DB, sanitizers, and migrators",
+  "description": "Storage contract v5: один родитель и несколько детей, records, default DB, sanitizers, migrators",
   "constants": [
     {
       "name": "DB_KEY",
@@ -12,7 +12,7 @@
     {
       "name": "DB_VERSION",
       "type": "number",
-      "description": "Storage contract v3: records, default DB, sanitizers, and migrators"
+      "description": "Версия контракта хранилища: 5 — родитель один (parent вместо parents[])"
     },
     {
       "name": "COLL",
