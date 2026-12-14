@@ -59,6 +59,6 @@
     }
   ],
   "sideEffects": [
-    "запись в localStorage по ключу baby_tracker_folded_v1"
+    "запись в IndexedDB по ключу baby_tracker_folded_v1"
   ]
 }

@@ -131,7 +131,7 @@
 				<span class="dot"></span>
 				<div>
 					<strong>Только это устройство</strong>
-					<p class="muted">Данные в localStorage, сети нет</p>
+					<p class="muted">Данные в IndexedDB браузера, сети нет</p>
 				</div>
 			</div>
 			<UiButton variant="soft" icon="shield" block onclick={() => uiState.openAuth()}>

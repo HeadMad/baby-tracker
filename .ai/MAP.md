@@ -9,21 +9,22 @@
 - `Gender/` (`gender.js`) — Пол ребёнка и словоформы по нему: 'm' | 'f' | '' плюс выбор мужской/женской
 - `Icons/` (`icons.js`) — Lucide-style SVG icon registry (24x24, stroke=currentColor)
 - `Id/` (`id.js`) — Unique record ID generator
+- `Idb/` (`idb.js`) — Low-level IndexedDB wrapper: single key-value store, no-op outside the browser
 - `Image/` (`image.js`) — Local profile image processor: canvas compression and data URL
 - `Modules/` (`modules.js`) — Реестр типов модулей и видов для конструктора: включение модуля — свитчером
 - `Noise/` (`noise.js`) — Web Audio sound generator: white/pink/brown noise and heartbeat
 - `Notifications/` (`notifications.js`) — Notification feed for the header bell: missed and upcoming events from
 - `Report/` (`report.js`) — Plain text pediatrician report generator for N days
 - `Stats/` (`stats.js`) — Numeric data series for reports charts grouped by module type
-- `Storage/` (`storage.js`) — Safe localStorage wrapper with quota handling
+- `Storage/` (`storage.js`) — Синхронный фасад над IndexedDB: кэш в памяти плюс очередь записи, разовый
 - `Theme/` (`theme.js`) — Theme manager: dark, light, and system mode persistence
 - `Tools/` (`tools.js`) — Header tools registry: white noise and notifications bell — order
 
 ## src/lib/svelte/state/
 - `ClockState/` (`clockState.svelte.js`) — Unified ticking timestamp for active timers
-- `NoiseState/` (`noiseState.svelte.js`) — Audio generator state management over Web Audio
+- `NoiseState/` (`noiseState.svelte.js`) — Audio generator state management over Web Audio, settings persisted in IndexedDB
 - `ToastState/` (`toastState.svelte.js`) — Toast notification queue manager
-- `TrackerState/` (`trackerState.svelte.js`) — Single source of truth for tracker state and localStorage sync
+- `TrackerState/` (`trackerState.svelte.js`) — Single source of truth for tracker state and IndexedDB sync
 - `UiState/` (`uiState.svelte.js`) — Transient UI state for open menus, active tabs, and modals
 
 ## src/lib/svelte/ui/

@@ -15,11 +15,27 @@ const NOISE_KEY = 'baby_tracker_noise_v1';
 let engine = null;
 
 export default function createNoiseState() {
-	const saved = readJson(NOISE_KEY) || {};
-	let kind = $state(['white', 'pink', 'brown'].includes(saved.kind) ? saved.kind : 'white');
-	let volume = $state(typeof saved.volume === 'number' ? saved.volume : 0.6);
+	let kind = $state('white');
+	let volume = $state(0.6);
 	let playing = $state(false);
 	let supported = $state(true);
+
+	/** Настройки уже подняты из хранилища */
+	let loaded = false;
+
+	/**
+	 * Поднять вид шума и громкость из IndexedDB.
+	 *
+	 * Вызывается из корневого layout после `hydrateStorage()`, до первой отрисовки: иначе плеер
+	 * стартовал бы с дефолтом и первое же действие перезаписало бы им сохранённые настройки.
+	 */
+	function hydrate() {
+		if (loaded) return;
+		loaded = true;
+		const saved = readJson(NOISE_KEY) || {};
+		if (['white', 'pink', 'brown'].includes(saved.kind)) kind = saved.kind;
+		if (typeof saved.volume === 'number') volume = saved.volume;
+	}
 
 	function ensure() {
 		if (engine) return engine;
@@ -74,6 +90,7 @@ export default function createNoiseState() {
 	}
 
 	return {
+		hydrate,
 		get kind() {
 			return kind;
 		},

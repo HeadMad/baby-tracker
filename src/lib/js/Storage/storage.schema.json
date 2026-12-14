@@ -2,92 +2,143 @@
   "name": "StorageModule",
   "type": "utility",
   "framework": "vanilla-js",
-  "description": "Safe localStorage wrapper with quota handling",
-  "imports": [],
+  "description": "Синхронный фасад над IndexedDB: кэш в памяти плюс очередь записи, разовый перенос из localStorage",
+  "constants": [
+    {
+      "name": "KEY_PREFIX",
+      "type": "string",
+      "description": "Префикс всех ключей приложения: baby_tracker_"
+    }
+  ],
+  "imports": [
+    {
+      "name": "idbGet",
+      "from": "../Idb/index.js"
+    },
+    {
+      "name": "idbSet",
+      "from": "../Idb/index.js"
+    },
+    {
+      "name": "idbDel",
+      "from": "../Idb/index.js"
+    },
+    {
+      "name": "idbKeys",
+      "from": "../Idb/index.js"
+    }
+  ],
   "functions": [
     {
+      "name": "migrateLegacyStorage",
+      "description": "Разовый перенос ключей baby_tracker_* из localStorage в IndexedDB; повторный запуск блокирует метка baby_tracker_meta_v1",
+      "parameters": [],
+      "returns": {
+        "type": "Promise<string[]>",
+        "description": "Ключи, которые реально переехали"
+      }
+    },
+    {
+      "name": "hydrateStorage",
+      "description": "Поднять базу в память: перенос из localStorage, затем чтение всех ключей; идемпотентно",
+      "parameters": [],
+      "returns": {
+        "type": "Promise<boolean>",
+        "description": "true, когда кэш готов к синхронному чтению"
+      }
+    },
+    {
+      "name": "flushStorage",
+      "description": "Дождаться, пока очередь записи опустеет",
+      "parameters": [],
+      "returns": {
+        "type": "Promise<void>",
+        "description": "Резолвится после всех отложенных записей в IndexedDB"
+      }
+    },
+    {
       "name": "readJson",
-      "description": "Safe localStorage wrapper with quota handling",
+      "description": "Синхронно прочитать значение из кэша",
       "parameters": [
         {
           "name": "key",
           "type": "string",
-          "description": "Safe localStorage wrapper with quota handling"
+          "description": "Ключ приложения"
         }
       ],
       "returns": {
         "type": "any",
-        "description": "Safe localStorage wrapper with quota handling"
+        "description": "null при отсутствии ключа"
       }
     },
     {
       "name": "writeJson",
-      "description": "Safe localStorage wrapper with quota handling",
+      "description": "Записать значение в кэш и поставить запись в очередь IndexedDB",
       "parameters": [
         {
           "name": "key",
           "type": "string",
-          "description": "Safe localStorage wrapper with quota handling"
+          "description": "Ключ приложения"
         },
         {
           "name": "value",
           "type": "any",
-          "description": "Safe localStorage wrapper with quota handling"
+          "description": "Структурно-клонируемое значение"
         }
       ],
       "returns": {
         "type": "boolean",
-        "description": "Safe localStorage wrapper with quota handling"
+        "description": "true: значение уже в памяти, диск догоняет"
       }
     },
     {
       "name": "readText",
-      "description": "Safe localStorage wrapper with quota handling",
+      "description": "Синхронно прочитать строку из кэша",
       "parameters": [
         {
           "name": "key",
           "type": "string",
-          "description": "Safe localStorage wrapper with quota handling"
+          "description": "Ключ приложения"
         }
       ],
       "returns": {
-        "type": "string",
-        "description": "Safe localStorage wrapper with quota handling"
+        "type": "string|null",
+        "description": "null, если значения нет или оно не строка"
       }
     },
     {
       "name": "writeText",
-      "description": "Safe localStorage wrapper with quota handling",
+      "description": "Записать строку в кэш и поставить запись в очередь IndexedDB",
       "parameters": [
         {
           "name": "key",
           "type": "string",
-          "description": "Safe localStorage wrapper with quota handling"
+          "description": "Ключ приложения"
         },
         {
           "name": "value",
           "type": "string",
-          "description": "Safe localStorage wrapper with quota handling"
+          "description": "Строковое значение"
         }
       ],
       "returns": {
         "type": "boolean",
-        "description": "Safe localStorage wrapper with quota handling"
+        "description": "true: значение уже в памяти"
       }
     },
     {
       "name": "removeKey",
-      "description": "Safe localStorage wrapper with quota handling",
+      "description": "Удалить ключ: сразу из кэша, следом из IndexedDB",
       "parameters": [
         {
           "name": "key",
           "type": "string",
-          "description": "Safe localStorage wrapper with quota handling"
+          "description": "Ключ приложения"
         }
       ],
       "returns": {
         "type": "void",
-        "description": "Safe localStorage wrapper with quota handling"
+        "description": "Ничего не возвращает"
       }
     }
   ]

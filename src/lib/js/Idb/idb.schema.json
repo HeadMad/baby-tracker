@@ -1,0 +1,94 @@
+{
+  "name": "IdbModule",
+  "type": "utility",
+  "framework": "vanilla-js",
+  "description": "Low-level IndexedDB wrapper: single key-value store, no-op outside the browser",
+  "constants": [
+    {
+      "name": "IDB_NAME",
+      "type": "string",
+      "description": "Имя базы IndexedDB: baby_tracker"
+    },
+    {
+      "name": "IDB_VERSION",
+      "type": "number",
+      "description": "Версия схемы IndexedDB; поднимается только при изменении набора хранилищ"
+    },
+    {
+      "name": "IDB_STORE",
+      "type": "string",
+      "description": "Единственное хранилище ключ → значение: kv"
+    }
+  ],
+  "imports": [],
+  "functions": [
+    {
+      "name": "idbGet",
+      "description": "Прочитать значение по ключу; undefined, если ключа нет или IndexedDB недоступен",
+      "parameters": [
+        {
+          "name": "key",
+          "type": "string",
+          "description": "Ключ в хранилище kv"
+        }
+      ],
+      "returns": {
+        "type": "Promise<any>",
+        "description": "Структурно-клонированное значение"
+      }
+    },
+    {
+      "name": "idbSet",
+      "description": "Записать значение по ключу, перезаписывая существующее",
+      "parameters": [
+        {
+          "name": "key",
+          "type": "string",
+          "description": "Ключ в хранилище kv"
+        },
+        {
+          "name": "value",
+          "type": "any",
+          "description": "Любое структурно-клонируемое значение: объект, массив, строка, data-url"
+        }
+      ],
+      "returns": {
+        "type": "Promise<boolean>",
+        "description": "true, если транзакция записала значение"
+      }
+    },
+    {
+      "name": "idbDel",
+      "description": "Удалить ключ",
+      "parameters": [
+        {
+          "name": "key",
+          "type": "string",
+          "description": "Ключ в хранилище kv"
+        }
+      ],
+      "returns": {
+        "type": "Promise<boolean>",
+        "description": "true после завершения транзакции"
+      }
+    },
+    {
+      "name": "idbKeys",
+      "description": "Все ключи хранилища",
+      "parameters": [],
+      "returns": {
+        "type": "Promise<string[]>",
+        "description": "Пустой массив вне браузера"
+      }
+    },
+    {
+      "name": "idbClear",
+      "description": "Очистить хранилище целиком",
+      "parameters": [],
+      "returns": {
+        "type": "Promise<boolean>",
+        "description": "true после завершения транзакции"
+      }
+    }
+  ]
+}

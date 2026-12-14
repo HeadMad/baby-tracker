@@ -2,7 +2,7 @@
 
 # CLAUDE.md — манифест проекта
 
-`Малыш` — офлайн-трекер новорождённого (PWA). Все данные в `localStorage`, бэкенда нет.
+`Малыш` — офлайн-трекер новорождённого (PWA). Все данные в `IndexedDB`, бэкенда нет.
 Эталон архитектуры: <https://github.com/HeadMad/atomic-architecture>.
 Этот файл — единственная точка входа для любого ИИ-агента. Читается первым.
 
@@ -55,7 +55,7 @@
 | Сборка | Vite 6 |
 | Адаптер | `@sveltejs/adapter-static`, fallback `404.html` |
 | Рендеринг | `prerender = true`, `ssr = false` |
-| Хранение | `localStorage`, ключ `baby_tracker_db_v1` (миграции — `js/Db`) |
+| Хранение | `IndexedDB` (`baby_tracker` → `kv`), ключ `baby_tracker_db_v1` (обёртки — `js/Idb` и `js/Storage`, миграции — `js/Db`) |
 | Стили | CSS-переменные: `tokens.css` → `themes.css` → `resets.css` → `global.css` |
 | PWA | `static/manifest.webmanifest` + свой `static/sw.js` |
 | Пути | **строго через `base`** из `$app/paths`; домен — `static/CNAME` |
@@ -117,8 +117,8 @@ src/lib/css/               токены и темы
 | `routes` | `pages` | всё остальное |
 
 `state/` — отдельная вертикаль: синглтоны, которые читают все слои; состояние **не импортирует**
-компоненты. `js/` — без Svelte вообще, поэтому тестируемо; работа с `localStorage` только через
-`Storage` и как no-op вне браузера, чтобы пререндер не падал.
+компоненты. `js/` — без Svelte вообще, поэтому тестируемо; работа с хранилищем только через
+`Storage` (IndexedDB + кэш в памяти) и как no-op вне браузера, чтобы пререндер не падал.
 
 ---
 

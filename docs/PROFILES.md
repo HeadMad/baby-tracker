@@ -58,7 +58,7 @@ checkAvatarFile(file)  // image/* и не больше 4 МБ
 
 Файл не уходит на сервер и не хранится как есть. `toAvatarDataUrl()` рисует его на canvas
 квадратом 256×256 (вписывая по центру, прозрачность заливает белым — JPEG её не держит) и
-отдаёт data-url на 15–40 КБ. Такой data-url лежит в localStorage вместе с базой, поэтому
+отдаёт data-url на 15–40 КБ. Такой data-url лежит в IndexedDB вместе с базой, поэтому
 картинка **переживает перезагрузку**, а пять профилей занимают меньше 200 КБ.
 
 Blob-ссылка остаётся только для превью: `AvatarPicker` показывает её сразу после выбора файла,
@@ -92,7 +92,7 @@ auth = { status: 'guest'|'signed', method: 'code'|'email'|null, email, codeSentA
   `'parent'` — старая база поднимается миграцией.
 * Старые `settings.babyName` и `settings.birthDate` превращаются в первого ребёнка,
   `settings.modules.{...}` — в раскладку модулей.
-* `db.version = 2`. Ключ localStorage не менялся: `baby_tracker_db_v1`.
+* `db.version = 2`. Ключ не менялся с переезда в IndexedDB: `baby_tracker_db_v1`.
 
 ## Интерфейсные компоненты
 

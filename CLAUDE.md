@@ -15,6 +15,6 @@
 ## 3. Svelte 5 & SvelteKit Rules
 - **Runes Only**: Legacy Svelte 4 syntax (`export let`, `$:`, `createEventDispatcher`) is FORBIDDEN. Use `$state`, `$derived`, `$effect`, `$props()`, `$bindable()`.
 - **Static Paths**: App builds with `adapter-static` and `BASE_PATH`. Never hardcode root URLs (`/icon.png`); always prefix static assets with `base` from `$app/paths`.
-- **Local-First**: All user data lives in `localStorage` via `Db` / `TrackerState`. Do not add external network calls unless implementing `docs/SYNC.md`.
+- **Local-First**: All user data lives in IndexedDB (`js/Idb` + `Storage` facade) via `Db` / `TrackerState`. Do not add external network calls unless implementing `docs/SYNC.md`.
 
 For full architectural patterns and examples, see [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).

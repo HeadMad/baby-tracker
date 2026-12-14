@@ -2,7 +2,7 @@
   "name": "createNoiseState",
   "type": "state-utility",
   "svelteVersion": 5,
-  "description": "Audio generator state management over Web Audio",
+  "description": "Audio generator state management over Web Audio, settings persisted in IndexedDB",
   "imports": [
     {
       "name": "createNoiseEngine",
@@ -21,6 +21,10 @@
   "returns": {
     "type": "object",
     "properties": {
+      "hydrate": {
+        "type": "function",
+        "description": "Поднять вид шума и громкость из IndexedDB после hydrateStorage()"
+      },
       "kind": {
         "type": "string",
         "description": "Audio generator state management over Web Audio"

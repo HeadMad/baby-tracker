@@ -8,7 +8,7 @@
  *   • раскладка модулей (layout) с порядком, свитчерами и настройками;
  *   • авторизация (auth) как заготовка под синхронизацию.
  *
- * Ключ в localStorage не менялся — старая база поднимается через migrate().
+ * Ключ не менялся с переезда на IndexedDB — старая база поднимается через migrate().
  */
 
 import { uid } from '../Id/id.js';
@@ -421,7 +421,7 @@ function cleanInstance(x, block) {
 	};
 }
 
-/** Приводит любую входную структуру (localStorage/бэкап) к валидной базе */
+/** Приводит любую входную структуру (IndexedDB/бэкап) к валидной базе */
 export function migrate(raw) {
 	const src = raw && typeof raw === 'object' ? raw : {};
 	const db = defaultDb();

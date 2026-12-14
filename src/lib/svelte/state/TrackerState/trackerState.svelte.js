@@ -1,9 +1,9 @@
 /**
  * TrackerState — единственный источник правды приложения.
  *
- * Владеет базой (localStorage, ключ baby_tracker_db_v1), мутациями событий
+ * Владеет базой (IndexedDB, ключ baby_tracker_db_v1), мутациями событий
  * и производными значениями. Каждая мутация заканчивается одним persist() —
- * запись в localStorage ровно один раз, без вотчеров и скрытых сайд-эффектов.
+ * запись в хранилище ровно один раз, без вотчеров и скрытых сайд-эффектов.
  *
  * v2: несколько детей, список родителей вместо единственной «мамы»,
  * раскладка модулей с порядком и настройками, заготовка авторизации.
@@ -26,20 +26,31 @@ import { normalizeSex } from '$lib/js/Gender/index.js';
 
 const nowIso = () => new Date().toISOString();
 
-function bootstrap() {
-	const raw = readJson(DB_KEY);
-	if (!raw) return defaultDb();
-	const migrated = migrate(raw);
-	writeJson(DB_KEY, migrated);
-	return migrated;
-}
-
 export default function createTrackerState() {
-	const db = $state(bootstrap());
+	const db = $state(defaultDb());
 
-	/** Единственная точка записи в localStorage */
+	/** База уже поднята из IndexedDB — повторный hydrate ничего не делает */
+	let loaded = false;
+
+	/** Единственная точка записи в IndexedDB */
 	function persist() {
 		writeJson(DB_KEY, $state.snapshot(db));
+	}
+
+	/**
+	 * Поднять базу из IndexedDB.
+	 *
+	 * Вызывается из корневого layout сразу после `hydrateStorage()`, то есть до первой отрисовки:
+	 * когда страницы читают состояние, в нём уже лежат реальные данные, а не дефолт.
+	 * Схему приводит `migrate` — так же, как раньше при чтении из localStorage.
+	 */
+	function hydrate() {
+		if (loaded) return;
+		loaded = true;
+		const raw = readJson(DB_KEY);
+		if (!raw) return;
+		Object.assign(db, migrate(raw));
+		persist();
 	}
 
 	/** Найти незакрытую запись коллекции активного ребёнка */
@@ -1017,6 +1028,7 @@ export default function createTrackerState() {
 	return {
 		db,
 		persist,
+		hydrate,
 
 		/* дети */
 		get children() {

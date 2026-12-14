@@ -2,7 +2,7 @@
   "name": "createTrackerState",
   "type": "state-utility",
   "svelteVersion": 5,
-  "description": "Single source of truth for tracker state and localStorage sync",
+  "description": "Single source of truth for tracker state and IndexedDB sync",
   "imports": [
     {
       "name": "COLL",
@@ -29,10 +29,6 @@
       "from": "$lib/js/Storage/index.js"
     },
     {
-      "name": "removeKey",
-      "from": "$lib/js/Storage/index.js"
-    },
-    {
       "name": "uid",
       "from": "$lib/js/Id/index.js"
     },
@@ -56,6 +52,10 @@
       "persist": {
         "type": "function",
         "description": "Single source of truth for tracker state and localStorage sync"
+      },
+      "hydrate": {
+        "type": "function",
+        "description": "Поднять базу из IndexedDB после hydrateStorage(); вызывается один раз из корневого layout"
       },
       "children": {
         "type": "object[]",

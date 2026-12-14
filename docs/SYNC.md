@@ -1,6 +1,6 @@
 # Синхронизация: план под Supabase
 
-Сейчас приложение полностью офлайновое: база в `localStorage`, ключ `baby_tracker_db_v1`,
+Сейчас приложение полностью офлайновое: база в `IndexedDB`, ключ `baby_tracker_db_v1`,
 сети нет вообще. Задача следующего этапа — синхронизация между устройствами и между
 родственниками. Ограничение: **бесплатные тарифы Supabase** (500 МБ базы, 5 ГБ трафика,
 до 50 000 активных пользователей в месяц — для семейного трекера с запасом).
@@ -70,7 +70,7 @@ create table bt_events (
   family_id uuid references bt_families(id) on delete cascade,
   child_id text,
   kind text not null,          -- sleep | feedings | diapers | ... | generic
-  payload jsonb not null,      -- запись целиком, как лежит в localStorage
+  payload jsonb not null,      -- запись целиком, как лежит в IndexedDB
   updated_at timestamptz not null,
   deleted_at timestamptz
 );
@@ -139,7 +139,7 @@ create policy bt_events_rw on bt_events
 
 ## Офлайн-очередь
 
-Приложение остаётся offline-first: запись всегда идёт сначала в localStorage.
+Приложение остаётся offline-first: запись всегда идёт сначала в локальное хранилище (IndexedDB).
 
 ```js
 // js/Sync/queue.js — новая папка, пока не создана
