@@ -27,7 +27,7 @@
 	import DiaryRow from '$lib/svelte/features/DiaryRow/index.js';
 	import AppHeader from '$lib/svelte/features/AppHeader/index.js';
 	import { trackerState, toastState, clockState } from '$lib/svelte/state/index.js';
-	import { collectDayEvents, daySummary } from '$lib/js/Diary/diary.js';
+	import { collectDayEvents, collectRangeEvents, daySummary, rangeWindow } from '$lib/js/Diary/diary.js';
 	import { buildDoctorReport } from '$lib/js/Report/report.js';
 	import { reportCharts } from '$lib/js/Stats/index.js';
 	import { fmtDateHuman, lastDays, todayStr } from '$lib/js/Date/index.js';
@@ -57,10 +57,46 @@
 	]);
 
 	// clockState.now нужен как зависимость: сводка «на сегодня» должна обновляться
+	/* Фильтр по времени приходит только адресной строкой — ссылкой из карточки «Сон»:
+	   ?from=2025-12-14T10:00&to=2025-12-14T11:30&c=sleep. Своего состояния у него нет намеренно:
+	   окно либо есть в адресе, либо страница живёт днём, как раньше */
+	const rangeFrom = initial.get('from');
+	const rangeTo = initial.get('to');
+	const isRange = rangeFrom !== null || rangeTo !== null;
+
+	/** Границы окна: оба конца — как есть; только начало — до сейчас; только конец — с первой записи в базе */
+	const range = $derived.by(() => {
+		void clockState.now;
+		return rangeWindow(trackerState.db, rangeFrom, rangeTo);
+	});
+
 	const events = $derived.by(() => {
 		void clockState.now;
-		return collectDayEvents(trackerState.db, day);
+		const w = range;
+		return w
+			? collectRangeEvents(trackerState.db, w.from, w.to)
+			: collectDayEvents(trackerState.db, day);
 	});
+
+	/** Заголовок окна: «10:00 – сейчас», а если промежуток перешёл через полночь — с датами */
+	const rangeLabel = $derived.by(() => {
+		const w = range;
+		if (!w) return '';
+		const a = new Date(w.from);
+		const b = new Date(w.to);
+		const t = (d) => d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+		const d = (x) => x.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+		/* Конца в query нет — окно упирается в «сейчас» и так и подписано */
+		const open = !rangeTo;
+		if (a.toDateString() === b.toDateString()) return `${t(a)} – ${open ? 'сейчас' : t(b)}`;
+		return `${d(a)} ${t(a)} – ${open ? 'сейчас' : `${d(b)} ${t(b)}`}`;
+	});
+
+	/* Окно по времени — это всегда лента: вкладка «За неделю» про семь дней, а не про промежуток */
+	$effect(() => {
+		if (range && tab !== 'today') tab = 'today';
+	});
+
 	const summary = $derived.by(() => {
 		void clockState.now;
 		return daySummary(trackerState.db, day);
@@ -81,6 +117,15 @@
 	/* ═══ Фильтры ═══ */
 
 	/** Коллекции, которых нет в четвёрке основных счётчиков */
+	/* Набор чипов для окна по времени: сводки за день здесь нет, поэтому счётчики считаем по самим
+	   событиям. Ключи те же, что у дня, — фильтр `c=sleep` из ссылки продолжает работать */
+	const RANGE_META = {
+		sleep: { label: 'Сон', icon: 'moon', tone: 'lav' },
+		feedings: { label: 'Кормления', icon: 'breast', tone: 'accent' },
+		diapers: { label: 'Подгузники', icon: 'diaper', tone: 'mint' },
+		symptoms: { label: 'Симптомы', icon: 'warn', tone: 'danger' }
+	};
+
 	const EXTRA_META = {
 		baths: { label: 'Купание', icon: 'bath', tone: 'info' },
 		meals: { label: 'Питание', icon: 'food', tone: 'mint' },
@@ -130,7 +175,27 @@
 		charts.map((c) => ({ key: c.key, label: c.title, icon: c.icon, tone: c.tone, value: '' }))
 	);
 
-	const chips = $derived(tab === 'today' ? dayChips : weekChips);
+	/** Чипы окна: цифра — сколько событий каждого вида попало в промежуток */
+	const rangeChips = $derived.by(() => {
+		const counts = new Map();
+		for (const e of events) counts.set(e.collection, (counts.get(e.collection) || 0) + 1);
+
+		const out = [];
+		for (const [key, n] of counts) {
+			const meta = RANGE_META[key] || EXTRA_META[key];
+			if (meta) out.push({ key, ...meta, value: String(n) });
+		}
+
+		/* Фильтр мог прийти ссылкой, даже если записей в окне нет — иначе выбор нечем снять */
+		for (const key of picked) {
+			if (out.some((c) => c.key === key)) continue;
+			const meta = RANGE_META[key] || EXTRA_META[key];
+			if (meta) out.push({ key, ...meta, value: '0' });
+		}
+		return out;
+	});
+
+	const chips = $derived(range ? rangeChips : tab === 'today' ? dayChips : weekChips);
 
 	function togglePick(key) {
 		picked = picked.includes(key) ? picked.filter((k) => k !== key) : [...picked, key];
@@ -150,8 +215,11 @@
 	$effect(() => {
 		const params = new URLSearchParams();
 		if (tab !== 'today') params.set('tab', tab);
-		if (day !== todayStr()) params.set('day', day);
+		if (!isRange && day !== todayStr()) params.set('day', day);
 		if (picked.length) params.set('c', picked.join(','));
+		/* Окно живёт в адресе, а не в состоянии: без этого эффект стёр бы его при первом же фильтре */
+		if (rangeFrom) params.set('from', rangeFrom);
+		if (rangeTo) params.set('to', rangeTo);
 		const search = params.toString();
 		if (page.url.search.replace(/^\?/, '') === search) return;
 		replaceState(`${base}/diary/${search ? `?${search}` : ''}`, {});
@@ -392,12 +460,14 @@
 <AppHeader title="Дневник" subtitle={child?.name || 'Малыш'} action={reportAction} />
 
 <div class="page-enter">
-	<div class="tabs">
-		<UiSegmented bind:value={tab} options={tabs} ariaLabel="Вкладка дневника" />
-	</div>
+	{#if !isRange}
+		<div class="tabs">
+			<UiSegmented bind:value={tab} options={tabs} ariaLabel="Вкладка дневника" />
+		</div>
+	{/if}
 
 	<!-- Даты выше чипов: сначала выбираем день, потом сужаем ленту фильтрами -->
-	{#if tab === 'today'}
+	{#if tab === 'today' && !isRange}
 		<div class="days" role="tablist" aria-label="Выбор дня" bind:this={daysEl}>
 			{#each days as d (d)}
 				<button
@@ -415,7 +485,7 @@
 
 	<!-- Строка над чипами, мелким шрифтом: слева состояние фильтра, справа его снятие.
 	   Выделение записей живёт отдельно — своей панелью внутри карточки ленты -->
-	{#if chips.length && (tab === 'week' || showSummary)}
+	{#if chips.length && (isRange || tab === 'week' || showSummary)}
 		<div class="feed-head">
 			<div class="fh-left">
 				<span class="fh-label">{filterLabel}</span>
@@ -459,7 +529,7 @@
 		{#if showTimeline}
 				<div class="feed-card" bind:this={feedCardEl} style:--head-h={headH ? headH + 'px' : null}>
 					<UiCard
-						title={day === todayStr() ? 'Сегодня' : fmtDateHuman(day)}
+						title={isRange ? rangeLabel : day === todayStr() ? 'Сегодня' : fmtDateHuman(day)}
 						icon="book"
 						stickyHead={selectMode}
 					>
@@ -545,7 +615,7 @@
 					{:else if events.length}
 						<p class="hint">По выбранному фильтру записей нет — снимите чип выше.</p>
 					{:else}
-						<p class="hint">За этот день записей нет.</p>
+						<p class="hint">{isRange ? 'За этот промежуток записей нет.' : 'За этот день записей нет.'}</p>
 					{/if}
 				</UiCard>
 			</div>

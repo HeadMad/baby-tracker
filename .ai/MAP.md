@@ -4,7 +4,7 @@
 - `Badge/` (`badge.js`) — Красное число на иконке приложения через Badging API, с тихим отказом
 - `Date/` (`date.js`) — Pure date and time utility functions
 - `Db/` (`db.js`) — Storage contract v5: один родитель и несколько детей, records, default DB
-- `Diary/` (`diary.js`) — Builds sorted daily event stream with calculated durations
+- `Diary/` (`diary.js`) — Лента событий дневника: за день и за произвольный промежуток из адресной строки
 - `Fold/` (`fold.js`) — Module card collapse state persisted across reloads
 - `Format/` (`format.js`) — Formatting numbers and durations for ru-RU interface
 - `Gender/` (`gender.js`) — Пол ребёнка и словоформы по нему: 'm' | 'f' | '' плюс выбор мужской/женской
@@ -18,6 +18,7 @@
 - `Persist/` (`persist.js`) — Просит браузер не вычищать хранилище: navigator.storage.persist() при старте
 - `Push/` (`push.js`) — Системные уведомления через service worker, push-подписка (ждёт сервер)
 - `Report/` (`report.js`) — Plain text pediatrician report generator for N days
+- `Sleep/` (`sleep.js`) — Цепочки сна и бодрствования для подписи таймера: короткие пробуждения
 - `Stats/` (`stats.js`) — Numeric data series for reports charts grouped by module type
 - `Storage/` (`storage.js`) — Синхронный фасад над IndexedDB: кэш в памяти плюс очередь записи, разовый
 - `Theme/` (`theme.js`) — Theme manager: dark, light, and system mode persistence
@@ -80,7 +81,7 @@
 - `NotesCard/` (`NotesCard.svelte`) — Mom notes list tracking card component
 - `ParentEditModal/` (`ParentEditModal.svelte`) — Модалка единственного профиля родителя: имя, статус, аватарка
 - `RemindersCard/` (`RemindersCard.svelte`) — Reminders module card component
-- `SleepCard/` (`SleepCard.svelte`) — Sleep card: compact full-bleed sky scene (orb under the header, one bottom row
+- `SleepCard/` (`SleepCard.svelte`) — Карточка «Сон»: компактная сцена на весь блок, одна нижняя строка с крупным
 - `SymptomsCard/` (`SymptomsCard.svelte`) — Symptoms and mood quick logging card
 - `ToolList/` (`ToolList.svelte`) — Инструменты шапки: карточка `UiSection` «Инструменты» без обводки, в шапке
 - `WaterCard/` (`WaterCard.svelte`) — Mom water intake tracking card component
@@ -90,7 +91,7 @@
 
 ## src/lib/svelte/pages/
 - `ChildrenPage/` (`ChildrenPage.svelte`) — Children profile management screen
-- `DiaryPage/` (`DiaryPage.svelte`) — Diary screen for viewing and filtering events
+- `DiaryPage/` (`DiaryPage.svelte`) — Экран дневника: лента и сводка за день либо лента за произвольный промежуток
 - `ModuleBuilderPage/` (`ModuleBuilderPage.svelte`) — Конструктор нового модуля блока: превью карточки, вид модуля радиокнопками
 - `ModulesSettingsPage/` (`ModulesSettingsPage.svelte`) — Конструктор модулей одного блока (дети или родители)
 - `ParentProfilePage/` (`ParentProfilePage.svelte`) — Личная страница владельца устройства: аватарка крупно, имя, статус, кнопка

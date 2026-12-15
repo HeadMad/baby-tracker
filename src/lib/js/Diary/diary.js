@@ -89,14 +89,32 @@ const inDay = (iso, from, to) => {
 };
 
 /**
+ * События за день.
  * @param {object} db
  * @param {string} day 'YYYY-MM-DD'
  * @returns {Array<{id:string,time:string,sort:number,icon:string,title:string,detail:string,tone:string,links?:string[]}>}
  */
 export function collectDayEvents(db, day, childId = db.activeChildId) {
+	const d = parseDate(day);
+	const from = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+	const to = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
+	return collectRangeEvents(db, from.getTime(), to.getTime(), childId);
+}
+
+/**
+ * События за произвольный промежуток — то, что приходит фильтром из адресной строки
+ * (`?from=…&to=…`, см. `rangeWindow`). Поток тот же, что и за день, только границы другие:
+ * промежуток может тянуться через полночь, поэтому «день» здесь не участвует вообще.
+ * @param {object} db база трекера
+ * @param {number} fromMs начало окна, мс
+ * @param {number} toMs конец окна, мс
+ * @param {string} [childId] ребёнок; по умолчанию активный
+ * @returns {Array<{id:string,time:string,sort:number,icon:string,title:string,detail:string,tone:string,links?:string[]}>}
+ */
+export function collectRangeEvents(db, fromMs, toMs, childId = db.activeChildId) {
 	db = scoped(db, childId);
-	const d0 = parseDate(day);
-	const d1 = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate(), 23, 59, 59, 999);
+	const d0 = new Date(fromMs);
+	const d1 = new Date(toMs);
 	const out = [];
 
 	/**
@@ -313,4 +331,103 @@ export function daySummary(db, day, childId = db.activeChildId) {
 		symptoms: sum((e) => e.icon === 'warn'),
 		baths: sum((e) => e.icon === 'bath')
 	};
+}
+
+/* ─────────────────────────────── окно из адресной строки ───────────────────────────────
+   Фильтр по времени живёт только в query: `?from=2025-12-14T10:00&to=2025-12-14T12:20&c=sleep`.
+   Так подпись «спит с 07:00, иногда просыпалась» в карточке сна становится ссылкой на дневник,
+   а страница остаётся той же самой — без новых органов управления и без своего состояния.
+   Правила окна:
+     • заданы оба конца  — берём как есть (если перепутаны, меняем местами);
+     • только начало     — до текущего момента;
+     • только конец      — от самой ранней записи в базе до заданного;
+     • ничего не задано  — окна нет, страница показывает день (по умолчанию сегодняшний). */
+
+/**
+ * Точка времени из query. Понимает два вида: `HH:MM` (сегодня) и `YYYY-MM-DDTHH:MM` — именно
+ * его отдаёт `formatPoint`, поэтому ссылка из карточки открывается обратно в то же окно.
+ * @param {string|null|undefined} value значение из query
+ * @param {number} [now] от чего считать сегодняшний день
+ * @returns {number|null} мс или null, если строку не разобрать
+ */
+export function parsePoint(value, now = Date.now()) {
+	if (typeof value !== 'string') return null;
+	const raw = value.trim();
+	if (!raw) return null;
+
+	if (/^\d{1,2}:\d{2}$/.test(raw)) {
+		const [h, m] = raw.split(':').map(Number);
+		if (h > 23 || m > 59) return null;
+		const d = new Date(now);
+		d.setHours(h, m, 0, 0);
+		return d.getTime();
+	}
+
+	const t = Date.parse(raw);
+	return Number.isFinite(t) ? t : null;
+}
+
+/**
+ * Мс в `YYYY-MM-DDTHH:MM` по местному времени — обратный к `parsePoint` и без экранирования
+ * в адресе. ISO-строка браузера здесь не годится: она в UTC и сдвинула бы окно на часовой пояс.
+ * @param {number} ms момент времени
+ * @returns {string} 'YYYY-MM-DDTHH:MM'
+ */
+export function formatPoint(ms) {
+	const d = new Date(ms);
+	const p = (n) => String(n).padStart(2, '0');
+	return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/**
+ * Самая ранняя запись ребёнка — «начало ведения дневника». Нужна, когда в query задан только
+ * конец: история могла начаться месяц назад, и начинать окно с сегодняшнего утра неверно.
+ * @param {object} db база трекера
+ * @param {string} [childId] ребёнок; по умолчанию активный
+ * @returns {number|null} мс или null, если записей ещё нет
+ */
+export function firstRecordMs(db, childId = db.activeChildId) {
+	const sc = scoped(db, childId);
+	const times = [];
+	const push = (v) => {
+		const t = v ? Date.parse(v) : NaN;
+		if (Number.isFinite(t)) times.push(t);
+	};
+
+	for (const s of sc.sleep || []) push(s.start);
+	for (const f of sc.feedings || []) push(f.start);
+	for (const x of sc.diapers || []) push(x.time);
+	for (const m of sc.meals || []) push(m.time);
+	for (const l of sc.medLogs || []) push(l.time);
+	for (const s of sc.symptoms || []) push(s.time);
+	for (const b of sc.baths || []) push(b.start);
+	for (const n of sc.notes || []) push(n.time);
+	for (const r of sc.reminders || []) {
+		push(r.time);
+		push(r.doneAt);
+	}
+
+	return times.length ? Math.min(...times) : null;
+}
+
+/**
+ * Окно фильтра из query-строк — то, что видит страница. null означает «диапазона нет, работаем днём».
+ * @param {object} db база трекера
+ * @param {string|null|undefined} fromRaw '?from='
+ * @param {string|null|undefined} toRaw '?to='
+ * @param {number} [now] текущий момент; он же конец окна, если конец не задан
+ * @returns {{from:number,to:number}|null} границы окна в мс
+ */
+export function rangeWindow(db, fromRaw, toRaw, now = Date.now()) {
+	const from = parsePoint(fromRaw, now);
+	const to = parsePoint(toRaw, now);
+	if (from === null && to === null) return null;
+
+	const a = from ?? firstRecordMs(db);
+	const b = to ?? now;
+
+	/* Пустая база и заданный конец: показывать нечего, окно схлопывается в точку */
+	if (a === null) return { from: b, to: b };
+
+	return { from: Math.min(a, b), to: Math.max(a, b) };
 }

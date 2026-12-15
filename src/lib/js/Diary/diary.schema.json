@@ -2,60 +2,24 @@
   "name": "DiaryModule",
   "type": "utility",
   "framework": "vanilla-js",
-  "description": "Builds sorted daily event stream with calculated durations",
+  "description": "Лента событий дневника: за день и за произвольный промежуток из адресной строки",
   "imports": [
-    {
-      "name": "eventDay",
-      "from": "../Date/date.js"
-    },
-    {
-      "name": "fmtT",
-      "from": "../Date/date.js"
-    },
-    {
-      "name": "toMs",
-      "from": "../Date/date.js"
-    },
-    {
-      "name": "DIAPER",
-      "from": "../Db/db.js"
-    },
-    {
-      "name": "CONSISTENCY",
-      "from": "../Db/db.js"
-    },
-    {
-      "name": "MEAL",
-      "from": "../Db/db.js"
-    },
-    {
-      "name": "SYMPTOM",
-      "from": "../Db/db.js"
-    },
-    {
-      "name": "REACTION",
-      "from": "../Db/db.js"
-    },
-    {
-      "name": "fmtDur",
-      "from": "../Format/format.js"
-    }
+    { "name": "parseDate", "from": "../Date/date.js" },
+    { "name": "fmtT", "from": "../Date/date.js" },
+    { "name": "DIAPER", "from": "../Db/db.js" },
+    { "name": "CONSISTENCY", "from": "../Db/db.js" },
+    { "name": "MEAL", "from": "../Db/db.js" },
+    { "name": "symptomMeta", "from": "../Db/db.js" },
+    { "name": "fmtDur", "from": "../Format/format.js" }
   ],
   "functions": [
     {
       "name": "collectDayEvents",
-      "description": "Builds sorted daily event stream with calculated durations",
+      "description": "События за день: та же сборка, что и у диапазона, но границы — от 00:00 до 23:59:59 выбранной даты",
       "parameters": [
-        {
-          "name": "db",
-          "type": "object",
-          "description": "Builds sorted daily event stream with calculated durations"
-        },
-        {
-          "name": "day",
-          "type": "string",
-          "description": "Builds sorted daily event stream with calculated durations"
-        }
+        { "name": "db", "type": "object", "description": "База трекера" },
+        { "name": "day", "type": "string", "description": "'YYYY-MM-DD'" },
+        { "name": "childId", "type": "string", "description": "Ребёнок; по умолчанию активный" }
       ],
       "returns": {
         "type": "array",
@@ -63,31 +27,70 @@
       }
     },
     {
-      "name": "daySummary",
-      "description": "Builds sorted daily event stream with calculated durations",
+      "name": "collectRangeEvents",
+      "description": "События за произвольный промежуток — то, что приходит фильтром по времени. Промежуток может тянуться через полночь, поэтому «день» здесь не участвует",
       "parameters": [
-        {
-          "name": "db",
-          "type": "object",
-          "description": "Builds sorted daily event stream with calculated durations"
-        },
-        {
-          "name": "day",
-          "type": "string",
-          "description": "Builds sorted daily event stream with calculated durations"
-        }
+        { "name": "db", "type": "object", "description": "База трекера" },
+        { "name": "fromMs", "type": "number", "description": "Начало окна, мс" },
+        { "name": "toMs", "type": "number", "description": "Конец окна, мс" },
+        { "name": "childId", "type": "string", "description": "Ребёнок; по умолчанию активный" }
       ],
       "returns": {
-        "type": "object",
-        "description": "Builds sorted daily event stream with calculated durations"
+        "type": "array",
+        "description": "Тот же поток событий, что и за день, отсортированный по убыванию времени"
       }
+    },
+    {
+      "name": "daySummary",
+      "description": "Сводка за день для блока статистики: сон в мс и счётчики по иконкам ленты",
+      "parameters": [
+        { "name": "db", "type": "object", "description": "База трекера" },
+        { "name": "day", "type": "string", "description": "'YYYY-MM-DD'" },
+        { "name": "childId", "type": "string", "description": "Ребёнок; по умолчанию активный" }
+      ],
+      "returns": { "type": "object", "description": "sleepMs, sleeps, feeds, diapers, symptoms, baths" }
+    },
+    {
+      "name": "parsePoint",
+      "description": "Точка времени из query: 'HH:MM' (сегодня) или 'YYYY-MM-DDTHH:MM' — формат formatPoint, поэтому ссылка открывается обратно в то же окно",
+      "parameters": [
+        { "name": "value", "type": "string|null|undefined", "description": "Значение из query" },
+        { "name": "now", "type": "number", "description": "От чего считать сегодняшний день" }
+      ],
+      "returns": { "type": "number|null", "description": "Мс или null, если строку не разобрать" }
+    },
+    {
+      "name": "formatPoint",
+      "description": "Мс в 'YYYY-MM-DDTHH:MM' по местному времени: ISO-строка браузера в UTC сдвинула бы окно на часовой пояс",
+      "parameters": [{ "name": "ms", "type": "number", "description": "Момент времени" }],
+      "returns": { "type": "string", "description": "'YYYY-MM-DDTHH:MM'" }
+    },
+    {
+      "name": "firstRecordMs",
+      "description": "Самая ранняя запись ребёнка — «начало ведения дневника». Нужна, когда в query задан только конец окна",
+      "parameters": [
+        { "name": "db", "type": "object", "description": "База трекера" },
+        { "name": "childId", "type": "string", "description": "Ребёнок; по умолчанию активный" }
+      ],
+      "returns": { "type": "number|null", "description": "Мс или null, если записей ещё нет" }
+    },
+    {
+      "name": "rangeWindow",
+      "description": "Окно фильтра из query: оба конца — как есть, только начало — до текущего момента, только конец — от первой записи в базе, ничего — null (страница показывает день)",
+      "parameters": [
+        { "name": "db", "type": "object", "description": "База трекера" },
+        { "name": "fromRaw", "type": "string|null|undefined", "description": "'?from='" },
+        { "name": "toRaw", "type": "string|null|undefined", "description": "'?to='" },
+        { "name": "now", "type": "number", "description": "Текущий момент: он же конец окна, если конец не задан" }
+      ],
+      "returns": { "type": "{from:number,to:number}|null", "description": "Границы окна в мс; null — диапазона нет, работаем днём" }
     }
   ],
   "events": {
     "collection": "ключ коллекции базы: sleep, feedings, diapers, meals, medLogs, notes, reminders",
     "readonly": "true у строки-плана (напоминание): DiaryRow не показывает меню действий и не даёт выделить строку",
     "reminders": [
-      "Строка ставится на момент выполнения, если doneAt попадает в день — «напоминание · выполнено», tone accent",
+      "Строка ставится на момент выполнения, если doneAt попадает в окно — «напоминание · выполнено», tone accent",
       "Иначе строка стоит на момент плана: «напоминание» (спокойный tone) или «напоминание · не отмечено» (danger), если время уже прошло",
       "Отметка «выполнено» приходит из колокольчика и из модуля «Напоминания» — запись db.reminders одна на все экраны"
     ]

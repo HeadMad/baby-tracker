@@ -18,6 +18,11 @@
 	 * подпись кнопки и тост берут форму из js/Gender. Пустой пол (старые профили, ещё не выбранный)
 	 * даёт нейтральную мужскую форму.
 	 *
+	 *
+	 * Окно состояния собирается из записей, а не из флагов: каждое нажатие «Уложить» — новая запись
+	 * (js/Sleep). Короткие пробуждения (<5 мин) не разрывают сон, короткие засыпания не разрывают
+	 * бодрствование — о них говорит «иногда просыпалась» / «иногда засыпала», и подпись становится
+	 * ссылкой в дневник с фильтром сна по этому промежутку. Перерывы из счётчика вычитаются.
 	 * Переходы идут по смене класса `night`, поэтому анимация стартует ровно в момент нажатия
 	 * «Уложить» или «Проснулся», а не при загрузке страницы.
 	 *
@@ -31,37 +36,55 @@
 	import { fmtT } from '$lib/js/Date/index.js';
 	import { moduleInfo } from '$lib/js/Modules/index.js';
 	import { pickSex } from '$lib/js/Gender/index.js';
+	import { sleepSession, wakeSession } from '$lib/js/Sleep/index.js';
+	import { formatPoint } from '$lib/js/Diary/index.js';
+	import { base } from '$app/paths';
 
 	let { title = 'Сон', cardId = '' } = $props();
 
 	const active = $derived(trackerState.activeSleep);
 	const child = $derived(trackerState.activeChild);
 
-	/** Последнее завершённое пробуждение — чтобы показать, сколько малыш уже бодрствует */
-	const lastWake = $derived(
-		[...trackerState.db.sleep].filter((s) => s.end).sort((a, b) => new Date(b.end) - new Date(a.end))[0] || null
+	/**
+	 * Окно текущего состояния. Короткие перерывы его не разрывают, а собираются в цепочку
+	 * (js/Sleep): сон с пробуждениями по две минуты — всё ещё один сон, бодрствование с краткими
+	 * засыпаниями — всё ещё одно бодрствование. Поэтому `start` — начало цепочки, а не последней записи.
+	 */
+	const session = $derived.by(() => {
+		void clockState.now;
+		return active ? sleepSession(trackerState.db) : wakeSession(trackerState.db);
+	});
+
+	/** Сколько длится текущее состояние: перерывы внутри цепочки в счёт не идут. null — считать не от чего */
+	const elapsed = $derived(
+		session ? Math.max(0, clockState.now - new Date(session.start).getTime() - session.pausedMs) : null
 	);
+
+	/** Подпись под таймером. «Иногда просыпалась» — это и есть короткие перерывы внутри окна */
+	const note = $derived.by(() => {
+		if (!session) return 'нажмите «Уложить», когда малыш заснёт';
+		const from = `с ${fmtT(session.start)}`;
+
+		if (active) {
+			return session.blips
+				? `спит ${from}, иногда ${pickSex(child, 'просыпался', 'просыпалась')}`
+				: `спит ${from}`;
+		}
+
+		return session.blips
+			? `бодрствует ${from}, иногда ${pickSex(child, 'засыпал', 'засыпала')}`
+			: `бодрствует ${from}`;
+	});
 
 	/**
-	 * Время коротких снов, которые в дневник не попали (`wakePausedMs`): такой сон считается
-	 * несостоявшимся и бодрствование не удлиняет. Именно поэтому таймер после «Проснулся»
-	 * встаёт на прежнюю отметку, а не начинает с нуля.
+	 * Ссылка в дневник: фильтр сна по этому промежутку, от начала цепочки до текущего момента.
+	 * Время округлено до минуты — иначе адрес менялся бы каждую секунду и ссылка дёргалась под пальцем.
 	 */
-	const wakePaused = $derived(Math.max(0, Number(lastWake?.wakePausedMs) || 0));
-
-	/** Сколько длится текущее состояние: сон или бодрствование. null — считать не от чего */
-	const elapsed = $derived(
-		active
-			? Math.max(0, clockState.now - new Date(active.start).getTime())
-			: lastWake
-				? Math.max(0, clockState.now - new Date(lastWake.end).getTime() - wakePaused)
-				: null
-	);
-
-	/** Начало бодрствования с учётом паузы: сдвигаем вперёд, иначе «с 12:00» не сойдётся с таймером */
-	const wakeStart = $derived(
-		lastWake ? new Date(new Date(lastWake.end).getTime() + wakePaused).toISOString() : null
-	);
+	const noteHref = $derived.by(() => {
+		if (!session?.blips) return null;
+		const nowMs = Math.floor(clockState.now / 60000) * 60000;
+		return `${base}/diary/?c=sleep&from=${formatPoint(new Date(session.start).getTime())}&to=${formatPoint(nowMs)}`;
+	});
 
 	/** Звёзды: x/y в процентах, размер в пикселях, период мерцания и задержка — всё детерминированно */
 	const STARS = Array.from({ length: 26 }, (_, i) => {
@@ -85,23 +108,15 @@
 	function toggle() {
 		if (active) {
 			const res = trackerState.sleepStop();
-			/* Сон короче пяти минут в дневник не идёт: запись убрана, а её минуты легли в паузу
-			   бодрствования — таймер слева вернётся на ту отметку, где стоял */
-			if (res.status === 'discarded') {
-				toastState.push('Сон короче 5 минут — не записан, бодрствование продолжается', 'info');
-				return;
-			}
-			/* Запись уже в дневнике: пять секунд, чтобы отменить случайный «Проснулся» */
+			if (res.status !== 'stopped') return;
+			/* Запись уже в дневнике, какой бы короткой она ни была: пять секунд, чтобы отменить случайный «Проснулся» */
 			toastState.pushUndo('Сон записан', () => trackerState.removeRecord('sleep', res.id));
-		} else {
-			const res = trackerState.sleepStart();
-			/* Бодрствование было короче пяти минут — это тот же сон, а не новый */
-			if (res.status === 'resumed') {
-				toastState.push('Бодрствование короче 5 минут — продолжаем прошлый сон', 'info');
-				return;
-			}
-			toastState.push(pickSex(child, 'Малыш уложен — таймер пошёл', 'Малышка уложена — таймер пошёл'), 'ok');
+			return;
 		}
+
+		const res = trackerState.sleepStart();
+		if (res.status !== 'started') return;
+		toastState.push(pickSex(child, 'Малыш уложен — таймер пошёл', 'Малышка уложена — таймер пошёл'), 'ok');
 	}
 </script>
 
@@ -151,14 +166,12 @@
 		     Верхняя половина отдана небу — луне и солнцу, поэтому цифры их не задевают.
 		     Раскладка общая с «Купанием» и будущими таймерами — она живёт в UiTimerRow -->
 		<UiTimerRow
-			start={active ? active.start : lastWake?.end || null}
+			start={session?.start ?? null}
+			skip={session?.pausedMs ?? 0}
 			size={40}
-			title={lastWake ? '' : 'Готовы начать'}
-			note={active
-				? `спит с ${fmtT(active.start)}`
-				: lastWake
-					? `бодрствует с ${fmtT(wakeStart)}`
-					: 'нажмите «Уложить», когда малыш заснёт'}
+			title={session ? '' : 'Готовы начать'}
+			{note}
+			{noteHref}
 		>
 			{#snippet action()}
 				<UiButton

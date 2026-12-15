@@ -363,16 +363,12 @@
       }
     },
     "sleepStart": {
-      "type": "{ status: 'started'|'resumed'|'active', id: string }",
-      "description": "started — новая запись; resumed — реальное бодрствование было короче 5 минут (с вычетом wakePausedMs), продолжена прежняя запись: end снят, start прежний, накопленная пауза сброшена в 0; active — сон уже идёт"
+      "type": "{ status: 'started'|'active', id: string }",
+      "description": "started — новая запись: каждое нажатие «Уложить» начинает свой таймер, короткое бодрствование прошлую запись не отменяет и не продолжает; active — сон уже идёт, второй таймер не нужен"
     },
     "sleepStop": {
-      "type": "{ status: 'stopped'|'discarded'|'idle', id: string|null }",
-      "description": "stopped — запись закрыта (id для тоста «Отмена»); discarded — сон был короче 5 минут и не записан: запись удалена, а её длительность прибавлена к wakePausedMs предыдущей записи, чтобы таймер бодрствования вернулся на прежнюю отметку; idle — закрывать нечего"
-    },
-    "wakeElapsed": {
-      "type": "number",
-      "description": "Миллисекунды реального бодрствования после закрытой записи сна: now − end − wakePausedMs"
+      "type": "{ status: 'stopped'|'idle', id: string|null }",
+      "description": "stopped — запись закрыта, какой бы короткой она ни была (id для тоста «Отмена»); idle — закрывать нечего. Короткие записи не выбрасываются: по ним строятся слова «иногда просыпалась» и ссылка в дневник"
     },
     "addDiaper": {
       "type": "string",

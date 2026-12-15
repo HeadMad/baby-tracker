@@ -1,30 +1,21 @@
 # AI State
 
-## PWA: хранилище, оповещения, офлайн, обновление по запросу
+## Дневник: окно по времени + сон по цепочкам
 
-- **Хранилище**: `js/Persist` — `ensurePersisted()` в `+layout.svelte` при старте просит
-  `navigator.storage.persist()`, чтобы iOS/Android не чистили IndexedDB сами. Идемпотентно.
-- **Бейдж**: `js/Badge` (`setAppBadge`, тихий отказ). Число ставит `NotifyState.sync(feed)`
-  из `+layout.svelte` по той же ленте `buildBellFeed`, что рисует колокольчик — только при
-  смене числа. iOS: только домашний экран + разрешение на уведомления.
-- **Вне приложения**: `js/Push` + `NotifyState`. Раз в минуту в кэш `malysh-notify` пишется
-  снимок событий на 48 ч; `sw.js` по `periodicsync` (Chromium/Android) показывает наступившее
-  (окно свежести 3 ч) и ставит бейдж. Пока приложение свёрнуто — `showNotification` из окна.
-  Настоящий Web Push готов в клиенте (`subscribe`, `push`, `notificationclick`), но ждёт
-  сервер: `VAPID_PUBLIC_KEY` / `PUSH_ENDPOINT` в `js/Push/push.js` пусты.
-- **Офлайн**: навигация в `sw.js` стала cache-first + обновление HTML в фоне + таймаут 4 с на
-  первый запуск. Слабый интернет больше не держит пустой экран.
-- **Обновление**: из `install` убран `skipWaiting` — воркер ждёт. `vite.config.js` подставляет
-  `__BUILD_ID__` (хеш из `_app/version.json`) в `sw.js` и имя кэша, иначе браузер не увидел бы
-  выкладку. `state/UpdateState`: `updatefound` → `ready`, проверка при старте/фокусе/30 мин,
-  `apply()` → skip-waiting → `controllerchange` → reload (страховка 3.5 с).
-- **Интерфейс**: карточка «Вышла новая версия» вверху `/settings/`; `AppTabBar` понимает
-  `badges[tab] = true` (точка без числа) — точка у «Настроек» из `+layout.svelte`. Раздел
-  «Уведомления» в настройках: разрешение и кнопка «Включить».
-- **Файлы**: новые `js/Persist`, `js/Badge`, `js/Push`, `state/UpdateState`, `state/NotifyState`,
-  `docs/PWA.md`; правились `static/sw.js`, `vite.config.js`, `+layout.svelte`, `AppTabBar`,
-  `SettingsPage`, `state/index.js`, `CLAUDE.md`.
-- **Проверено**: `npm run build` (BUILD_ID подставляется), `node --check` для `sw.js`,
-  `npm run check` — 0 ошибок (2 старых предупреждения UiModal/UiSheet).
-- **Следующий шаг**: проверить на живом устройстве — Android (бейдж + periodicsync),
-  iOS (бейдж после разрешения, карточка обновления). Ветку `docs/SYNC.md` не трогали.
+- **Фильтр по времени** — только в query: `?from=&to=` в виде `HH:MM` или `YYYY-MM-DDTHH:MM`. В `js/Diary`:
+  `collectDayEvents` теперь = `collectRangeEvents` за сутки, плюс `rangeWindow`, `parsePoint`, `formatPoint`,
+  `firstRecordMs`. Оба конца — как есть; только `from` — до текущего момента; только `to` — от первой записи в базе;
+  ничего не задано — сегодняшний день, как раньше.
+- **DiaryPage**: в режиме окна прячутся вкладки и полоса дней, чипы считают события самого окна (`RANGE_META`),
+  заголовок ленты берётся из окна, адрес сохраняет `from`/`to` при смене фильтра, «За неделю» гасится.
+- **Сон**: `sleepStart`/`sleepStop` больше не склеивают и не выбрасывают записи — каждое нажатие «Уложить» это
+  новый таймер, `wakePausedMs` удалён. Новый `js/Sleep` считает цепочки при чтении: `sleepSession` (пробуждения
+  <5 мин) и `wakeSession` (засыпания <5 мин) → `{ start, pausedMs, blips }`.
+- **SleepCard**: подпись «спит с …, иногда просыпалась» / «бодрствует с …, иногда засыпала» — ссылка на
+  `/diary/?c=sleep&from=…&to=…` (округление до минуты); перерывы вычитаются из таймера через `skip` в UiTimerRow.
+- **Файлы**: новые `js/Sleep`, `docs/DIARY.md`; правились `js/Diary`, `DiaryPage`, `TrackerState`, `SleepCard`,
+  `UiTimerRow` (и их схемы), `docs/MODULES.md`, `CLAUDE.md`.
+- **Проверено**: `npm run check` — 0 ошибок (2 старых варнинга UiModal), `npm run build` — ок; цепочки и окно
+  прогнаны сценариями в node (сон 10:00–11:00 + два блипа → start 10:00, 2 перерыва, 5 мин; ссылка отдаёт все
+  четыре записи; бодрствование с блипами → start от конца настоящего сна).
+- **Следующий шаг**: проверить вживую на устройстве — вёрстку подписи-ссылки на 320px и переход по ней.

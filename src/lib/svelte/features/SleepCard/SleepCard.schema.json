@@ -2,7 +2,7 @@
   "name": "SleepCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Sleep card: compact full-bleed sky scene (orb under the header, one bottom row with a big timer and the action button), header chip with state and hours/minutes when collapsed, gendered wording from child.sex, and the 5-minute rule in both directions — short sleeps are not recorded and do not lengthen the wake timer (wakePausedMs), short wake gaps resume the same sleep record",
+  "description": "Карточка «Сон»: компактная сцена на весь блок, одна нижняя строка с крупным таймером и кнопкой. Каждое нажатие «Уложить» — новый таймер; короткие пробуждения и краткие засыпания (до 5 минут) окно не разрывают — карточка говорит «спит с …, иногда просыпалась» / «бодрствует с …, иногда засыпала» и ведёт ссылкой в дневник с фильтром сна на этот промежуток",
   "imports": [
     {
       "name": "UiCard",
@@ -31,11 +31,31 @@
     {
       "name": "pickSex",
       "from": "$lib/js/Gender/index.js",
-      "description": "Форма глагола по полу ребёнка: «Проснулся» / «Проснулась»"
+      "description": "Форма глагола по полу ребёнка: «Проснулся» / «Проснулась», «засыпал» / «засыпала»"
     },
     {
       "name": "UiTimerRow",
       "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "sleepSession",
+      "from": "$lib/js/Sleep/index.js",
+      "description": "Окно текущего сна: начало цепочки, сумма коротких пробуждений, их количество"
+    },
+    {
+      "name": "wakeSession",
+      "from": "$lib/js/Sleep/index.js",
+      "description": "Окно текущего бодрствования: начало цепочки, сумма коротких засыпаний, их количество"
+    },
+    {
+      "name": "formatPoint",
+      "from": "$lib/js/Diary/index.js",
+      "description": "Мс в «YYYY-MM-DDTHH:MM» для ссылки в дневник — формат, который понимает его фильтр по времени"
+    },
+    {
+      "name": "base",
+      "from": "$app/paths",
+      "description": "Базовый путь сборки для ссылки на «/diary/»"
     }
   ],
   "props": [
@@ -57,16 +77,17 @@
     "trackerState.db.sleep",
     "trackerState.activeChild",
     "clockState.now",
-    "lastWake.wakePausedMs"
+    "sleepSession()",
+    "wakeSession()"
   ],
   "writes": [
-    "trackerState.sleepStart() → { status: 'started'|'resumed'|'active', id }",
-    "trackerState.sleepStop() → { status: 'stopped'|'discarded'|'idle', id }",
+    "trackerState.sleepStart() → { status: 'started'|'active', id }",
+    "trackerState.sleepStop() → { status: 'stopped'|'idle', id }",
     "trackerState.removeRecord('sleep', id) — отмена из тоста",
     "toastState.push()",
     "toastState.pushUndo()"
   ],
-  "rendered": "UiCard(bleed, icon = луна пока спит / солнце пока бодрствует) → aside: чип «Спит/Бодрствует» рядом с «?», в свёрнутом виде — ещё и время; body → сцена на весь блок (небо, звёзды, луна/солнце под шапкой) и нижняя строка UiTimerRow: таймер 40/36px с подписью «спит с …» / «бодрствует с …» слева, кнопка справа",
+  "rendered": "UiCard(bleed, icon = луна пока спит / солнце пока бодрствует) → aside: чип «Спит/Бодрствует» рядом с «?», в свёрнутом виде — ещё и время; body → сцена на весь блок (небо, звёзды, луна/солнце) и нижняя строка UiTimerRow: таймер 40/36px с подписью «спит с …» / «бодрствует с …, иногда просыпалась» слева, кнопка справа. Подпись при коротких перерывах — ссылка в «/diary/?c=sleep&from=…&to=…» с пунктирным подчёркиванием",
   "localState": [
     "elapsed — длительность текущего состояния для чипа в шапке",
     "STARS — детерминированная раскладка звёзд"

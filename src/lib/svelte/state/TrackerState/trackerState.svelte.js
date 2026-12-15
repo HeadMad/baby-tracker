@@ -330,57 +330,16 @@ export default function createTrackerState() {
 	   Сон
 	   ══════════════════════════════════════════════════════════ */
 
-	/* Пять минут — граница «это ещё не событие». Сон короче пяти минут в дневник не пишем:
-	   скорее всего, ребёнок не спал, а просто приложился. Та же граница работает и в обратную сторону:
-	   если малыш «проснулся» меньше пяти минут назад, то новое «Уложить» не начинает второй таймер,
-	   а продолжает прежнюю запись — в дневнике правится она же, а не появляется вторая. */
-	const SLEEP_MIN_MS = 5 * 60 * 1000;
-
-	/** Последняя закрытая запись сна активного ребёнка — к ней возвращаемся при коротком бодрствовании */
-	function lastClosedSleep() {
-		const cid = db.activeChildId;
-		return (
-			db.sleep
-				.filter((s) => s.end && (s.childId === cid || !s.childId))
-				.sort((a, b) => new Date(b.end) - new Date(a.end))[0] || null
-		);
-	}
-
 	/**
-	 * Сколько бодрствования реально прошло после записи `rec`.
-	 *
-	 * `wakePausedMs` — время коротких снов, которые в дневник не попали: такой сон считается
-	 * несостоявшимся, поэтому он не удлиняет бодрствование. Таймер возвращается ровно на ту
-	 * отметку, где встал, а не прыгает вперёд на длительность отброшенного сна.
-	 * @param {object} rec закрытая запись сна, с которой началось бодрствование
-	 * @returns {number} миллисекунды бодрствования
-	 */
-	function wakeElapsed(rec) {
-		if (!rec || !rec.end) return 0;
-		const paused = Math.max(0, Number(rec.wakePausedMs) || 0);
-		return Math.max(0, Date.now() - new Date(rec.end).getTime() - paused);
-	}
-
-	/**
-	 * Начать сон. Возвращает `{ status, id }`:
-	 * `started` — новая запись, `resumed` — продолжена прежняя (бодрствование было короче пяти минут),
-	 * `active` — сон уже идёт, второй таймер не нужен.
+	 * Начать сон. Каждое нажатие «Уложить» — новая запись, даже если малыш «проснулся» минуту назад:
+	 * короткое бодрствование больше не отменяет прошлую запись и не продолжает её. Такие перерывы
+	 * собираются заново при чтении (js/Sleep) — из них получаются слова «иногда просыпалась»
+	 * и ссылка на дневник, отфильтрованный по этому промежутку.
+	 * Возвращает `{ status, id }`: `started` — новая запись, `active` — сон уже идёт, второй таймер не нужен.
 	 */
 	function sleepStart() {
 		const running = open('sleep');
 		if (running) return { status: 'active', id: running.id };
-
-		const prev = lastClosedSleep();
-		if (prev && wakeElapsed(prev) < SLEEP_MIN_MS) {
-			/* Снимаем отметку конца: старт остаётся прежним, таймер просто идёт дальше.
-			   Бодрствование отменяется целиком, поэтому и накопленная в нём пауза сгорает —
-			   следующему бодрствованию она уже не принадлежит. */
-			prev.end = null;
-			prev.wakePausedMs = 0;
-			touch(prev);
-			persist();
-			return { status: 'resumed', id: prev.id };
-		}
 
 		const iso = nowIso();
 		const rec = touch({ id: uid(), childId: db.activeChildId, start: iso, end: null, updatedAt: iso });
@@ -390,30 +349,14 @@ export default function createTrackerState() {
 	}
 
 	/**
-	 * Закончить сон. Возвращает `{ status, id }`:
-	 * `stopped` — запись закрыта (id нужен тосту «Отмена»), `discarded` — сон был короче пяти минут
-	 * и не записан: начатая запись убрана целиком, а её длительность легла в `wakePausedMs`
-	 * предыдущей записи, чтобы таймер бодрствования вернулся на прежнюю отметку,
+	 * Закончить сон. Запись закрывается всегда, какой бы короткой она ни была: две минуты —
+	 * такое же событие, как и час, и терять его нельзя — ссылка из карточки ведёт именно в эти строки.
+	 * Возвращает `{ status, id }`: `stopped` — запись закрыта (id нужен тосту «Отмена»),
 	 * `idle` — закрывать нечего.
 	 */
 	function sleepStop() {
 		const cur = open('sleep');
 		if (!cur) return { status: 'idle', id: null };
-
-		const dur = Math.max(0, Date.now() - new Date(cur.start).getTime());
-		if (dur < SLEEP_MIN_MS) {
-			/* Сон не пишем — но и бодрствование на эти минуты не удлиняем: копим паузу на записи,
-			   с которой бодрствование началось. Карточка вычтет её, и таймер встанет ровно там,
-			   где остановился перед «Уложить» */
-			const prev = lastClosedSleep();
-			if (prev) {
-				prev.wakePausedMs = Math.max(0, Number(prev.wakePausedMs) || 0) + dur;
-				touch(prev);
-			}
-			db.sleep = db.sleep.filter((s) => s.id !== cur.id);
-			persist();
-			return { status: 'discarded', id: null };
-		}
 
 		cur.end = nowIso();
 		touch(cur);

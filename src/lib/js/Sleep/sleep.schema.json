@@ -1,0 +1,41 @@
+{
+  "name": "SleepModule",
+  "type": "utility",
+  "framework": "vanilla-js",
+  "description": "Цепочки сна и бодрствования для подписи таймера: короткие пробуждения и короткие засыпания не разрывают состояние, а собираются в окно со ссылкой на дневник",
+  "constants": [
+    {
+      "name": "SHORT_MS",
+      "type": "number",
+      "description": "Граница «это ещё не событие»: пять минут в обе стороны"
+    }
+  ],
+  "functions": [
+    {
+      "name": "sleepSession",
+      "description": "Текущий сон вместе с короткими пробуждениями перед ним: идём назад от открытой записи, пока перерыв между снами короче пяти минут",
+      "parameters": [
+        { "name": "db", "type": "object", "description": "База трекера" },
+        { "name": "childId", "type": "string", "description": "Ребёнок; по умолчанию активный" }
+      ],
+      "returns": {
+        "type": "{start:string,pausedMs:number,blips:number}|null",
+        "description": "start — начало цепочки, pausedMs — сумма коротких пробуждений (таймер их вычитает), blips — сколько их было; null — сон сейчас не идёт"
+      }
+    },
+    {
+      "name": "wakeSession",
+      "description": "Текущее бодрствование вместе с короткими засыпаниями посреди него: идём назад от последнего закрытого сна, пока сны короче пяти минут",
+      "parameters": [
+        { "name": "db", "type": "object", "description": "База трекера" },
+        { "name": "childId", "type": "string", "description": "Ребёнок; по умолчанию активный" }
+      ],
+      "returns": {
+        "type": "{start:string,pausedMs:number,blips:number}|null",
+        "description": "start — конец последнего настоящего сна, pausedMs — сумма коротких засыпаний, blips — сколько их было; null — закрытых снов ещё нет"
+      }
+    }
+  ],
+  "reads": ["db.sleep"],
+  "writes": []
+}

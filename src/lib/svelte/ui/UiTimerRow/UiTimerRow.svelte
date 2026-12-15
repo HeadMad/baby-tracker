@@ -16,17 +16,29 @@
 	 */
 	import UiTimer from '../UiTimer/index.js';
 
-	let { start = null, size = 40, title = '', note = '', action = null } = $props();
+	/* skip — время внутри окна, которое в таймер не идёт (короткие просыпания и засыпания);
+	   noteHref — подпись становится ссылкой в дневник, отфильтрованный по этому промежутку */
+	let { start = null, size = 40, title = '', note = '', noteHref = null, skip = 0, action = null } = $props();
 </script>
+
+{#snippet noteLine()}
+	{#if note}
+		{#if noteHref}
+			<a class="note link" href={noteHref}>{note}</a>
+		{:else}
+			<span class="note">{note}</span>
+		{/if}
+	{/if}
+{/snippet}
 
 <div class="trow">
 	<div class="facts">
 		{#if start}
-			<UiTimer {start} {size} />
-			{#if note}<span class="note">{note}</span>{/if}
+			<UiTimer {start} {size} skipMs={skip} />
+			{@render noteLine()}
 		{:else}
 			{#if title}<span class="facts-title">{title}</span>{/if}
-			{#if note}<span class="note">{note}</span>{/if}
+			{@render noteLine()}
 		{/if}
 	</div>
 
@@ -58,6 +70,15 @@
 		line-height: 1.25;
 		color: var(--ink-soft, var(--dim));
 		transition: color 600ms ease;
+	}
+	/* Подпись-ссылка ведёт в дневник, отфильтрованный по промежутку. Единственный признак ссылки —
+	   пунктир: цвет здесь занят состоянием (день/ночь), подчёркивать его нечем */
+	.note.link {
+		text-decoration: underline dotted;
+		text-underline-offset: 2px;
+	}
+	.note.link:hover {
+		color: var(--ink, var(--text));
 	}
 	.facts-title {
 		font-size: var(--fs-base);

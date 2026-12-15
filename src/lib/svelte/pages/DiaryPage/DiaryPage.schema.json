@@ -2,7 +2,7 @@
   "name": "DiaryPage",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Diary screen for viewing and filtering events",
+  "description": "Экран дневника: лента и сводка за день либо лента за произвольный промежуток, если он задан в адресной строке (?from=&to=). Фильтр по времени — только в query, своего состояния у него нет",
   "imports": [
     {
       "name": "UiCard",
@@ -59,6 +59,16 @@
     {
       "name": "reportCharts",
       "from": "$lib/js/Stats/index.js"
+    },
+    {
+      "name": "collectRangeEvents",
+      "from": "$lib/js/Diary/index.js",
+      "description": "События за промежуток: тот же поток, что за день, но границы приходят из адреса"
+    },
+    {
+      "name": "rangeWindow",
+      "from": "$lib/js/Diary/index.js",
+      "description": "Окно из query: оба конца — как есть, только начало — до сейчас, только конец — с первой записи; null — работаем днём"
     }
   ],
   "props": [],
@@ -66,6 +76,8 @@
     "trackerState.db",
     "trackerState.pageModules()",
     "collectDayEvents()",
+    "collectRangeEvents()",
+    "rangeWindow()",
     "daySummary()",
     "buildDoctorReport()",
     "reportCharts()"
@@ -74,5 +86,12 @@
     "toastState.push()",
     "navigator.clipboard.writeText()"
   ],
-  "rendered": "<main> → UiSegmented «Лента / Отчёты»; во вкладке «Лента» — переключатель дней, .stats, лента; во вкладке «Отчёты» — UiBars на каждый модуль и <pre> с отчётом + кнопка copy/check"
+  "rendered": "<main> → (вкладки «Лента / Отчёты», только без окна) → (полоса дней, только без окна) → строка фильтра и чипы (в окне чипы считаются по событиям самого окна) → карточка ленты; во вкладке «Отчёты» — UiBars и <pre> с отчётом + кнопка copy/check",
+  "query": {
+    "day": "YYYY-MM-DD — выбранный день (по умолчанию сегодняшний)",
+    "tab": "'week' — графики за 7 дней",
+    "c": "ключи коллекций через запятую — фильтр по событиям",
+    "from": "'HH:MM' (сегодня) или 'YYYY-MM-DDTHH:MM' — начало окна",
+    "to": "'HH:MM' (сегодня) или 'YYYY-MM-DDTHH:MM' — конец окна. Только from — до текущего момента; только to — от первой записи в базе; ничего — сегодняшний день"
+  }
 }
