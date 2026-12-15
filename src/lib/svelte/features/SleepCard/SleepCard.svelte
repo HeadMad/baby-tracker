@@ -137,16 +137,18 @@
 	{cardId}
 	info={moduleInfo('sleep')}
 >
-	{#snippet aside({ collapsed })}
-		<!-- Чип живёт в шапке, но время появляется в нём только у свёрнутого блока:
-		     развёрнутый показывает большой таймер в сцене -->
-		<span class="state" class:asleep={!!active}>
-			<i class="dot"></i>
-			<span class="state-txt">{active ? 'Спит' : 'Бодрствует'}</span>
-			{#if collapsed && elapsed !== null}
-				<span class="sep" aria-hidden="true">·</span>
-				<b class="elapsed">{hm(elapsed)}</b>
-			{/if}
+	<!-- Заголовок блока — он же индикатор состояния: отдельного чипа в шапке нет.
+	     Свёрнутый блок показывает ещё и длительность текущего отрезка — большой таймер в сцене
+	     спрятан вместе с телом -->
+	{#snippet head({ collapsed })}
+		<span class="status" class:asleep={!!active}>
+			<!-- Заголовок перестал быть просто именем модуля, но для скринридера имя нужно -->
+			<span class="sr">{title}: </span>
+			{active ? 'Спит' : 'Бодрствует'}{#if collapsed && elapsed !== null}<span
+					class="sep"
+					aria-hidden="true"
+				>·</span
+				><b class="elapsed">{hm(elapsed)}</b>{/if}
 		</span>
 	{/snippet}
 
@@ -271,63 +273,45 @@
 		color: var(--ink-soft);
 	}
 
-	/* ── Чип состояния в шапке ────────────────────────────────── */
-	.state {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--sp-3);
-		padding: 3px 9px 3px 8px;
-		border-radius: 999px;
-		background: var(--glass);
-		border: 1px solid var(--glass-line);
-		backdrop-filter: blur(8px);
-		color: var(--ink);
-		font-size: var(--fs-sm);
-		font-weight: 600;
-		line-height: 1.2;
+	/* ── Состояние в заголовке ────────────────────────────────
+	   Слово и есть индикатор: ни точки, ни плашки нет, состояние читается цветом
+	   и самим словом. Цифры табулярные: иначе свёрнутая шапка дёргалась бы на каждом
+	   тике таймера */
+	.status {
+		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
-		transition:
-			background-color var(--dur-base) ease,
-			border-color var(--dur-base) ease,
-			color var(--dur-base) ease;
+		transition: color var(--dur-base) var(--ease);
 	}
-	/* Свёрнутый блок: неба нет — чип красим обычными цветами темы */
-	:global(.card.collapsed) .state {
-		background: var(--card2);
-		border-color: var(--border);
-		color: var(--text);
+	/* Пока сцена жива, краски берём из неё: ночь — сирень как у луны, день — тепло
+	   как у солнца */
+	:global(.card:not(.collapsed).sky-night) .status.asleep {
+		color: #cfc2ff;
 	}
-	.state .dot {
-		width: 6px;
-		height: 6px;
-		border-radius: 50%;
-		background: var(--dot);
-		flex-shrink: 0;
+	:global(.card:not(.collapsed).sky-day) .status {
+		color: #ffe0bd;
 	}
-	:global(.card.collapsed) .state .dot {
-		background: var(--dim);
+	/* Свёрнутый блок: неба нет — цвета обычные, темный сирень читается на
+	   фоне карточки и в светлой теме */
+	:global(.card.collapsed) .status.asleep {
+		color: var(--lav);
 	}
-	/* Пока спит — точка мягко дышит вместе с ребёнком */
-	.state.asleep .dot {
-		animation: breathe 3.4s ease-in-out infinite;
+	/* Имя модуля для скринридера: в шапке оно больше не видно, а называть
+	   блок надо тем же словом, что и в настройках */
+	.sr {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
-	.state .sep {
-		opacity: 0.5;
-		margin: 0 -1px;
+	.status .sep {
+		opacity: 0.45;
+		margin: 0 0.35em;
 	}
 	/* Время тем же кеглем, что состояние, но плотнее: цифры важнее слова */
-	.state .elapsed {
+	.status .elapsed {
 		font-weight: 700;
-	}
-	/* Узкий экран: точка в чипе — украшение, цвет и иконка модуля сами говорят состояние,
-	   а место в шапке нужнее названию блока */
-	@media (max-width: 360px) {
-		.state .dot {
-			display: none;
-		}
-		.state {
-			padding-left: 9px;
-		}
 	}
 
 	/* ════════════════════════════════════════════════════════════
@@ -635,8 +619,7 @@
 		.sun .rays,
 		.stars i,
 		.night .shoot,
-		.night .moon .halo,
-		.state.asleep .dot {
+		.night .moon .halo {
 			transition: none !important;
 			animation: none !important;
 		}

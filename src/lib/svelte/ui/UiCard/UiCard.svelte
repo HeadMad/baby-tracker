@@ -36,6 +36,12 @@
 		stickyHead = false,
 		/** { about: string, tips: string[] } — из js/Modules.moduleInfo(type) */
 		info = null,
+		/*
+		 * Содержимое заголовка вместо текста из `title`. Нужен карточкам, у которых заголовок
+		 * сам является индикатором состояния («Спит» / «Бодрствует» в «Сне»): имя модуля
+		 * при этом остаётся в `title` — для aria-label стрелки и заголовка модалки «?».
+		 */
+		head,
 		children,
 		aside
 	} = $props();
@@ -79,20 +85,26 @@
 					class="head-toggle"
 					onclick={toggleFold}
 					aria-expanded={!collapsed}
-					aria-label={collapsed ? `Развернуть ${title}` : `Свернуть ${title}`}
+					/* С содержимым заголовка aria-label не ставим: она перекрыла бы то, что там написано
+					   (у «Сна» там состояние), а сворачивание читается по aria-expanded */
+					aria-label={head ? undefined : collapsed ? `Развернуть ${title}` : `Свернуть ${title}`}
 					title={collapsed ? 'Развернуть блок' : 'Свернуть блок'}
 					type="button"
 				>
 					<h2>
 						{#if icon}<UiIcon name={icon} />{/if}
-						<span class="head-title">{title}</span>
+						<span class="head-title">
+							{#if head}{@render head({ collapsed })}{:else}{title}{/if}
+						</span>
 					</h2>
 					<span class="fold" aria-hidden="true"><UiIcon name="chevronDown" size={18} /></span>
 				</button>
 			{:else}
 				<h2>
 					{#if icon}<UiIcon name={icon} />{/if}
-					<span class="head-title">{title}</span>
+					<span class="head-title">
+						{#if head}{@render head({ collapsed })}{:else}{title}{/if}
+					</span>
 				</h2>
 			{/if}
 		</div>

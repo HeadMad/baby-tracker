@@ -37,7 +37,7 @@
 - `UiAvatar/` (`UiAvatar.svelte`) — Circular avatar component for child or parent
 - `UiBars/` (`UiBars.svelte`) — Bar chart component for statistics visualization
 - `UiButton/` (`UiButton.svelte`) — Base button component with variants and loading states
-- `UiCard/` (`UiCard.svelte`) — Module card: header with fold arrow, aside counters and the «?» info modal
+- `UiCard/` (`UiCard.svelte`) — Module card: header with an optional title snippet, fold arrow, aside counters
 - `UiCheck/` (`UiCheck.svelte`) — Управляемый чекбокс с третьим состоянием для выделения списков
 - `UiChip/` (`UiChip.svelte`) — Chip/pill selection button component for tags and options
 - `UiField/` (`UiField.svelte`) — Form field component with label, error state, and input wrapper

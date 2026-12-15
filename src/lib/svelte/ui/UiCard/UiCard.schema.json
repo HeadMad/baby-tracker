@@ -2,7 +2,7 @@
   "name": "UiCard",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Module card: header with fold arrow, aside counters and the «?» info modal; tips live only in that modal",
+  "description": "Module card: header with an optional title snippet, fold arrow, aside counters and the «?» info modal; tips live only in that modal",
   "imports": [
     {
       "name": "UiIcon",
@@ -82,6 +82,16 @@
       "description": "Описание модуля и подсказки из js/Modules.moduleInfo(type). Из них собирается модалка «?» — сейчас единственное место подсказок: в теле блока и сноской внизу их нет"
     },
     {
+      "name": "head",
+      "type": "Snippet",
+      "required": false,
+      "isSnippet": true,
+      "arguments": [
+        "{ collapsed }"
+      ],
+      "description": "Содержимое заголовка вместо текста из title. Нужен карточкам, у которых заголовок сам является индикатором состояния (в «Сне» там «Спит» / «Бодрствует»): имя модуля при этом остаётся в title для aria-label и модалки «?». Без сниппета рисуется title"
+    },
+    {
       "name": "children",
       "type": "Snippet",
       "required": true,
@@ -98,5 +108,8 @@
       "description": "Container card component with header and footer"
     }
   ],
-  "rendered": "<section class=\"card\"> → header: слева название и сразу за ним кнопка-стрелка сворачивания, справа — aside(collapsed) (счётчики страницы и то, что в свёрнутом виде заменяет тело) и функциональные иконки модуля (сейчас «?»: модалка с info.about и info.tips — единственное место подсказок); body — children, hidden при свёрнутом виде. Проп bleed убирает поля у тела: картинка модуля доходит до краёв карточки"
+  "rendered": "<section class=\"card\"> → header: слева название и сразу за ним кнопка-стрелка сворачивания, справа — aside(collapsed) (счётчики страницы и то, что в свёрнутом виде заменяет тело) и функциональные иконки модуля (сейчас «?»: модалка с info.about и info.tips — единственное место подсказок); body — children, hidden при свёрнутом виде. Проп bleed убирает поля у тела: картинка модуля доходит до краёв карточки",
+  "notes": [
+    "aria-label у кнопки-заголовка ставится только когда сниппета head нет: иначе она перекрыла бы видимый текст, в котором у «Сна» лежит состояние"
+  ]
 }
