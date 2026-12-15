@@ -18,7 +18,7 @@
 - `Persist/` (`persist.js`) — Просит браузер не вычищать хранилище: navigator.storage.persist() при старте
 - `Push/` (`push.js`) — Системные уведомления через service worker, push-подписка (ждёт сервер)
 - `Report/` (`report.js`) — Plain text pediatrician report generator for N days
-- `Sleep/` (`sleep.js`) — Цепочки сна и бодрствования для подписи таймера: короткие пробуждения
+- `Sleep/` (`sleep.js`) — Цепочки сна и бодрствования для подписи таймера: таймер каждый раз с нуля
 - `Stats/` (`stats.js`) — Numeric data series for reports charts grouped by module type
 - `Storage/` (`storage.js`) — Синхронный фасад над IndexedDB: кэш в памяти плюс очередь записи, разовый
 - `Theme/` (`theme.js`) — Theme manager: dark, light, and system mode persistence

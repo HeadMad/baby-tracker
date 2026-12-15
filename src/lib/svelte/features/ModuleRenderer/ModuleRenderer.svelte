@@ -30,7 +30,7 @@
 </script>
 
 {#if instance.type === 'sleep'}
-	<SleepCard {title} cardId={instance.id} />
+	<SleepCard {title} cardId={instance.id} shortMin={settings.shortMin} />
 {:else if instance.type === 'feed'}
 	<FeedCard {title} cardId={instance.id} />
 {:else if instance.type === 'diaper'}

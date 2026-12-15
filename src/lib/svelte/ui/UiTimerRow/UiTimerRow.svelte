@@ -16,9 +16,8 @@
 	 */
 	import UiTimer from '../UiTimer/index.js';
 
-	/* skip — время внутри окна, которое в таймер не идёт (короткие просыпания и засыпания);
-	   noteHref — подпись становится ссылкой в дневник, отфильтрованный по этому промежутку */
-	let { start = null, size = 40, title = '', note = '', noteHref = null, skip = 0, action = null } = $props();
+	/* noteHref — подпись становится ссылкой в дневник, отфильтрованный по этому промежутку */
+	let { start = null, size = 40, title = '', note = '', noteHref = null, action = null } = $props();
 </script>
 
 {#snippet noteLine()}
@@ -34,7 +33,7 @@
 <div class="trow">
 	<div class="facts">
 		{#if start}
-			<UiTimer {start} {size} skipMs={skip} />
+			<UiTimer {start} {size} />
 			{@render noteLine()}
 		{:else}
 			{#if title}<span class="facts-title">{title}</span>{/if}

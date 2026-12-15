@@ -40,27 +40,35 @@
 	import { formatPoint } from '$lib/js/Diary/index.js';
 	import { base } from '$app/paths';
 
-	let { title = 'Сон', cardId = '' } = $props();
+	let { title = 'Сон', cardId = '', shortMin = 5 } = $props();
 
 	const active = $derived(trackerState.activeSleep);
 	const child = $derived(trackerState.activeChild);
 
 	/**
-	 * Окно текущего состояния. Короткие перерывы его не разрывают, а собираются в цепочку
-	 * (js/Sleep): сон с пробуждениями по две минуты — всё ещё один сон, бодрствование с краткими
-	 * засыпаниями — всё ещё одно бодрствование. Поэтому `start` — начало цепочки, а не последней записи.
+	 * Порог «короткого перерыва» из настроек модуля: поле «Короткий перерыв, мин». Мусор в настройках
+	 * не должен обнулять порог — иначе любое пробуждение считалось бы сном.
+	 */
+	const shortMs = $derived.by(() => {
+		const n = Number(shortMin);
+		return (Number.isFinite(n) && n > 0 ? Math.min(60, n) : 5) * 60000;
+	});
+
+	/**
+	 * Окно текущего состояния. Таймер каждый раз идёт с нуля — от последней записи, — а `start` цепочки
+	 * нужен подписи и ссылке: сон с пробуждениями по две минуты целиком показывается как один сон.
 	 */
 	const session = $derived.by(() => {
 		void clockState.now;
-		return active ? sleepSession(trackerState.db) : wakeSession(trackerState.db);
+		return active ? sleepSession(trackerState.db, shortMs) : wakeSession(trackerState.db, shortMs);
 	});
 
-	/** Сколько длится текущее состояние: перерывы внутри цепочки в счёт не идут. null — считать не от чего */
+	/** Та же цифра, что и в таймере, но для чипа свёрнутой шапки: часы и минуты текущего отрезка */
 	const elapsed = $derived(
-		session ? Math.max(0, clockState.now - new Date(session.start).getTime() - session.pausedMs) : null
+		session ? Math.max(0, clockState.now - new Date(session.timerStart).getTime()) : null
 	);
 
-	/** Подпись под таймером. «Иногда просыпалась» — это и есть короткие перерывы внутри окна */
+	/** Подпись под таймером. «Иногда просыпалась» — это короткие перерывы внутри цепочки */
 	const note = $derived.by(() => {
 		if (!session) return 'нажмите «Уложить», когда малыш заснёт';
 		const from = `с ${fmtT(session.start)}`;
@@ -166,8 +174,7 @@
 		     Верхняя половина отдана небу — луне и солнцу, поэтому цифры их не задевают.
 		     Раскладка общая с «Купанием» и будущими таймерами — она живёт в UiTimerRow -->
 		<UiTimerRow
-			start={session?.start ?? null}
-			skip={session?.pausedMs ?? 0}
+			start={session?.timerStart ?? null}
 			size={40}
 			title={session ? '' : 'Готовы начать'}
 			{note}

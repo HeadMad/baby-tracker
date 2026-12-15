@@ -1,23 +1,36 @@
 /**
  * SleepModule — цепочки сна и бодрствования для подписи таймера.
  *
- * Каждое нажатие «Уложить» / «Проснулся» — отдельная запись. Пятиминутная граница больше не склеивает
- * и не выбрасывает записи: короткое бодрствование между снами и короткое засыпание посреди бодрствования
- * остаются в дневнике как есть, а карточка говорит о них словами — «спит с …, иногда просыпалась»,
- * «бодрствует с …, иногда засыпала» — и ведёт ссылкой на дневник, отфильтрованный по этому промежутку.
+ * Каждое нажатие «Уложить» / «Проснулся» — отдельная запись, и таймер каждый раз начинается с нуля.
+ * Но короткий перерыв (< порога из настроек модуля) не должен выглядеть как начало нового состояния
+ * в подписи: «спит с 10:00, иногда просыпалась» — это про весь сон целиком, включая три пробуждения
+ * по две минуты. Поэтому здесь два разных начала:
  *
- * Поэтому здесь только чтение: функции собирают из `db.sleep` то окно, которое сейчас показывают
- * подпись и ссылка. Данные не меняются, `wakePausedMs` больше не нужен — он копился именно потому,
- * что короткие записи удалялись.
+ *   • `timerStart` — начало последней записи, с него считает счётчик под карточкой;
+ *   • `start`      — начало цепочки, оно же время в подписи и в ссылке на дневник.
  *
- * Окно (`start`) — это начало цепочки, а не последней записи: таймер считает от него, чтобы
- * «спит с 07:00» и цифры не противоречили друг другу. `pausedMs` — сумма перерывов внутри цепочки:
- * их вычитает таймер, иначе короткие просыпания засчитывались бы как сон, а короткие засыпания —
- * как бодрствование.
+ * Цепочка сна идёт от сна, который начался после длинного бодрствования (≥ порога): назад от открытой
+ * записи, пока перерыв между снами короче порога. Цепочка бодрствования идёт от конца последнего
+ * длинного сна: назад от последнего закрытого сна, пока сны короче порога. `blips` — сколько коротких
+ * перерывов внутри цепочки: если их нет, подпись говорит просто «спит с 10:00».
+ *
+ * Данные только читаются: записи не склеиваются и не выбрасываются, порог ничего не меняет в базе.
  */
 
-/** Граница «это ещё не событие»: пять минут в обе стороны */
-export const SHORT_MS = 5 * 60 * 1000;
+/** Порог по умолчанию: пять минут. Меняется в настройках модуля «Сон» */
+export const SHORT_MIN = 5;
+export const SHORT_MS = SHORT_MIN * 60 * 1000;
+
+/**
+ * Минуты из настроек в миллисекунды с разумными границами.
+ * @param {number|string} minutes значение поля «Короткий перерыв, мин»
+ * @returns {number} мс; мусор в настройках даёт порог по умолчанию, а не нулевой порог
+ */
+export function shortMs(minutes) {
+	const n = Number(minutes);
+	if (!Number.isFinite(n) || n <= 0) return SHORT_MS;
+	return Math.min(60, n) * 60 * 1000;
+}
 
 /**
  * Записи сна активного ребёнка, по возрастанию времени начала.
@@ -36,64 +49,60 @@ function records(db, childId) {
 /**
  * Текущий сон вместе с короткими пробуждениями перед ним.
  *
- * Идём назад от открытой записи, пока перерыв между снами короче пяти минут: такой перерыв —
- * «иногда просыпалась», а не конец сна. Начало цепочки отдаётся как `start`.
- *
  * @param {object} db база трекера
+ * @param {number} [limit] порог короткого перерыва, мс
  * @param {string} [childId] ребёнок; по умолчанию активный
- * @returns {{start:string,pausedMs:number,blips:number}|null} null — сон сейчас не идёт
+ * @returns {{start:string,timerStart:string,blips:number}|null} null — сон сейчас не идёт
  */
-export function sleepSession(db, childId = db?.activeChildId) {
+export function sleepSession(db, limit = SHORT_MS, childId = db?.activeChildId) {
 	const list = records(db, childId);
 
 	let i = list.length - 1;
 	while (i >= 0 && list[i].to !== null) i--;
 	if (i < 0) return null;
 
-	let start = list[i].from;
-	let pausedMs = 0;
-	let blips = 0;
-
-	for (let k = i - 1; k >= 0; k--) {
-		const gap = list[k + 1].from - list[k].to;
-		if (!(gap >= 0 && gap < SHORT_MS)) break;
-		start = list[k].from;
-		pausedMs += gap;
-		blips++;
+	/* Начало цепочки: идём назад, пока перерыв между снами короче порога */
+	let m = i;
+	while (m > 0) {
+		const gap = list[m].from - list[m - 1].to;
+		if (!(gap >= 0 && gap < limit)) break;
+		m--;
 	}
 
-	return { start: new Date(start).toISOString(), pausedMs, blips };
+	return {
+		start: new Date(list[m].from).toISOString(),
+		timerStart: new Date(list[i].from).toISOString(),
+		blips: i - m
+	};
 }
 
 /**
  * Текущее бодрствование вместе с короткими засыпаниями посреди него.
  *
- * Идём назад от последнего закрытого сна, пока сны короче пяти минут: такой сон — «иногда засыпала»,
- * а не начало нового сна. Начало цепочки — конец последнего настоящего сна.
- *
  * @param {object} db база трекера
+ * @param {number} [limit] порог короткого сна, мс
  * @param {string} [childId] ребёнок; по умолчанию активный
- * @returns {{start:string,pausedMs:number,blips:number}|null} null — закрытых снов ещё нет
+ * @returns {{start:string,timerStart:string,blips:number}|null} null — закрытых снов ещё нет
  */
-export function wakeSession(db, childId = db?.activeChildId) {
+export function wakeSession(db, limit = SHORT_MS, childId = db?.activeChildId) {
 	const list = records(db, childId).filter((s) => s.to !== null);
 	if (!list.length) return null;
 
-	let start = list[list.length - 1].to;
-	let pausedMs = 0;
-	let blips = 0;
-
+	/* Последний длинный сон: его конец — начало бодрствования */
+	let j = -1;
 	for (let k = list.length - 1; k >= 0; k--) {
-		const dur = list[k].to - list[k].from;
-		if (dur >= SHORT_MS) {
-			start = list[k].to;
+		if (list[k].to - list[k].from >= limit) {
+			j = k;
 			break;
 		}
-		pausedMs += dur;
-		blips++;
-		/* Все сны короткие — бодрствование начинается с первого из них */
-		if (k === 0) start = list[0].from;
 	}
 
-	return { start: new Date(start).toISOString(), pausedMs, blips };
+	/* Все сны короткие — считать не от чего, кроме первого из них */
+	const start = j >= 0 ? list[j].to : list[0].from;
+
+	return {
+		start: new Date(start).toISOString(),
+		timerStart: new Date(list[list.length - 1].to).toISOString(),
+		blips: list.length - 1 - j
+	};
 }
