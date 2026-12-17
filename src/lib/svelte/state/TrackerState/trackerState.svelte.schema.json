@@ -372,6 +372,10 @@
       "importSharedChild": {
         "type": "function",
         "description": "Добавить ребёнка из приглашения: локальная копия с новыми id, новый ребёнок становится активным"
+      },
+      "revision": {
+        "type": "number",
+        "description": "Счётчик записей в базу: растёт после каждого persist()"
       }
     },
     "sleepStart": {

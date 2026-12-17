@@ -107,6 +107,9 @@
 				{#if meta.expiresAt}
 					<span>Действует до {dateText(meta.expiresAt)}</span>
 				{/if}
+				{#if meta.updatedAt}
+					<span>Обновлено {dateText(meta.updatedAt)}</span>
+				{/if}
 			</div>
 
 			{#if wasAcceptedShare(meta.id)}

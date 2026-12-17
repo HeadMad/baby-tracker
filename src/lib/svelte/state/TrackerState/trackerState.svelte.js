@@ -33,9 +33,13 @@ export default function createTrackerState() {
 	/** База уже поднята из IndexedDB — повторный hydrate ничего не делает */
 	let loaded = false;
 
+	/** Растёт после каждой записи в IndexedDB: по нему фоновые синхронизации понимают, что база изменилась */
+	let revision = $state(0);
+
 	/** Единственная точка записи в IndexedDB */
 	function persist() {
 		writeJson(DB_KEY, $state.snapshot(db));
+		revision += 1;
 	}
 
 	/**
@@ -969,6 +973,9 @@ export default function createTrackerState() {
 
 	return {
 		db,
+		get revision() {
+			return revision;
+		},
 		persist,
 		hydrate,
 

@@ -11,13 +11,14 @@
 	import UiField from '$lib/svelte/ui/UiField/index.js';
 	import UiButton from '$lib/svelte/ui/UiButton/index.js';
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
-	import { trackerState, uiState, toastState, authState } from '$lib/svelte/state/index.js';
+	import { trackerState, uiState, toastState, authState, shareSyncState } from '$lib/svelte/state/index.js';
 	import { shareCreate, shareList, shareRevoke } from '$lib/js/Auth/index.js';
 	import { shareUrl, copyText } from '$lib/js/Share/index.js';
 
 	let { onclose = null } = $props();
 
 	const auth = authState;
+	const UPDATES_TTL_DAYS = 7;
 	const child = $derived(trackerState.children.find((c) => c.id === uiState.shareChildId) || null);
 
 	let label = $state('Родитель');
@@ -25,6 +26,7 @@
 	let loadingShares = $state(false);
 	let listError = $state('');
 	let shares = $state([]);
+	let updateMeta = $state(null);
 	let created = $state(null);
 
 	onMount(() => {
@@ -42,6 +44,7 @@
 			return;
 		}
 		shares = Array.isArray(res.shares) ? res.shares : [];
+		updateMeta = res.update || null;
 	}
 
 	async function createLink() {
@@ -78,6 +81,7 @@
 		};
 		toastState.push('Ссылка готова — отправьте её получателю', 'ok');
 		await loadShares();
+		shareSyncState.refresh();
 	}
 
 	async function copyLink() {
@@ -107,6 +111,7 @@
 		}
 		toastState.push('Приглашение отозвано', 'info');
 		await loadShares();
+		shareSyncState.refresh();
 	}
 
 	function isActive(item) {
@@ -195,6 +200,14 @@
 		{/if}
 
 		<div class="gap"></div>
+
+		{#if updateMeta}
+			<p class="update-meta">
+				<UiIcon name="check" size={13} />
+				Запись обновлений: версия {updateMeta.version}, обновлена {dateText(updateMeta.updatedAt)}.
+				Без изменений {UPDATES_TTL_DAYS} дн. уйдёт в бэкап.
+			</p>
+		{/if}
 
 		<div class="shares">
 			<div class="shares-head">
@@ -291,6 +304,20 @@
 	}
 	.link-actions :global(.btn) {
 		flex: 1;
+	}
+	.update-meta {
+		display: flex;
+		gap: var(--sp-3);
+		align-items: flex-start;
+		margin: 0 0 var(--sp-4);
+		font-size: var(--fs-sm);
+		color: var(--dim);
+		line-height: 1.4;
+	}
+	.update-meta :global(svg) {
+		flex-shrink: 0;
+		margin-top: 2px;
+		color: var(--mint);
 	}
 	.shares {
 		display: flex;

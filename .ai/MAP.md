@@ -31,6 +31,7 @@
 - `ClockState/` (`clockState.svelte.js`) — Unified ticking timestamp for active timers
 - `NoiseState/` (`noiseState.svelte.js`) — Audio generator state management over Web Audio, settings persisted in IndexedDB
 - `NotifyState/` (`notifyState.svelte.js`) — Внешние оповещения из той же ленты, что и колокольчик: бейдж на иконке
+- `ShareSyncState/` (`shareSync.svelte.js`) — Фоновая отправка JSON-снимка ребёнка в bt_updates при локальных изменениях
 - `ToastState/` (`toastState.svelte.js`) — Toast notification queue manager
 - `TrackerState/` (`trackerState.svelte.js`) — Single source of truth for tracker state and IndexedDB sync; один родитель
 - `UiState/` (`uiState.svelte.js`) — Transient UI state for open menus, active tabs, and modals

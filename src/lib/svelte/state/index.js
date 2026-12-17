@@ -7,6 +7,7 @@ import createUiState from './UiState/uiState.svelte.js';
 import createUpdateState from './UpdateState/updateState.svelte.js';
 import createNotifyState from './NotifyState/notifyState.svelte.js';
 import createAuthState from './AuthState/authState.svelte.js';
+import createShareSyncState from './ShareSyncState/shareSync.svelte.js';
 
 /* Синглтоны: одно состояние на приложение.
    Часы берём из ClockState/index.js, а не создаём здесь второй экземпляр:
@@ -20,3 +21,5 @@ export const uiState = createUiState();
 export const updateState = createUpdateState();
 export const notifyState = createNotifyState();
 export const authState = createAuthState();
+/* Фоновая отправка обновлений ребёнка: зависит от уже созданных trackerState и authState */
+export const shareSyncState = createShareSyncState(trackerState, authState);

@@ -35,6 +35,10 @@
     {
       "name": "shareUrl, copyText",
       "from": "$lib/js/Share/index.js"
+    },
+    {
+      "name": "shareSyncState",
+      "from": "$lib/svelte/state/index.js"
     }
   ],
   "props": [
@@ -50,6 +54,7 @@
   "writes": [
     "trackerState.exportChild(id)",
     "uiState.close()",
-    "uiState.openAuth()"
+    "uiState.openAuth()",
+    "shareSyncState.refresh()"
   ]
 }

@@ -1,0 +1,39 @@
+{
+  "name": "ShareSyncState",
+  "type": "store",
+  "framework": "svelte5-runes",
+  "description": "Фоновая отправка JSON-снимка ребёнка в bt_updates при локальных изменениях владельца",
+  "imports": [
+    {
+      "name": "shareListAll, sharePush",
+      "from": "$lib/js/Auth/index.js"
+    },
+    {
+      "name": "snapshotFingerprint",
+      "from": "$lib/js/Share/index.js"
+    }
+  ],
+  "factory": {
+    "name": "createShareSyncState",
+    "parameters": [
+      { "name": "tracker", "type": "object" },
+      { "name": "auth", "type": "object" }
+    ],
+    "description": "В приложении живёт один экземпляр в state/index.js"
+  },
+  "state": [
+    { "name": "activeIds", "type": "string[]", "readonly": true, "description": "id детей с активными приглашениями" },
+    { "name": "syncing", "type": "boolean", "readonly": true, "description": "Идёт отправка снимков" },
+    { "name": "lastAt", "type": "number|null", "readonly": true, "description": "Когда последний раз успешно отправили обновление" },
+    { "name": "error", "type": "string", "readonly": true, "description": "Последняя ошибка отправки" }
+  ],
+  "methods": [
+    { "name": "init", "description": "Подписаться на online/visibilitychange и подтянуть список приглашений" },
+    { "name": "refresh", "description": "Перечитать активные приглашения пользователя (shareListAll)" },
+    { "name": "schedule", "parameters": [{ "name": "delay", "type": "number" }], "description": "Отложить отправку снимков (debounce)" },
+    { "name": "pushNow", "description": "Отправить снимки всех детей с активными приглашениями" },
+    { "name": "tick", "parameters": [{ "name": "revision", "type": "number" }], "description": "Вызывается из layout при изменении базы или входа" },
+    { "name": "reset", "description": "Забыть активные приглашения при выходе из аккаунта" }
+  ],
+  "storage": "localStorage: bt_share_child_ids (id детей с активными приглашениями)"
+}

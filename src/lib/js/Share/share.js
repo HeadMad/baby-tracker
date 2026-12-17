@@ -139,6 +139,17 @@ export function prepareShareImport(payload) {
 	return { ok: true, child, records, total };
 }
 
+/** Короткий отпечаток снимка: локально пропускаем отправку, если ничего не изменилось. */
+export function snapshotFingerprint(snapshot) {
+	const text = JSON.stringify(snapshot || {});
+	let h = 2166136261;
+	for (let i = 0; i < text.length; i += 1) {
+		h ^= text.charCodeAt(i);
+		h = Math.imul(h, 16777619);
+	}
+	return `${(h >>> 0).toString(16)}:${text.length}`;
+}
+
 /** Ссылка на страницу принятия приглашения. */
 export function shareUrl(token) {
 	if (typeof window === 'undefined') return `${base || ''}/share/?t=${token}`;

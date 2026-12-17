@@ -254,6 +254,47 @@
       "returns": {
         "type": "Promise<object>"
       }
+    },
+    {
+      "name": "sharePush",
+      "description": "Записать актуальный снимок ребёнка в bt_updates (JWT)",
+      "parameters": [
+        {
+          "name": "childId",
+          "type": "string"
+        },
+        {
+          "name": "payload",
+          "type": "object"
+        }
+      ],
+      "returns": {
+        "type": "Promise<object>"
+      }
+    },
+    {
+      "name": "shareListAll",
+      "description": "Все активные приглашения пользователя (JWT)",
+      "returns": {
+        "type": "Promise<object>"
+      }
+    },
+    {
+      "name": "sharePull",
+      "description": "Получить обновления по токену приглашения; since — известная версия",
+      "parameters": [
+        {
+          "name": "token",
+          "type": "string"
+        },
+        {
+          "name": "since",
+          "type": "number"
+        }
+      ],
+      "returns": {
+        "type": "Promise<object>"
+      }
     }
   ],
   "storage": "none",

@@ -1,7 +1,7 @@
 <script>
 	import { onMount } from 'svelte';
 	import '$lib/css/index.css';
-	import { trackerState, clockState, uiState, updateState, notifyState, authState } from '$lib/svelte/state/index.js';
+	import { trackerState, clockState, uiState, updateState, notifyState, authState, shareSyncState } from '$lib/svelte/state/index.js';
 	import { applyTheme, watchSystem } from '$lib/js/Theme/index.js';
 	import { ensurePersisted } from '$lib/js/Persist/index.js';
 	import { buildBellFeed } from '$lib/js/Notifications/index.js';
@@ -21,6 +21,9 @@
 
 		/* Единый аккаунт: читаем сессию Supabase и ловим возврат после письма/Google */
 		authState.init();
+
+		/* Журнал обновлений ребёнка: фоновая отправка снимков в bt_updates */
+		shareSyncState.init();
 
 		/* Тема (html[data-theme]): 'system' разворачивается в конкретную палитру
 		   по настройке ОС — это делает js/Theme, здесь только вызов */
@@ -45,6 +48,22 @@
 	$effect(() => {
 		void clockState.now;
 		notifyState.sync(buildBellFeed(trackerState.db, clockState.now));
+	});
+
+	/* Журнал обновлений: любое изменение базы или вход поднимают отложенную отправку */
+	$effect(() => {
+		void trackerState.revision;
+		void authState.user;
+		shareSyncState.tick(trackerState.revision);
+	});
+
+	$effect(() => {
+		if (!authState.ready) return;
+		if (authState.user) {
+			void shareSyncState.refresh();
+		} else {
+			shareSyncState.reset();
+		}
 	});
 
 	/* Красная точка у «Настроек» в нижней панели: там ждёт карточка об обновлении */

@@ -1,34 +1,39 @@
 # AI State
 
-## Профиль родителя и шаринг ребёнка по ссылке
+## Журнал обновлений ребёнка (`bt_updates`) и шаринг
 
-- **Профиль**: `/parent/profile/` без входа показывает предложение авторизоваться (кнопка
-  открывает `AuthModal`, есть «Продолжить без входа»); `AppHeader` у родителя без входа пишет
-  «Войти в аккаунт». После входа — герой профиля, `UiSection «Аккаунт»` (способы входа,
-  «Управление аккаунтом») и дети с кнопкой шаринга.
-- **Шаринг (создание)**: у каждого ребёнка кнопка `share` → `ShareChildModal` (`uiState.openShare`).
-  Форма подписи → `shareCreate` → Edge Function `share-child` (JWT): сохраняет `bt_children`,
-  sha256 токена и payload снимка в `bt_shares` (TTL 30 дней). Ссылка
-  `${origin}${BASE_PATH}/share/?t=<token>` показывается один раз, есть копирование,
-  `navigator.share` и список приглашений с отзывом.
-- **Шаринг (принятие)**: `/share/` → `ShareAcceptPage`: `sharePeek` (имя, подпись, число
-  записей) и `shareAccept` → `trackerState.importSharedChild`. Импорт пересоздаёт id ребёнка,
-  записей и лекарств, переносит сон, кормления, подгузники, купания, симптомы, детские
-  лекарства и их приёмы; новый ребёнок становится активным. Вход получателю не нужен.
-- **Слой данных**: `js/Share` (`buildChildSnapshot`, `prepareShareImport`, `shareUrl`, `copyText`,
-  память принятых id), `js/Auth` пополнился `shareCreate/List/Revoke/Peek/Accept` и общим
-  `callFunction(fn, action, …)`; `TrackerState`: `exportChild`, `importSharedChild`;
-  `UiState`: `shareChildId`, `openShare`, модалка `share` в `+layout`.
-- **Сервер**: миграция `20261218020000_share_child.sql` (`bt_shares`: id, payload jsonb,
-  child_name, accepted_by/at; чистка в `bt_cleanup_expired`), Edge Function `share-child`
-  задеплоена (`--no-verify-jwt`, `--use-api`). Проверено curl: create/list/peek/accept/revoke,
-  revoked → 403-подобный `revoked`; тестовые пользователи и приглашения удалены.
-- **Проверено локально**: `npm run check` — 0 ошибок, `npm run build` — ок; юнит-прогон
-  `js/Share` (снимок → импорт): новые id, ремап `medLogs`, очистка `reminderId`.
-- **Файлы**: `src/lib/js/Share/*`, `src/lib/svelte/features/ShareChildModal/*`,
-  `src/lib/svelte/pages/ShareAcceptPage/*`, `src/routes/share/*`,
-  `supabase/functions/share-child/index.ts`, `supabase/migrations/20261218020000_share_child.sql`,
-  `ParentProfilePage.svelte`, `AppHeader.svelte`, `TrackerState`, `UiState`, docs.
-- **Ограничение**: это одноразовый снимок, не живая синхронизация; `can_write` хранится в
-  приглашении, но пока не ограничивает правки копии.
-- **Следующий шаг**: живой шаринг — outbox изменений, `bt_sync_queue` и проверка `can_write`.
+- **Таблица**: миграция `20261218030000_updates_journal.sql` — `bt_updates` (child_id PK,
+  `state jsonb`, `version`, `checksum`, `size_bytes`, `updated_at`, `expires_at` = now+7d)
+  и `bt_update_backups` (архив снимка на 90 дней). RLS включён, политик нет.
+- **SQL**: `bt_push_update(...)` — атомарный upsert, версия растёт только при смене sha256
+  (без учёта `exportedAt`); `bt_archive_stale_updates(p_days)` — бэкап в `bt_update_backups`
+  и удаление из `bt_updates`; `bt_cleanup_expired()` вызывает архивацию с 7 днями (pg_cron
+  5 мин). Доступ к RPC только у `service_role`: миграция `20261218030001_restrict_update_rpc.sql`
+  делает `revoke ... from anon, authenticated` — проверено: anon получает `permission denied`, edge push работает.
+- **Edge Function `share-child`**: новые действия `push` (JWT владельца, проверяет
+  `bt_children.owner_id` и активные приглашения; без приглашений удаляет запись),
+  `pull` (по токену, `since` → `unchanged`), `listAll`. `peek`/`accept` читают актуальный
+  снимок из `bt_updates` (старые приглашения — из `bt_shares.payload`), ошибка `no_data`
+  если запись ушла в архив. `create` пишет снимок в `bt_updates`, в `bt_shares.payload` — `{}`.
+  `revoke` при отсутствии активных приглашений удаляет строку `bt_updates`.
+- **Клиент**: `js/Share` → `snapshotFingerprint`; `js/Auth` → `sharePush`, `shareListAll`,
+  `sharePull` + тексты `no_data`, `child_not_found`; `TrackerState` — счётчик `revision`
+  (растёт в `persist()`); новый `state/ShareSyncState` (debounce 4 с, localStorage
+  `bt_share_child_ids`, слушает online/visibility, не шлёт одинаковый снимок); `+layout`
+  инициализирует и дергает `tick` по `revision`/`authState.user`; `ShareChildModal` после
+  create/revoke зовёт `shareSyncState.refresh()` и показывает версию/дату/TTL; `ShareAcceptPage`
+  показывает дату обновления.
+- **Проверено**: curl-сценарий create → push same (`changed:false`, version 1) → push new
+  (`changed:true`, version 2) → pull since 1 (payload) → pull since 2 (`unchanged`) → accept
+  (version 2, total 2) → list/listAll → simulate stale 8д → peek `no_data`, строка в
+  `bt_update_backups` (version 2, total 2), `bt_updates` пуст → recreate → revoke.
+  `bt_cleanup_expired` RPC — 204. Тестовые данные удалены. `npm run check` 0 ошибок, build ок.
+- **Не сделано**: автоматическое применение обновлений на устройстве получателя
+  (нужен маппинг id при импорте) и соблюдение `can_write`; `bt_update_backups` — серверный
+  бэкап, не Telegram-экспорт.
+- **Файлы**: `supabase/migrations/20261218030000_updates_journal.sql`,
+  `20261218030001_restrict_update_rpc.sql`,
+  `supabase/functions/share-child/index.ts`, `src/lib/svelte/state/ShareSyncState/*`,
+  `state/index.js`, `routes/+layout.svelte`, `TrackerState`, `js/Share`, `js/Auth`,
+  `ShareChildModal`, `ShareAcceptPage`, docs/SYNC.md, docs/SUPABASE.md, docs/TASKS.md.
+- **Следующий шаг**: гостевой pull/merge по сохранённому токену и проверка `can_write`.

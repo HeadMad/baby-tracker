@@ -98,6 +98,10 @@ function errorText(code) {
 			return 'Не удалось определить ребёнка';
 		case 'bad_id':
 			return 'Некорректное приглашение';
+		case 'no_data':
+			return 'Данные по ссылке устарели — попросите новое приглашение';
+		case 'child_not_found':
+			return 'Ребёнок не найден в аккаунте';
 		default:
 			return 'Сервер недоступен, попробуйте позже';
 	}
@@ -270,6 +274,29 @@ export async function shareRevoke(id) {
 	const res = await callFunction('share-child', 'revoke', { id }, jwt);
 	if (!res.ok && res.code === 'not_found') return { ...res, error: 'Приглашение не найдено' };
 	return res;
+}
+
+/** Записать актуальный снимок ребёнка в журнал обновлений (нужен вход). */
+export async function sharePush({ childId, payload }) {
+	const jwt = await currentJwt();
+	if (!jwt) return { ok: false, error: 'Нужно войти в аккаунт', code: 'unauthorized' };
+	return callFunction('share-child', 'push', { childId, payload }, jwt);
+}
+
+/** Все активные приглашения пользователя (для фоновой отправки). */
+export async function shareListAll() {
+	const jwt = await currentJwt();
+	if (!jwt) return { ok: false, error: 'Нужно войти в аккаунт', code: 'unauthorized' };
+	return callFunction('share-child', 'listAll', {}, jwt);
+}
+
+/** Забрать обновления по токену; since — уже известная версия. */
+export async function sharePull({ token, since = 0 }) {
+	if (!/^[a-f0-9]{32,128}$/.test(String(token || ''))) {
+		return { ok: false, error: errorText('bad_token'), code: 'bad_token' };
+	}
+	const jwt = await currentJwt();
+	return callFunction('share-child', 'pull', { token, since }, jwt);
 }
 
 /** Метаданные приглашения по токену из ссылки (вход не нужен). */

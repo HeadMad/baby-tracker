@@ -145,3 +145,16 @@ npx supabase@latest functions deploy telegram --no-verify-jwt --use-api --yes
   `peek`/`accept` — по токену из ссылки. В таблице хранится только sha256 токена; payload
   ограничен 900 КБ.
 * Ссылка формируется на клиенте: `${origin}${BASE_PATH}/share/?t=<token>`.
+
+## Журнал обновлений ребёнка
+
+* Миграция `20261218030000_updates_journal.sql`: `bt_updates` (child_id PK, state jsonb,
+  version, checksum, size_bytes, updated_at, expires_at = now() + 7 дней) и
+  `bt_update_backups` (архив снимка на 90 дней). RLS включён, политик нет — только service_role.
+* Миграция `20261218030001_restrict_update_rpc.sql` снимает execute с `anon`/`authenticated`
+  (Supabase выдаёт его по default privileges) — RPC доступны только `service_role`.
+* `bt_push_update(...)` — атомарный upsert снимка: версия растёт только при смене checksum;
+  `bt_archive_stale_updates(p_days)` переносит записи старше `p_days` в бэкап и удаляет;
+  `bt_cleanup_expired()` вызывает архивацию с 7 днями (pg_cron каждые 5 минут).
+* Edge Function `share-child` получила `push`, `pull`, `listAll`; `peek`/`accept` читают
+  актуальный снимок из `bt_updates`, старые приглашения — из `bt_shares.payload`.
