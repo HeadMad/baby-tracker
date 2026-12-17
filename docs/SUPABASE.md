@@ -16,19 +16,30 @@
    * **Pricing plan**: Free.
 4. Подожди 1–2 минуты, пока проект провизионируется.
 
-## 2. Ключи проекта (Project Settings → API)
+## 2. Ключи проекта (Project Settings → API Keys)
 
-В левом меню: **Project Settings → API** (или кнопка **Connect** сверху).
+В левом меню: **Project Settings → API Keys**. В новом интерфейсе Supabase страница выглядит так:
+
+* **Publishable key** — строка `default` со значением `sb_publishable_…` и кнопкой копирования.
+  Это публичный клиентский ключ (аналог прежнего `anon`): `PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+* **Secret keys** — строка `default` со значением `sb_secret_…`, скрытым за точками. Нажми значок
+  глаза (Eye), затем копирование. Это секретный серверный ключ (аналог `service_role`):
+  `SUPABASE_SECRET_KEY`.
+* Пугать не должно: плашка «Legacy API keys will be retired in early 2027» предлагает кнопку
+  **View legacy API keys** — там прежние `anon` и `service_role` (JWT `eyJ…`). Они ещё работают,
+  но лучше сразу брать новые publishable/secret, чтобы потом не мигрировать.
+
+Отдельно понадобятся:
 
 | Что взять | Где | Секрет? |
 |---|---|---|
-| `SUPABASE_URL` | Project URL, вида `https://<ref>.supabase.co` | нет (публичный) |
-| `SUPABASE_PROJECT_REF` | `<ref>` из адреса проекта/URL | нет |
-| `SUPABASE_ANON_KEY` | ключ **anon public** | нет (публичный, клиентский) |
-| `SUPABASE_SERVICE_ROLE_KEY` | ключ **service_role** (под «Reveal») | **да, строго секретный** |
+| `PUBLIC_SUPABASE_URL` | **Project Settings → Data API → Project URL** (или из окна Connect) | нет (публичный) |
+| `SUPABASE_PROJECT_REF` | **Project Settings → General → Reference ID** (или часть URL проекта) | нет |
+| `PUBLIC_SUPABASE_PUBLISHABLE_KEY` | API Keys → Publishable key → Копировать | нет (публичный, клиентский) |
+| `SUPABASE_SECRET_KEY` | API Keys → Secret keys → глаз → Копировать | **да, строго секретный** |
 
-`service_role` обходит RLS — он нужен только Edge Functions и миграциям, в браузер его отдавать
-нельзя.
+Секретный ключ обходит RLS — он нужен только Edge Functions и серверным скриптам, в браузер его
+отдавать нельзя.
 
 ## 3. Персональный токен для CLI
 

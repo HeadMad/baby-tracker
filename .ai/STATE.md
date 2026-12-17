@@ -9,9 +9,12 @@
 - **Telegram-бот** (Edge Function): вход, пуши, бэкапы. Под файлом кнопка «Восстановить» →
   `bt_restore_jobs` → устройство забирает → стрим файла из Telegram → правка сообщения
   «✅/⌛». В базе только `file_id`, без содержимого; TTL 15 минут.
-- **Файлы**: `docs/SYNC.md` (переписан под новую архитектуру), `docs/TASKS.md` (этапы),
-  `docs/SUPABASE.md` (инструкция с нуля), `.env.example` (без секретов).
-- **Ждём от пользователя**: ключи Supabase (URL, anon, service_role, ref, DB password,
-  access token) и Telegram (bot token, username, admin chat id) — инструкция в `docs/SUPABASE.md`.
-- **Следующий шаг**: после получения ключей — проект Supabase, миграции `bt_*` с RLS,
-  затем клиентский outbox и транзитный канал.
+- **Ключи Supabase**: в новом интерфейсе вместо anon/service_role — **Publishable key**
+  (`sb_publishable_…` → `PUBLIC_SUPABASE_PUBLISHABLE_KEY`) и **Secret keys**
+  (`sb_secret_…` → `SUPABASE_SECRET_KEY`). Legacy-ключи доступны по кнопке «View legacy API keys»
+  и отключаются в начале 2027 — берём новые.
+- **Файлы**: `docs/SYNC.md`, `docs/TASKS.md`, `docs/SUPABASE.md`, `.env.example` — обновлены
+  под новый интерфейс Supabase.
+- **Ждём от пользователя**: `.env`-переменные Supabase (URL, ref, publishable, secret,
+  DB password, access token) и Telegram (bot token, username, admin chat id).
+- **Следующий шаг**: после получения ключей — миграции `bt_*` с RLS, затем outbox и канал.
