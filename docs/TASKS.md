@@ -26,3 +26,19 @@
 - [ ] Dark theme support with automatic system detection
 - [ ] Multi-baby profile switching support
 - [ ] Weekly summary PDF report generation
+
+## Авторизация, синхронизация и Telegram-бот
+
+Подробности архитектуры — в [SYNC.md](SYNC.md), инструкция по настройке Supabase — в [SUPABASE.md](SUPABASE.md).
+
+- [ ] Supabase: создать проект, ключи в `.env`, подключить CLI и применить миграции
+- [ ] SQL: таблицы `bt_profiles`, `bt_children`, `bt_shares`, `bt_sync_queue`, `bt_backups`, `bt_restore_jobs`, RLS и очистка по TTL
+- [ ] Авторизация владельца: вход по почте (Magic Link/OTP), привязка Telegram; гости не регистрируются
+- [ ] Локальный outbox: `event_id`, `source_label`, tombstone-удаления, идемпотентное слияние
+- [ ] Транзитный канал: отправка/приём пакетов, подтверждения доставки, удаление после доставки/TTL
+- [ ] Индикатор синхронизации в UI: «синхронизировано / есть неотправленное / офлайн»
+- [ ] Гостевые ссылки: генерация и отзыв токена, экран `/join`, метки авторов и фильтр в дневнике
+- [ ] Telegram-бот на Edge Function: webhook, `/start`, привязка чата, push-уведомления
+- [ ] Бэкапы в Telegram: отправка файла, inline-кнопка «Восстановить», `file_id` в `bt_backups`
+- [ ] Восстановление через `bt_restore_jobs`: атомарный захват, стрим файла из Telegram, слияние, правка сообщения при успехе/TTL
+- [ ] Тесты: два устройства, гость без регистрации, офлайн-запись, восстановление из Telegram
