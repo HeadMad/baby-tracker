@@ -33,7 +33,7 @@
 
 | Что взять | Где | Секрет? |
 |---|---|---|
-| `PUBLIC_SUPABASE_URL` | **Project Settings → Data API → Project URL** (или из окна Connect) | нет (публичный) |
+| `SUPABASE_URL` | **Project Settings → Data API → Project URL** (или из окна Connect) | нет (публичный) |
 | `SUPABASE_PROJECT_REF` | **Project Settings → General → Reference ID** (или часть URL проекта) | нет |
 | `PUBLIC_SUPABASE_PUBLISHABLE_KEY` | API Keys → Publishable key → Копировать | нет (публичный, клиентский) |
 | `SUPABASE_SECRET_KEY` | API Keys → Secret keys → глаз → Копировать | **да, строго секретный** |
@@ -67,8 +67,8 @@ CLI Supabase (`supabase`) с его помощью применяет мигра
 ```
 SUPABASE_URL=https://<ref>.supabase.co
 SUPABASE_PROJECT_REF=<ref>
-SUPABASE_ANON_KEY=<anon public key>
-SUPABASE_SERVICE_ROLE_KEY=<service_role key>
+PUBLIC_SUPABASE_PUBLISHABLE_KEY=<sb_publishable_... из шага 2>
+SUPABASE_SECRET_KEY=<sb_secret_... из шага 2>
 SUPABASE_DB_PASSWORD=<пароль БД из шага 1>
 SUPABASE_ACCESS_TOKEN=<токен из шага 3>
 TELEGRAM_BOT_TOKEN=<токен от BotFather>
@@ -90,7 +90,7 @@ TELEGRAM_ADMIN_CHAT_ID=<ваш числовой Telegram ID>
 2. Привяжу проект (`supabase link`), применю миграции, задеплою Edge Functions.
 3. Зарегистрирую webhook бота с секретным заголовком (секрет сгенерирую сам).
 4. Настрою Auth: Email (Magic Link/OTP), при необходимости Google OAuth и вход через Telegram.
-5. Добавлю в клиент `.env` (`PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`) и клиентский
+5. Добавлю в клиент `.env` (`SUPABASE_URL`, `PUBLIC_SUPABASE_PUBLISHABLE_KEY`) и клиентский
    слой синхронизации.
 
 ## Заметки по бесплатному тарифу
@@ -101,3 +101,26 @@ TELEGRAM_ADMIN_CHAT_ID=<ваш числовой Telegram ID>
   трекера при регулярном использовании это не проблема; разбуженный проект включается из
   дашборда кнопкой Restore. При необходимости позже добавим лёгкий cron-пинг.
 * Бесплатных проектов — до двух одновременно; для одного трекера хватает с запасом.
+
+## Статус настройки
+
+Проект `baby-tracker` создан и связан с репозиторием (`supabase/`):
+
+* `supabase link` — привязан проект;
+* `supabase db push` — применена миграция `20261218000000_init_sync.sql`:
+  таблицы `bt_profiles`, `bt_children`, `bt_shares`, `bt_sync_queue`, `bt_backups`,
+  `bt_restore_jobs`, RLS-политики, `bt_cleanup_expired()` и cron-задача
+  `bt_cleanup_expired` (каждые 5 минут);
+* Edge Function `telegram` задеплоена без проверки JWT (Telegram присылает свой
+  секретный заголовок): <https://oqmbiglnkzhbhskiphxs.supabase.co/functions/v1/telegram>;
+* секреты функции: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`,
+  `TELEGRAM_ADMIN_CHAT_ID`, `BT_SERVICE_KEY` (секретный ключ Supabase);
+* webhook установлен, проверка секрета работает: без заголовка — 401, с ним — 200;
+* бот `@AguDnevnikBot` отвечает на `/start`, `/id`, `/help`.
+
+Команды для обновления (из корня репозитория, с загруженным `.env`):
+
+```bash
+npx supabase@latest db push --remote --yes
+npx supabase@latest functions deploy telegram --no-verify-jwt --use-api --yes
+```
