@@ -1,7 +1,7 @@
 <script>
 	import { onMount } from 'svelte';
 	import '$lib/css/index.css';
-	import { trackerState, clockState, uiState, updateState, notifyState } from '$lib/svelte/state/index.js';
+	import { trackerState, clockState, uiState, updateState, notifyState, authState } from '$lib/svelte/state/index.js';
 	import { applyTheme, watchSystem } from '$lib/js/Theme/index.js';
 	import { ensurePersisted } from '$lib/js/Persist/index.js';
 	import { buildBellFeed } from '$lib/js/Notifications/index.js';
@@ -17,6 +17,9 @@
 	onMount(() => {
 		// единый тик времени для всех таймеров
 		clockState.start();
+
+		/* Единый аккаунт: читаем сессию Supabase и ловим возврат после письма/Google */
+		authState.init();
 
 		/* Тема (html[data-theme]): 'system' разворачивается в конкретную палитру
 		   по настройке ОС — это делает js/Theme, здесь только вызов */

@@ -39,5 +39,7 @@ function serviceWorkerVersion() {
 }
 
 export default defineConfig({
-	plugins: [sveltekit(), serviceWorkerVersion()]
+	plugins: [sveltekit(), serviceWorkerVersion()],
+	// Клиентские переменные PUBLIC_* попадают в сборку через import.meta.env
+	envPrefix: ['PUBLIC_', 'VITE_']
 });

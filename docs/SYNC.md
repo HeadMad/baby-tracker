@@ -149,6 +149,38 @@ create table bt_restore_jobs (
 * Ограничения Telegram Bot API: файл для `getFile` — до 20 МБ; при превышении — делим бэкап
   на части с манифестом. `callback_data` — до 64 байт.
 
+## Единый аккаунт и связывание способов входа
+
+Один пользователь = одна запись `auth.users`. Способы входа — это лишь способы доказать,
+что вы тот же человек; они не создают отдельных аккаунтов и не дублируют данные.
+
+| Способ | Как устроен | Привязка к существующему аккаунту |
+|---|---|---|
+| Почта | `signInWithOtp` + переход по ссылке или код (`verifyOtp`) | `updateUser({ email })` — письмо-подтверждение (secure email change отключён, чтобы Telegram-аккаунт мог добавить почту без старого ящика) |
+| Google | OAuth-провайдер Supabase (`signInWithOAuth`) | `linkIdentity({ provider: 'google' })`; включено `security_manual_linking_enabled`, одинаковые подтверждённые почты связываются автоматически |
+| Telegram | бот + одноразовый deep-link `t.me/<bot>?start=login_<code>`; вход обменивается на сессию через `admin.generateLink('magiclink')` → `verifyOtp({ token_hash })` | deep-link `?start=link_<code>`, выпущенный из уже вошедшего приложения; чат пишется в `bt_profiles.telegram_chat_id` того же `user_id` |
+
+Правила и защита от раздвоения аккаунта:
+
+* `bt_profiles.user_id` — первичный ключ, `telegram_chat_id` уникален. Если чат уже привязан к
+  другому `user_id`, привязка отклоняется («Telegram уже привязан к другому аккаунту») —
+  молча сливать аккаунты нельзя.
+* Вход через Telegram для неизвестного чата создаёт аккаунт со служебной почтой
+  `tg-<chat_id>@users.noreply.baby-tracker.ru` и сразу привязывает `telegram_chat_id`.
+  Пользователь может добавить настоящую почту — это тот же `user_id`.
+* Пока у Telegram-аккаунта нет настоящей почты, отвязка Telegram запрещена (`need_email`),
+  иначе войти будет нечем.
+* При создании пользователя (любым способом) триггер `bt_on_auth_user_created` создаёт строку
+  в `bt_profiles`; коды привязки хранятся только как `sha256` в `bt_tg_codes` с TTL 10 минут.
+* Клиент: `js/Auth` (supabase-js + вызовы Edge Function) и `state/AuthState` (реактивный
+  статус, привязанные способы, ожидающий вход/привязка). UI — `AuthModal`: после входа
+  показывает список способов с галочками и кнопками привязки.
+* Edge Function `telegram-auth` (действия `login-start`, `login-poll`, `link-start`,
+  `link-status`, `unlink`) и бот `telegram` (`/start login_*`, `/start link_*`) работают под
+  секретным ключом; клиентские JWT проверяются через `/auth/v1/user`.
+* Google включается переменной `PUBLIC_AUTH_GOOGLE=1` после заведения OAuth-клиента в
+  Google Cloud и включения провайдера в Supabase.
+
 ## Этапы работ
 
 1. **Supabase-проект и ключи** — создать проект, положить ключи в `.env`, подключить CLI.

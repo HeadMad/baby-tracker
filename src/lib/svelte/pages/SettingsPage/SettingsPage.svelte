@@ -22,13 +22,13 @@
 	import UiIcon from '$lib/svelte/ui/UiIcon/index.js';
 	import UiSection from '$lib/svelte/ui/UiSection/index.js';
 	import AppHeader from '$lib/svelte/features/AppHeader/index.js';
-	import { trackerState, toastState, noiseState, uiState, updateState, notifyState } from '$lib/svelte/state/index.js';
+	import { trackerState, toastState, noiseState, uiState, updateState, notifyState, authState } from '$lib/svelte/state/index.js';
 	import { THEMES, applyTheme, nextTheme, themeIcon } from '$lib/js/Theme/index.js';
 
 	let fileInput;
 
 	const settings = $derived(trackerState.settings);
-	const auth = $derived(trackerState.auth);
+	const auth = $derived(authState);
 	const kids = $derived(trackerState.children);
 	const parent = $derived(trackerState.parent);
 
@@ -145,15 +145,18 @@
 	</UiSection>
 
 	<UiSection title="Синхронизация">
-		{#if auth.status === 'signed'}
+		{#if auth.user}
 			<div class="auth-row">
 				<span class="dot on"></span>
 				<div>
 					<strong>Вход выполнен</strong>
-					<p class="muted">{auth.email || 'аккаунт'}</p>
+					<p class="muted">
+						{auth.telegramOnly ? 'аккаунт Telegram' : auth.email || 'аккаунт'}
+						{#if auth.methods.length}· {auth.methods.map((m) => (m === 'email' ? 'почта' : m)).join(', ')}{/if}
+					</p>
 				</div>
 			</div>
-			<UiButton variant="ghost" icon="x" block onclick={() => trackerState.signOut()}>Выйти</UiButton>
+			<UiButton variant="ghost" icon="x" block onclick={() => authState.signOut()}>Выйти</UiButton>
 		{:else}
 			<div class="auth-row">
 				<span class="dot"></span>
@@ -163,7 +166,7 @@
 				</div>
 			</div>
 			<UiButton variant="soft" icon="shield" block onclick={() => uiState.openAuth()}>
-				Войти по коду или почте
+				Войти: почта, Telegram или Google
 			</UiButton>
 		{/if}
 	</UiSection>

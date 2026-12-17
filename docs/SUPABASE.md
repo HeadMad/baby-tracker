@@ -124,3 +124,15 @@ TELEGRAM_ADMIN_CHAT_ID=<ваш числовой Telegram ID>
 npx supabase@latest db push --remote --yes
 npx supabase@latest functions deploy telegram --no-verify-jwt --use-api --yes
 ```
+
+## Единый аккаунт (добавлено)
+
+* Auth: `site_url = https://baby-tracker.headmad.ru`, redirects — прод, GitHub Pages и
+  localhost; включено `security_manual_linking_enabled`, отключено `mailer_secure_email_change_enabled`,
+  длина OTP — 6 цифр.
+* Миграция `20261218010000_auth_linking.sql`: `bt_tg_codes`, триггер `bt_on_auth_user_created`
+  (создаёт профиль для любого способа входа), очистка кодов в `bt_cleanup_expired()`.
+* Edge Functions: `telegram-auth` (`login-start`, `login-poll`, `link-start`, `link-status`,
+  `unlink`) и обновлённый бот `telegram` (`/start login_*`, `/start link_*`).
+* Секрет функции: `BT_PUBLISHABLE_KEY` (публичный ключ для проверки JWT).
+* Google-провайдер пока выключен: кнопка появится после `PUBLIC_AUTH_GOOGLE=1`.

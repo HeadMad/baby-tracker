@@ -1,0 +1,132 @@
+{
+  "name": "AuthModule",
+  "type": "utility",
+  "framework": "vanilla-js",
+  "description": "Единый аккаунт Supabase: вход по почте, Google и Telegram, привязка способов входа к одному user_id",
+  "imports": [
+    {
+      "name": "createClient",
+      "from": "@supabase/supabase-js"
+    },
+    {
+      "name": "base",
+      "from": "$app/paths"
+    }
+  ],
+  "constants": [
+    {
+      "name": "GOOGLE_ENABLED",
+      "type": "boolean",
+      "description": "Показывать ли Google-кнопку: включается PUBLIC_AUTH_GOOGLE=1 после настройки провайдера"
+    },
+    {
+      "name": "TELEGRAM_BOT",
+      "type": "string",
+      "description": "Username бота без @ (PUBLIC_TELEGRAM_BOT_USERNAME)"
+    },
+    {
+      "name": "TELEGRAM_EMAIL_DOMAIN",
+      "type": "string",
+      "description": "Служебный домен почты аккаунта, созданного через Telegram"
+    }
+  ],
+  "functions": [
+    {
+      "name": "isConfigured",
+      "description": "Заданы ли PUBLIC_SUPABASE_URL и PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+      "returns": { "type": "boolean" }
+    },
+    {
+      "name": "getClient",
+      "description": "Ленивый singleton supabase-js с persistSession и detectSessionInUrl",
+      "returns": { "type": "object|null" }
+    },
+    {
+      "name": "redirectTo",
+      "description": "URL возврата после письма/Google с учётом BASE_PATH",
+      "returns": { "type": "string|undefined" }
+    },
+    {
+      "name": "isTelegramEmail",
+      "description": "Служебная почта Telegram-аккаунта (настоящую ещё не добавили)",
+      "parameters": [{ "name": "email", "type": "string" }],
+      "returns": { "type": "boolean" }
+    },
+    {
+      "name": "identityProviders",
+      "description": "Список способов входа по user из Supabase",
+      "parameters": [{ "name": "user", "type": "object" }],
+      "returns": { "type": "string[]" }
+    },
+    {
+      "name": "sendEmailLink",
+      "description": "Отправить письмо со ссылкой/кодом входа",
+      "parameters": [{ "name": "email", "type": "string" }],
+      "returns": { "type": "Promise<{ok:boolean,error?:string}>" }
+    },
+    {
+      "name": "verifyEmailCode",
+      "description": "Войти по коду из письма",
+      "parameters": [
+        { "name": "email", "type": "string" },
+        { "name": "token", "type": "string" }
+      ],
+      "returns": { "type": "Promise<{ok:boolean,error?:string}>" }
+    },
+    {
+      "name": "signInWithGoogle",
+      "description": "Вход через Google OAuth",
+      "returns": { "type": "Promise<{ok:boolean,error?:string}>" }
+    },
+    {
+      "name": "linkGoogle",
+      "description": "Привязать Google к текущему аккаунту через linkIdentity",
+      "returns": { "type": "Promise<{ok:boolean,error?:string}>" }
+    },
+    {
+      "name": "linkEmail",
+      "description": "Добавить/сменить почту текущего аккаунта",
+      "parameters": [{ "name": "email", "type": "string" }],
+      "returns": { "type": "Promise<{ok:boolean,error?:string}>" }
+    },
+    {
+      "name": "telegramLoginStart",
+      "description": "Выдать одноразовый код и deep-link для входа через Telegram",
+      "returns": { "type": "Promise<object>" }
+    },
+    {
+      "name": "telegramLoginPoll",
+      "description": "Проверить подтверждение входа и обменять его на сессию через verifyOtp",
+      "parameters": [{ "name": "code", "type": "string" }],
+      "returns": { "type": "Promise<object>" }
+    },
+    {
+      "name": "telegramLinkStart",
+      "description": "Выдать deep-link для привязки Telegram к аккаунту (нужен JWT)",
+      "returns": { "type": "Promise<object>" }
+    },
+    {
+      "name": "telegramLinkStatus",
+      "description": "Проверить, привязан ли Telegram к аккаунту",
+      "returns": { "type": "Promise<object>" }
+    },
+    {
+      "name": "telegramUnlink",
+      "description": "Отвязать Telegram, если у аккаунта есть настоящая почта",
+      "returns": { "type": "Promise<object>" }
+    },
+    {
+      "name": "signOut",
+      "description": "Выйти из аккаунта на этом устройстве",
+      "returns": { "type": "Promise<{ok:boolean}>" }
+    },
+    {
+      "name": "onAuthChange",
+      "description": "Подписка на onAuthStateChange; возвращает функцию отписки",
+      "parameters": [{ "name": "callback", "type": "function" }],
+      "returns": { "type": "function" }
+    }
+  ],
+  "storage": "none",
+  "sideEffects": "Ленивое создание supabase-js клиента; сетевые вызовы только в методах"
+}

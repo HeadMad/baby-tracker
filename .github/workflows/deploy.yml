@@ -70,6 +70,11 @@ jobs:
       - name: Build
         env:
           BASE_PATH: ${{ steps.base.outputs.value }}
+          # Публичные клиентские ключи Supabase (не секреты: доступ ограничен RLS)
+          PUBLIC_SUPABASE_URL: ${{ vars.PUBLIC_SUPABASE_URL || 'https://oqmbiglnkzhbhskiphxs.supabase.co' }}
+          PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_naq7FrJgCV5vmT4OEL2Btg_N8zD4OJ-' }}
+          PUBLIC_TELEGRAM_BOT_USERNAME: ${{ vars.PUBLIC_TELEGRAM_BOT_USERNAME || '@AguDnevnikBot' }}
+          PUBLIC_AUTH_GOOGLE: ${{ vars.PUBLIC_AUTH_GOOGLE || '0' }}
         run: |
           echo "BASE_PATH='$BASE_PATH'"
           npm run build

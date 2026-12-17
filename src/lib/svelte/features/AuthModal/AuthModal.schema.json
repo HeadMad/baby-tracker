@@ -2,39 +2,15 @@
   "name": "AuthModal",
   "type": "component",
   "svelteVersion": 5,
-  "description": "Authentication form with email code verification",
+  "description": "Единый аккаунт: вход по почте и Telegram, привязка Telegram/почты/Google к одному user_id",
   "imports": [
     {
-      "name": "UiModal",
-      "from": "$lib/svelte/ui/UiModal/index.js"
+      "name": "onDestroy, onMount",
+      "from": "svelte"
     },
     {
-      "name": "UiField",
-      "from": "$lib/svelte/ui/UiField/index.js"
-    },
-    {
-      "name": "UiSegmented",
-      "from": "$lib/svelte/ui/UiSegmented/index.js"
-    },
-    {
-      "name": "UiButton",
-      "from": "$lib/svelte/ui/UiButton/index.js"
-    },
-    {
-      "name": "UiIcon",
-      "from": "$lib/svelte/ui/UiIcon/index.js"
-    },
-    {
-      "name": "trackerState",
-      "from": "$lib/svelte/state/index.js"
-    },
-    {
-      "name": "uiState",
-      "from": "$lib/svelte/state/index.js"
-    },
-    {
-      "name": "toastState",
-      "from": "$lib/svelte/state/index.js"
+      "name": "GOOGLE_ENABLED, TELEGRAM_BOT",
+      "from": "$lib/js/Auth/index.js"
     }
   ],
   "props": [

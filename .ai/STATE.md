@@ -1,22 +1,29 @@
 # AI State
 
-## Supabase-проект поднят, бот отвечает
+## Единый аккаунт: почта + Telegram + Google
 
-- **Ключи** в `.env` (`chmod 600`, в `.gitignore`): Supabase URL/ref, publishable/secret
-  ключи, DB-пароль, access token, Telegram-бот и admin chat id, webhook secret.
-- **Миграция** `supabase/migrations/20261218000000_init_sync.sql` применена: таблицы
-  `bt_profiles`, `bt_children`, `bt_shares`, `bt_sync_queue`, `bt_backups`, `bt_restore_jobs`,
-  RLS-политики по владельцу, `bt_cleanup_expired()` + cron-задача каждые 5 минут (pg_cron работает).
-- **Edge Function** `supabase/functions/telegram/index.ts` задеплоена (`--no-verify-jwt`,
-  `--use-api`): проверка секретного заголовка Telegram, ответы на `/start`, `/id`, `/help`,
-  `/backup` — заглушка; callback_query — заглушка под восстановление.
-- **Секреты функции** поставлены через Management API (CLI `secrets set` с `--yes` молча не
-  применил): `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_ADMIN_CHAT_ID`,
-  `BT_SERVICE_KEY`.
-- **Webhook** бота `@AguDnevnikBot` установлен на
-  `https://oqmbiglnkzhbhskiphxs.supabase.co/functions/v1/telegram`; проверено: без секрета 401,
-  с секретом 200; пользователю ушло приветствие от бота.
-- **Файлы**: `supabase/` (config.jsonc, migrations, functions), `docs/SUPABASE.md` (статус и
-  команды), `.env.example`.
-- **Следующий шаг**: клиентский слой — `@supabase/supabase-js`, авторизация владельца
-  (Magic Link / Telegram), локальный outbox и транзитный канал.
+- **Модель**: один пользователь = один `auth.users`. Почта — `signInWithOtp`/`verifyOtp`;
+  Telegram — deep-link `t.me/AguDnevnikBot?start=login_<code>`/`link_<code>` через Edge
+  Function `telegram-auth` (обмен кода на сессию через `admin.generateLink` + `verifyOtp`);
+  Google — `signInWithOAuth`/`linkIdentity` (выключен до `PUBLIC_AUTH_GOOGLE=1`).
+- **БД**: миграция `20261218010000_auth_linking.sql` — `bt_tg_codes` (sha256, TTL 10 мин),
+  триггер `bt_on_auth_user_created` → строка в `bt_profiles`, очистка в `bt_cleanup_expired`.
+  `bt_profiles.telegram_chat_id` уникален; чужой чат не привязывается молча.
+- **Auth-конфиг Supabase**: site_url и redirects (прод, GitHub Pages, localhost), ручная
+  привязка включена, secure email change выключен, OTP 6 цифр.
+- **Клиент**: `js/Auth` (supabase-js, вызовы функций, ошибки по-русски), `state/AuthState`
+  (реактивный статус, методы, pending), `AuthModal` (вход почтой/Telegram, список способов с
+  галочками, привязка/отвязка, добавление почты). `SettingsPage` и `+layout` переведены на
+  `authState`. `vite.config.js`: `envPrefix: ['PUBLIC_','VITE_']`.
+- **Переменные сборки**: `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
+  `PUBLIC_TELEGRAM_BOT_USERNAME`, `PUBLIC_AUTH_GOOGLE` — добавлены в `.env`, `.env.example`
+  и шаг Build в `.github/workflows/deploy.yml`.
+- **Проверено**: `npm run check` — 0 ошибок; `npm run build` — ок; Telegram-вход (код → сессия),
+  привязка Telegram к email-аккаунту, повторная привязка → `already_linked`, отвязка без почты →
+  `need_email`; тестовые пользователи и коды удалены.
+- **Файлы**: `supabase/migrations/20261218010000_auth_linking.sql`,
+  `supabase/functions/telegram-auth/index.ts`, `supabase/functions/telegram/index.ts`,
+  `src/lib/js/Auth/*`, `src/lib/svelte/state/AuthState/*`, `AuthModal.svelte`,
+  `SettingsPage.svelte`, `+layout.svelte`, docs.
+- **Следующий шаг**: Google OAuth (нужны client id/secret), затем локальный outbox и
+  транзитный канал `bt_sync_queue` (шaринг ребёнка).

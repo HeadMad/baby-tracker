@@ -1,0 +1,91 @@
+{
+  "name": "AuthState",
+  "type": "store",
+  "framework": "svelte5-runes",
+  "description": "Реактивное состояние единого аккаунта Supabase: почта, Google, Telegram и ожидающие подтверждения",
+  "imports": [
+    {
+      "name": "* as auth",
+      "from": "$lib/js/Auth/index.js"
+    }
+  ],
+  "factory": {
+    "name": "createAuthState",
+    "description": "Создать состояние авторизации; в приложении живёт один экземпляр в state/index.js"
+  },
+  "state": [
+    {
+      "name": "ready",
+      "type": "boolean",
+      "readonly": true,
+      "description": "Сессия прочитана из localStorage, подписка на auth-события включена"
+    },
+    {
+      "name": "configured",
+      "type": "boolean",
+      "readonly": true,
+      "description": "Заданы ли переменные Supabase для клиента"
+    },
+    {
+      "name": "user",
+      "type": "{id:string,email:string}|null",
+      "readonly": true,
+      "description": "Текущий пользователь Supabase или null"
+    },
+    {
+      "name": "email",
+      "type": "string",
+      "readonly": true,
+      "description": "Почта аккаунта (для Telegram-аккаунта — служебная до добавления настоящей)"
+    },
+    {
+      "name": "methods",
+      "type": "string[]",
+      "readonly": true,
+      "description": "Способы входа: email, google, telegram"
+    },
+    {
+      "name": "telegramLinked",
+      "type": "boolean",
+      "readonly": true,
+      "description": "Привязан ли Telegram к аккаунту"
+    },
+    {
+      "name": "telegramOnly",
+      "type": "boolean",
+      "readonly": true,
+      "description": "Аккаунт создан через Telegram и настоящая почта ещё не добавлена"
+    },
+    {
+      "name": "busy",
+      "type": "boolean",
+      "readonly": true,
+      "description": "Идёт запрос авторизации"
+    },
+    {
+      "name": "pending",
+      "type": "{kind:'login'|'link',code:string,deepLink:string,startedAt:number}|null",
+      "readonly": true,
+      "description": "Ожидающий Telegram-вход или привязка"
+    }
+  ],
+  "methods": [
+    { "name": "init", "description": "Прочитать сессию и подписаться на onAuthStateChange", "arguments": [] },
+    { "name": "sendEmail", "description": "Отправить письмо со ссылкой/кодом", "arguments": [{ "name": "email", "type": "string" }] },
+    { "name": "verifyEmail", "description": "Войти по коду из письма", "arguments": [{ "name": "email", "type": "string" }, { "name": "code", "type": "string" }] },
+    { "name": "signInWithGoogle", "description": "Вход через Google", "arguments": [] },
+    { "name": "startTelegramLogin", "description": "Запросить код и deep-link входа через бота", "arguments": [] },
+    { "name": "pollTelegramLogin", "description": "Опросить подтверждение входа и войти", "arguments": [] },
+    { "name": "startTelegramLink", "description": "Запросить deep-link привязки Telegram", "arguments": [] },
+    { "name": "pollTelegramLink", "description": "Опросить статус привязки Telegram", "arguments": [] },
+    { "name": "clearPending", "description": "Сбросить ожидающий Telegram-сценарий", "arguments": [] },
+    { "name": "linkGoogle", "description": "Привязать Google к аккаунту", "arguments": [] },
+    { "name": "linkEmail", "description": "Добавить почту к Telegram-аккаунту", "arguments": [{ "name": "email", "type": "string" }] },
+    { "name": "unlinkTelegram", "description": "Отвязать Telegram", "arguments": [] },
+    { "name": "signOut", "description": "Выйти из аккаунта", "arguments": [] },
+    { "name": "syncProfile", "description": "Перечитать привязку Telegram из профиля", "arguments": [] }
+  ],
+  "storage": "localStorage (сессию хранит supabase-js)",
+  "sideEffects": "Сетевые запросы Supabase Auth и Edge Function telegram-auth",
+  "singleton": true
+}
