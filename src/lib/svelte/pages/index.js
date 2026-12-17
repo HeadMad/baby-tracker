@@ -7,3 +7,4 @@ export { default as SettingsPage } from './SettingsPage/index.js';
 export { default as ModulesSettingsPage } from './ModulesSettingsPage/index.js';
 export { default as ModuleBuilderPage } from './ModuleBuilderPage/index.js';
 export { default as ToolsSettingsPage } from './ToolsSettingsPage/index.js';
+export { default as ShareAcceptPage } from './ShareAcceptPage/index.js';

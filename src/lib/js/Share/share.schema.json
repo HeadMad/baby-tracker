@@ -1,0 +1,70 @@
+{
+  "name": "ShareModule",
+  "type": "utility",
+  "framework": "vanilla-js",
+  "description": "Снимок ребёнка для ссылки-приглашения, импорт копии с новыми id, ссылка и буфер обмена",
+  "imports": [
+    {
+      "name": "base",
+      "from": "$app/paths"
+    },
+    {
+      "name": "uid",
+      "from": "../Id/id.js"
+    },
+    {
+      "name": "cleanEvent",
+      "from": "../Db/db.js"
+    }
+  ],
+  "constants": [
+    {
+      "name": "SHARE_KINDS",
+      "type": "string[]",
+      "description": "Коллекции ребёнка, которые переносятся ссылкой: sleep, feedings, diapers, baths, symptoms, medsChild"
+    }
+  ],
+  "functions": [
+    {
+      "name": "buildChildSnapshot",
+      "description": "Снимок профиля и записей ребёнка из локальной базы",
+      "parameters": [
+        { "name": "db", "type": "object" },
+        { "name": "childId", "type": "string" }
+      ],
+      "returns": { "type": "object|null", "description": "{ v, child, records, total, exportedAt }" }
+    },
+    {
+      "name": "prepareShareImport",
+      "description": "Очистить входящий снимок и подготовить нового ребёнка и записи с новыми id",
+      "parameters": [{ "name": "payload", "type": "object" }],
+      "returns": { "type": "{ok:boolean,child?:object,records?:object,total?:number,error?:string}" }
+    },
+    {
+      "name": "shareUrl",
+      "description": "Ссылка на страницу /share/?t=<token> с учётом BASE_PATH",
+      "parameters": [{ "name": "token", "type": "string" }],
+      "returns": { "type": "string" }
+    },
+    {
+      "name": "copyText",
+      "description": "Скопировать текст в буфер обмена с резервным способом",
+      "parameters": [{ "name": "text", "type": "string" }],
+      "returns": { "type": "Promise<boolean>" }
+    },
+    {
+      "name": "rememberAcceptedShare",
+      "description": "Запомнить id принятого приглашения в localStorage",
+      "parameters": [{ "name": "id", "type": "string" }],
+      "returns": { "type": "void" }
+    },
+    {
+      "name": "wasAcceptedShare",
+      "description": "Принимали ли приглашение с этим id в браузере",
+      "parameters": [{ "name": "id", "type": "string" }],
+      "returns": { "type": "boolean" }
+    }
+  ],
+  "storage": "localStorage (id принятых приглашений)",
+  "sideEffects": "Чтение/запись localStorage, буфер обмена"
+}

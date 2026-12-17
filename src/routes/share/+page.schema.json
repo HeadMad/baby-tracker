@@ -1,0 +1,14 @@
+{
+  "name": "+page (/share/)",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "/share/?t=<token> — страница принятия приглашения «поделиться ребёнком»; рендерит ShareAcceptPage.",
+  "imports": [
+    {
+      "name": "ShareAcceptPage",
+      "from": "$lib/svelte/pages/index.js"
+    }
+  ],
+  "props": [],
+  "rendered": "<ShareAcceptPage />"
+}

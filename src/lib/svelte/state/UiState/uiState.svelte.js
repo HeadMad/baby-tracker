@@ -13,8 +13,11 @@ export default function createUiState() {
 	/** id модуля, чьи настройки открыты в модалке; null — закрыто */
 	let moduleSettingsId = $state(null);
 
-	/** 'child' | 'parent' | 'auth' | null */
+	/** 'child' | 'parent' | 'auth' | 'share' | null */
 	let modal = $state(null);
+
+	/** id ребёнка, чьими настройками делимся; null — не выбран */
+	let shareChildId = $state(null);
 
 	/** id редактируемого ребёнка; null — создание нового. У родителя профиль один, ему id не нужен */
 	let editingId = $state(null);
@@ -42,9 +45,15 @@ export default function createUiState() {
 		modal = 'auth';
 	};
 
+	const openShare = (id) => {
+		shareChildId = id;
+		modal = 'share';
+	};
+
 	const close = () => {
 		modal = null;
 		editingId = null;
+		shareChildId = null;
 	};
 
 	return {
@@ -60,9 +69,13 @@ export default function createUiState() {
 		get editingId() {
 			return editingId;
 		},
+		get shareChildId() {
+			return shareChildId;
+		},
 		openChild,
 		openParent,
 		openAuth,
+		openShare,
 		close
 	};
 }

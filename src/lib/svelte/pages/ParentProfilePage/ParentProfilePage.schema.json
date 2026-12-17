@@ -2,7 +2,7 @@
   "name": "ParentProfilePage",
   "type": "page",
   "svelteVersion": 5,
-  "description": "Личная страница владельца устройства: аватарка крупно, имя, статус, кнопка правки профиля и список детей; открывается кликом по аватарке или имени в шапке экрана родителя",
+  "description": "Личная страница владельца: без входа предлагает авторизоваться, после входа — профиль, аккаунт и дети с шарингом по ссылке",
   "imports": [
     {
       "name": "base",
@@ -43,16 +43,26 @@
     {
       "name": "ageLabel",
       "from": "$lib/js/Format/index.js"
+    },
+    {
+      "name": "authState",
+      "from": "$lib/svelte/state/index.js"
     }
   ],
   "props": [],
   "reads": [
     "trackerState.parent",
-    "trackerState.children"
+    "trackerState.children",
+    "authState.ready",
+    "authState.user",
+    "authState.methods",
+    "authState.telegramOnly"
   ],
   "writes": [
     "uiState.openParent()",
-    "uiState.openChild(id)"
+    "uiState.openChild(id)",
+    "uiState.openShare(id)",
+    "uiState.openAuth()"
   ],
-  "rendered": "AppHeader с заголовком «Профиль» и возвратом на /parent/; карточка-герой (UiAvatar 88, имя, статус, UiButton «Изменить профиль»); UiSection «Дети» со строками-кнопками, каждая открывает ChildEditModal"
+  "rendered": "AppHeader «Профиль»; без входа — карточка-приглашение войти (кнопки AuthModal и «Продолжить без входа»); после входа — герой профиля, UiSection «Аккаунт», UiSection «Дети» со строками и кнопкой шаринга"
 }

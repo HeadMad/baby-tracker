@@ -82,15 +82,31 @@ function errorText(code) {
 			return 'Сначала добавьте почту — иначе потеряете доступ';
 		case 'unauthorized':
 			return 'Нужно войти заново';
+		case 'bad_token':
+			return 'Ссылка повреждена';
+		case 'invalid_token':
+			return 'Ссылка недействительна';
+		case 'revoked':
+			return 'Доступ по ссылке отозван';
+		case 'share_expired':
+			return 'Срок действия ссылки истёк';
+		case 'too_large':
+			return 'Слишком много записей для одной ссылки';
+		case 'child_busy':
+			return 'Этот ребёнок уже привязан к другому аккаунту';
+		case 'bad_child':
+			return 'Не удалось определить ребёнка';
+		case 'bad_id':
+			return 'Некорректное приглашение';
 		default:
 			return 'Сервер недоступен, попробуйте позже';
 	}
 }
 
-async function callFunction(action, payload = {}, jwt = null) {
+async function callFunction(fn, action, payload = {}, jwt = null) {
 	if (!isConfigured()) return { ok: false, error: 'Не настроено' };
 	try {
-		const res = await fetch(`${SUPABASE_URL}/functions/v1/telegram-auth`, {
+		const res = await fetch(`${SUPABASE_URL}/functions/v1/${fn}`, {
 			method: 'POST',
 			headers: {
 				'content-type': 'application/json',
@@ -186,14 +202,14 @@ export async function linkEmail(email) {
 
 /** Шаг 1 входа через Telegram: получить код и deep-link на бота. */
 export async function telegramLoginStart() {
-	return callFunction('login-start');
+	return callFunction('telegram-auth', 'login-start');
 }
 
 /** Шаг 2: проверить подтверждение и получить сессию. */
 export async function telegramLoginPoll(code) {
 	const client = getClient();
 	if (!client) return { ok: false, error: 'Не настроено' };
-	const res = await callFunction('login-poll', { code });
+	const res = await callFunction('telegram-auth', 'login-poll', { code });
 	if (!res.ok) return res;
 	if (res.status === 'pending') return { ok: true, status: 'pending' };
 	const { error } = await client.auth.verifyOtp({
@@ -208,21 +224,71 @@ export async function telegramLoginPoll(code) {
 export async function telegramLinkStart() {
 	const jwt = await currentJwt();
 	if (!jwt) return { ok: false, error: 'Нужно войти в аккаунт' };
-	return callFunction('link-start', {}, jwt);
+	return callFunction('telegram-auth', 'link-start', {}, jwt);
 }
 
 /** Привязан ли Telegram к текущему аккаунту. */
 export async function telegramLinkStatus() {
 	const jwt = await currentJwt();
 	if (!jwt) return { ok: false, error: 'Нужно войти в аккаунт' };
-	return callFunction('link-status', {}, jwt);
+	return callFunction('telegram-auth', 'link-status', {}, jwt);
 }
 
 /** Отвязать Telegram (только если есть настоящая почта). */
 export async function telegramUnlink() {
 	const jwt = await currentJwt();
 	if (!jwt) return { ok: false, error: 'Нужно войти в аккаунт' };
-	return callFunction('unlink', {}, jwt);
+	return callFunction('telegram-auth', 'unlink', {}, jwt);
+}
+
+/** Создать ссылку-приглашение для ребёнка (нужен вход). */
+export async function shareCreate({ childId, childName, payload, label, canWrite = true }) {
+	const jwt = await currentJwt();
+	if (!jwt) return { ok: false, error: 'Нужно войти в аккаунт' };
+	const res = await callFunction('share-child', 'create', {
+		childId,
+		childName,
+		payload,
+		label,
+		canWrite
+	}, jwt);
+	if (!res.ok && res.code === 'not_found') return { ...res, error: 'Приглашение не найдено' };
+	return res;
+}
+
+/** Список приглашений ребёнка (нужен вход). */
+export async function shareList(childId) {
+	const jwt = await currentJwt();
+	if (!jwt) return { ok: false, error: 'Нужно войти в аккаунт' };
+	return callFunction('share-child', 'list', { childId }, jwt);
+}
+
+/** Отозвать приглашение по id (нужен вход). */
+export async function shareRevoke(id) {
+	const jwt = await currentJwt();
+	if (!jwt) return { ok: false, error: 'Нужно войти в аккаунт' };
+	const res = await callFunction('share-child', 'revoke', { id }, jwt);
+	if (!res.ok && res.code === 'not_found') return { ...res, error: 'Приглашение не найдено' };
+	return res;
+}
+
+/** Метаданные приглашения по токену из ссылки (вход не нужен). */
+export async function sharePeek(token) {
+	if (!/^[a-f0-9]{32,128}$/.test(String(token || ''))) {
+		return { ok: false, error: errorText('bad_token'), code: 'bad_token' };
+	}
+	return callFunction('share-child', 'peek', { token });
+}
+
+/** Получить снимок ребёнка по токену (вход не нужен, JWT передаём если есть). */
+export async function shareAccept(token) {
+	if (!/^[a-f0-9]{32,128}$/.test(String(token || ''))) {
+		return { ok: false, error: errorText('bad_token'), code: 'bad_token' };
+	}
+	const jwt = await currentJwt();
+	const res = await callFunction('share-child', 'accept', { token }, jwt);
+	if (!res.ok && res.code === 'not_found') return { ...res, error: 'Приглашение не найдено' };
+	return res;
 }
 
 export async function signOut() {

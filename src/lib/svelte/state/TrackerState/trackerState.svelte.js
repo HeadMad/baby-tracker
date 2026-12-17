@@ -23,6 +23,7 @@ import { uid } from '$lib/js/Id/index.js';
 import { dateToStr, repeatNext, todayStr, validDate } from '$lib/js/Date/index.js';
 import { normalizeToolsOff, normalizeToolsOrder } from '$lib/js/Tools/index.js';
 import { normalizeSex } from '$lib/js/Gender/index.js';
+import { buildChildSnapshot, prepareShareImport } from '$lib/js/Share/index.js';
 
 const nowIso = () => new Date().toISOString();
 
@@ -912,6 +913,29 @@ export default function createTrackerState() {
 	   Бэкап
 	   ══════════════════════════════════════════════════════════ */
 
+	/** Снимок ребёнка для ссылки-приглашения (профиль + записи этого ребёнка). */
+	function exportChild(childId = db.activeChildId) {
+		return buildChildSnapshot($state.snapshot(db), childId);
+	}
+
+	/**
+	 * Добавить ребёнка из приглашения: создаёт локальную копию с новыми id.
+	 * Возвращает { ok, id, name, total } — новый ребёнок становится активным.
+	 */
+	function importSharedChild(payload) {
+		const prepared = prepareShareImport(payload);
+		if (!prepared.ok) return prepared;
+		db.children.push(prepared.child);
+		for (const [kind, list] of Object.entries(prepared.records || {})) {
+			if (!Array.isArray(list) || !list.length) continue;
+			if (!Array.isArray(db[kind])) db[kind] = [];
+			db[kind].push(...list);
+		}
+		db.activeChildId = prepared.child.id;
+		persist();
+		return { ok: true, id: prepared.child.id, name: prepared.child.name, total: prepared.total };
+	}
+
 	function exportBackup() {
 		const data = JSON.stringify($state.snapshot(db), null, 2);
 		const blob = new Blob([data], { type: 'application/json' });
@@ -959,6 +983,8 @@ export default function createTrackerState() {
 		updateChild,
 		removeChild,
 		setActiveChild,
+		exportChild,
+		importSharedChild,
 
 		/* родитель: один на приложение */
 		get parent() {

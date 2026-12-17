@@ -1,0 +1,38 @@
+{
+  "name": "ShareAcceptPage",
+  "type": "page",
+  "svelteVersion": 5,
+  "description": "Страница принятия приглашения: метаданные по токену, импорт ребёнка в локальную базу",
+  "imports": [
+    {
+      "name": "page, base, goto",
+      "from": "$app/state / $app/paths / $app/navigation"
+    },
+    {
+      "name": "AppHeader",
+      "from": "$lib/svelte/features/AppHeader/index.js"
+    },
+    {
+      "name": "UiButton, UiIcon",
+      "from": "$lib/svelte/ui/index.js"
+    },
+    {
+      "name": "trackerState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "sharePeek, shareAccept",
+      "from": "$lib/js/Auth/index.js"
+    },
+    {
+      "name": "rememberAcceptedShare, wasAcceptedShare",
+      "from": "$lib/js/Share/index.js"
+    }
+  ],
+  "props": [],
+  "reads": [
+    "page.url.searchParams.t",
+    "trackerState.importSharedChild"
+  ],
+  "rendered": "AppHeader «Приглашение»; карточка загрузки/ошибки/приглашения (имя ребёнка, подпись, число записей) с кнопкой «Добавить ребёнка»; карточка успеха со ссылкой в трекер"
+}

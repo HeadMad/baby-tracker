@@ -9,6 +9,7 @@
 	import ChildEditModal from '$lib/svelte/features/ChildEditModal/index.js';
 	import ParentEditModal from '$lib/svelte/features/ParentEditModal/index.js';
 	import AuthModal from '$lib/svelte/features/AuthModal/index.js';
+	import ShareChildModal from '$lib/svelte/features/ShareChildModal/index.js';
 	import ModuleSettingsHost from '$lib/svelte/features/ModuleSettingsHost/index.js';
 	import ToastHost from '$lib/svelte/widgets/ToastHost/index.js';
 
@@ -73,4 +74,6 @@
 	<ParentEditModal onclose={uiState.close} />
 {:else if uiState.modal === 'auth'}
 	<AuthModal onclose={uiState.close} />
+{:else if uiState.modal === 'share'}
+	<ShareChildModal onclose={uiState.close} />
 {/if}

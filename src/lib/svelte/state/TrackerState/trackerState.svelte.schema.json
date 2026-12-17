@@ -39,6 +39,10 @@
     {
       "name": "todayStr",
       "from": "$lib/js/Date/index.js"
+    },
+    {
+      "name": "buildChildSnapshot, prepareShareImport",
+      "from": "$lib/js/Share/index.js"
     }
   ],
   "parameters": [],
@@ -360,6 +364,14 @@
       "setAllTools": {
         "type": "function",
         "description": "Включить или выключить все инструменты разом (пункт меню блока)"
+      },
+      "exportChild": {
+        "type": "function",
+        "description": "Снимок ребёнка (профиль и записи) для ссылки-приглашения"
+      },
+      "importSharedChild": {
+        "type": "function",
+        "description": "Добавить ребёнка из приглашения: локальная копия с новыми id, новый ребёнок становится активным"
       }
     },
     "sleepStart": {

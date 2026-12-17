@@ -10,6 +10,7 @@ export { default as AvatarPicker } from './AvatarPicker/index.js';
 export { default as ChildEditModal } from './ChildEditModal/index.js';
 export { default as ParentEditModal } from './ParentEditModal/index.js';
 export { default as AuthModal } from './AuthModal/index.js';
+export { default as ShareChildModal } from './ShareChildModal/index.js';
 
 /* карточки модулей */
 export { default as SleepCard } from './SleepCard/index.js';

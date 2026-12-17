@@ -8,3 +8,4 @@ export * from './Noise/index.js';
 export * from './Report/index.js';
 export * from './Stats/index.js';
 export * from './Icons/index.js';
+export * from './Share/index.js';

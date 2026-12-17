@@ -22,7 +22,7 @@
 	import BellMenu from '../BellMenu/index.js';
 	import NoiseMenu from '../NoiseMenu/index.js';
 	import { base } from '$app/paths';
-	import { trackerState, uiState } from '$lib/svelte/state/index.js';
+	import { trackerState, uiState, authState } from '$lib/svelte/state/index.js';
 	import { ageLabel } from '$lib/js/Format/index.js';
 
 	/**
@@ -44,7 +44,11 @@
 	const person = $derived(scope === 'child' ? child : parent);
 	const name = $derived(person?.name || (scope === 'child' ? 'Малыш' : 'Родитель'));
 	const line = $derived(
-		scope === 'child' ? `Возраст: ${ageLabel(child?.birthDate)}` : parent?.status || ''
+		scope === 'child'
+			? `Возраст: ${ageLabel(child?.birthDate)}`
+			: authState.user
+				? parent?.status || ''
+				: 'Войти в аккаунт'
 	);
 	const icon = $derived(scope === 'child' ? 'baby' : 'mom');
 	const tone = $derived(scope === 'child' ? 'accent' : 'mint');

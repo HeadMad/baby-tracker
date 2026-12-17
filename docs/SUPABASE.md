@@ -136,3 +136,12 @@ npx supabase@latest functions deploy telegram --no-verify-jwt --use-api --yes
   `unlink`) и обновлённый бот `telegram` (`/start login_*`, `/start link_*`).
 * Секрет функции: `BT_PUBLISHABLE_KEY` (публичный ключ для проверки JWT).
 * Google-провайдер пока выключен: кнопка появится после `PUBLIC_AUTH_GOOGLE=1`.
+
+## Шаринг ребёнка по ссылке
+
+* Миграция `20261218020000_share_child.sql`: в `bt_shares` добавлены `id`, `payload jsonb`,
+  `child_name`, `accepted_by`, `accepted_at`; очистка старых приглашений в `bt_cleanup_expired()`.
+* Edge Function `share-child` (`--no-verify-jwt`): `create`/`list`/`revoke` — по JWT владельца,
+  `peek`/`accept` — по токену из ссылки. В таблице хранится только sha256 токена; payload
+  ограничен 900 КБ.
+* Ссылка формируется на клиенте: `${origin}${BASE_PATH}/share/?t=<token>`.

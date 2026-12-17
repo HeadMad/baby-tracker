@@ -1,29 +1,34 @@
 # AI State
 
-## Единый аккаунт: почта + Telegram + Google
+## Профиль родителя и шаринг ребёнка по ссылке
 
-- **Модель**: один пользователь = один `auth.users`. Почта — `signInWithOtp`/`verifyOtp`;
-  Telegram — deep-link `t.me/AguDnevnikBot?start=login_<code>`/`link_<code>` через Edge
-  Function `telegram-auth` (обмен кода на сессию через `admin.generateLink` + `verifyOtp`);
-  Google — `signInWithOAuth`/`linkIdentity` (выключен до `PUBLIC_AUTH_GOOGLE=1`).
-- **БД**: миграция `20261218010000_auth_linking.sql` — `bt_tg_codes` (sha256, TTL 10 мин),
-  триггер `bt_on_auth_user_created` → строка в `bt_profiles`, очистка в `bt_cleanup_expired`.
-  `bt_profiles.telegram_chat_id` уникален; чужой чат не привязывается молча.
-- **Auth-конфиг Supabase**: site_url и redirects (прод, GitHub Pages, localhost), ручная
-  привязка включена, secure email change выключен, OTP 6 цифр.
-- **Клиент**: `js/Auth` (supabase-js, вызовы функций, ошибки по-русски), `state/AuthState`
-  (реактивный статус, методы, pending), `AuthModal` (вход почтой/Telegram, список способов с
-  галочками, привязка/отвязка, добавление почты). `SettingsPage` и `+layout` переведены на
-  `authState`. `vite.config.js`: `envPrefix: ['PUBLIC_','VITE_']`.
-- **Переменные сборки**: `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
-  `PUBLIC_TELEGRAM_BOT_USERNAME`, `PUBLIC_AUTH_GOOGLE` — добавлены в `.env`, `.env.example`
-  и шаг Build в `.github/workflows/deploy.yml`.
-- **Проверено**: `npm run check` — 0 ошибок; `npm run build` — ок; Telegram-вход (код → сессия),
-  привязка Telegram к email-аккаунту, повторная привязка → `already_linked`, отвязка без почты →
-  `need_email`; тестовые пользователи и коды удалены.
-- **Файлы**: `supabase/migrations/20261218010000_auth_linking.sql`,
-  `supabase/functions/telegram-auth/index.ts`, `supabase/functions/telegram/index.ts`,
-  `src/lib/js/Auth/*`, `src/lib/svelte/state/AuthState/*`, `AuthModal.svelte`,
-  `SettingsPage.svelte`, `+layout.svelte`, docs.
-- **Следующий шаг**: Google OAuth (нужны client id/secret), затем локальный outbox и
-  транзитный канал `bt_sync_queue` (шaринг ребёнка).
+- **Профиль**: `/parent/profile/` без входа показывает предложение авторизоваться (кнопка
+  открывает `AuthModal`, есть «Продолжить без входа»); `AppHeader` у родителя без входа пишет
+  «Войти в аккаунт». После входа — герой профиля, `UiSection «Аккаунт»` (способы входа,
+  «Управление аккаунтом») и дети с кнопкой шаринга.
+- **Шаринг (создание)**: у каждого ребёнка кнопка `share` → `ShareChildModal` (`uiState.openShare`).
+  Форма подписи → `shareCreate` → Edge Function `share-child` (JWT): сохраняет `bt_children`,
+  sha256 токена и payload снимка в `bt_shares` (TTL 30 дней). Ссылка
+  `${origin}${BASE_PATH}/share/?t=<token>` показывается один раз, есть копирование,
+  `navigator.share` и список приглашений с отзывом.
+- **Шаринг (принятие)**: `/share/` → `ShareAcceptPage`: `sharePeek` (имя, подпись, число
+  записей) и `shareAccept` → `trackerState.importSharedChild`. Импорт пересоздаёт id ребёнка,
+  записей и лекарств, переносит сон, кормления, подгузники, купания, симптомы, детские
+  лекарства и их приёмы; новый ребёнок становится активным. Вход получателю не нужен.
+- **Слой данных**: `js/Share` (`buildChildSnapshot`, `prepareShareImport`, `shareUrl`, `copyText`,
+  память принятых id), `js/Auth` пополнился `shareCreate/List/Revoke/Peek/Accept` и общим
+  `callFunction(fn, action, …)`; `TrackerState`: `exportChild`, `importSharedChild`;
+  `UiState`: `shareChildId`, `openShare`, модалка `share` в `+layout`.
+- **Сервер**: миграция `20261218020000_share_child.sql` (`bt_shares`: id, payload jsonb,
+  child_name, accepted_by/at; чистка в `bt_cleanup_expired`), Edge Function `share-child`
+  задеплоена (`--no-verify-jwt`, `--use-api`). Проверено curl: create/list/peek/accept/revoke,
+  revoked → 403-подобный `revoked`; тестовые пользователи и приглашения удалены.
+- **Проверено локально**: `npm run check` — 0 ошибок, `npm run build` — ок; юнит-прогон
+  `js/Share` (снимок → импорт): новые id, ремап `medLogs`, очистка `reminderId`.
+- **Файлы**: `src/lib/js/Share/*`, `src/lib/svelte/features/ShareChildModal/*`,
+  `src/lib/svelte/pages/ShareAcceptPage/*`, `src/routes/share/*`,
+  `supabase/functions/share-child/index.ts`, `supabase/migrations/20261218020000_share_child.sql`,
+  `ParentProfilePage.svelte`, `AppHeader.svelte`, `TrackerState`, `UiState`, docs.
+- **Ограничение**: это одноразовый снимок, не живая синхронизация; `can_write` хранится в
+  приглашении, но пока не ограничивает правки копии.
+- **Следующий шаг**: живой шаринг — outbox изменений, `bt_sync_queue` и проверка `can_write`.

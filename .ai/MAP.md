@@ -19,6 +19,7 @@
 - `Persist/` (`persist.js`) — Просит браузер не вычищать хранилище: navigator.storage.persist() при старте
 - `Push/` (`push.js`) — Системные уведомления через service worker, push-подписка (ждёт сервер)
 - `Report/` (`report.js`) — Plain text pediatrician report generator for N days
+- `Share/` (`share.js`) — Снимок ребёнка для ссылки-приглашения, импорт копии с новыми id, ссылка и буфер
 - `Sleep/` (`sleep.js`) — Цепочки сна и бодрствования для подписи таймера: таймер каждый раз с нуля
 - `Stats/` (`stats.js`) — Numeric data series for reports charts grouped by module type
 - `Storage/` (`storage.js`) — Синхронный фасад над IndexedDB: кэш в памяти плюс очередь записи, разовый
@@ -61,7 +62,7 @@
 ## src/lib/svelte/features/
 - `AppHeader/` (`AppHeader.svelte`) — Единая шапка всех страниц: профиль или заголовок слева, действие страницы
 - `AppTabBar/` (`AppTabBar.svelte`) — Нижняя панель разделов: значки-счётчики и красная точка «есть важное»
-- `AuthModal/` (`AuthModal.svelte`) — Authentication form with email code verification
+- `AuthModal/` (`AuthModal.svelte`) — Единый аккаунт: вход по почте и Telegram, привязка Telegram/почты/Google
 - `AvatarPicker/` (`AvatarPicker.svelte`) — Avatar picker component with preview and selection
 - `BathCard/` (`BathCard.svelte`) — Купание как модуль-таймер: та же раскладка, что у «Сна» — крупный счётчик
 - `BellMenu/` (`BellMenu.svelte`) — Header notification bell popover with missed and scheduled tabs
@@ -83,6 +84,7 @@
 - `NotesCard/` (`NotesCard.svelte`) — Mom notes list tracking card component
 - `ParentEditModal/` (`ParentEditModal.svelte`) — Модалка единственного профиля родителя: имя, статус, аватарка
 - `RemindersCard/` (`RemindersCard.svelte`) — Reminders module card component
+- `ShareChildModal/` (`ShareChildModal.svelte`) — Ссылка-приглашение поделиться ребёнком: создание, копирование, отзыв приглашений
 - `SleepCard/` (`SleepCard.svelte`) — Карточка «Сон»: компактная сцена на весь блок, одна нижняя строка с крупным
 - `SymptomsCard/` (`SymptomsCard.svelte`) — Symptoms and mood quick logging card
 - `ToolList/` (`ToolList.svelte`) — Инструменты шапки: карточка `UiSection` «Инструменты» без обводки, в шапке
@@ -96,9 +98,10 @@
 - `DiaryPage/` (`DiaryPage.svelte`) — Экран дневника: лента и сводка за день либо лента за произвольный промежуток
 - `ModuleBuilderPage/` (`ModuleBuilderPage.svelte`) — Конструктор нового модуля блока: превью карточки, вид модуля радиокнопками
 - `ModulesSettingsPage/` (`ModulesSettingsPage.svelte`) — Конструктор модулей одного блока (дети или родители)
-- `ParentProfilePage/` (`ParentProfilePage.svelte`) — Личная страница владельца устройства: аватарка крупно, имя, статус, кнопка
+- `ParentProfilePage/` (`ParentProfilePage.svelte`) — Личная страница владельца: без входа предлагает авторизоваться, после входа
 - `ParentsPage/` (`ParentsPage.svelte`) — Parents profile management screen
 - `SettingsPage/` (`SettingsPage.svelte`) — Меню настроек: три смысловых блока-карточки `UiSection` — «Что настроить»
+- `ShareAcceptPage/` (`ShareAcceptPage.svelte`) — Страница принятия приглашения: метаданные по токену, импорт ребёнка в локальную
 - `ToolsSettingsPage/` (`ToolsSettingsPage.svelte`) — Настройка инструментов шапки: тот же интерфейс, что у блоков модулей
 
 ## src/routes/
@@ -114,3 +117,4 @@
 - `settings/parents/+page.svelte`
 - `settings/parents/new/+page.svelte`
 - `settings/tools/+page.svelte`
+- `share/+page.svelte`

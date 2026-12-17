@@ -21,7 +21,7 @@
         "description": "Transient UI state for open menus, active tabs, and modals"
       },
       "modal": {
-        "type": "'child'|'parent'|'auth'|null",
+        "type": "'child'|'parent'|'auth'|'share'|null",
         "description": "Transient UI state for open menus, active tabs, and modals"
       },
       "editingId": {
@@ -44,6 +44,14 @@
       "close": {
         "type": "function",
         "description": "Transient UI state for open menus, active tabs, and modals"
+      },
+      "shareChildId": {
+        "type": "string|null",
+        "description": "id ребёнка, чьими данными делимся в модалке шаринга"
+      },
+      "openShare": {
+        "type": "function",
+        "description": "Открыть модалку «Поделиться ребёнком»"
       }
     }
   },

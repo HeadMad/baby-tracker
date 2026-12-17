@@ -385,7 +385,7 @@
 		padding: var(--sp-4) var(--sp-5);
 		border-radius: var(--r-md);
 		background: var(--card2);
-		color: var(--muted);
+		color: var(--dim);
 	}
 	.method.on {
 		color: var(--text);

@@ -1,0 +1,55 @@
+{
+  "name": "ShareChildModal",
+  "type": "component",
+  "svelteVersion": 5,
+  "description": "Ссылка-приглашение поделиться ребёнком: создание, копирование, отзыв приглашений",
+  "imports": [
+    {
+      "name": "onMount",
+      "from": "svelte"
+    },
+    {
+      "name": "UiModal",
+      "from": "$lib/svelte/ui/UiModal/index.js"
+    },
+    {
+      "name": "UiField",
+      "from": "$lib/svelte/ui/UiField/index.js"
+    },
+    {
+      "name": "UiButton",
+      "from": "$lib/svelte/ui/UiButton/index.js"
+    },
+    {
+      "name": "UiIcon",
+      "from": "$lib/svelte/ui/UiIcon/index.js"
+    },
+    {
+      "name": "trackerState, uiState, toastState, authState",
+      "from": "$lib/svelte/state/index.js"
+    },
+    {
+      "name": "shareCreate, shareList, shareRevoke",
+      "from": "$lib/js/Auth/index.js"
+    },
+    {
+      "name": "shareUrl, copyText",
+      "from": "$lib/js/Share/index.js"
+    }
+  ],
+  "props": [
+    {
+      "name": "onclose",
+      "type": "function|null",
+      "required": false,
+      "description": "Закрыть модалку",
+      "isEvent": true
+    }
+  ],
+  "renders": "UiModal: форма подписи и создания ссылки, блок ссылки с копированием, список приглашений с отзывом; без входа — предложение войти",
+  "writes": [
+    "trackerState.exportChild(id)",
+    "uiState.close()",
+    "uiState.openAuth()"
+  ]
+}
